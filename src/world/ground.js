@@ -29,7 +29,7 @@ export class Ground {
     const mid = r => { const n = Math.floor(r.p.length / 4) * 2; return oldTown(r.p[n], r.p[n + 1]); }, order = r => /path|track/.test(r.k) ? 0 : /footway|steps|cycleway/.test(r.k) ? 1 : 2;
     for (const r of W.roads) if (CAR.test(r.k) && !mid(r)) line(r.p, r.w + 4.6, 'paver');
     for (const r of [...W.roads].sort((a, b) => order(a) - order(b))) {
-      const old = mid(r); if (r.n === 'Rúa de San Pedro' || r.n === 'Rúa dos Concheiros') { line(r.p, r.n[7] === 'S' ? 9.4 : 21, 'slab'); line(r.p, r.n[7] === 'S' ? 4.6 : 9.6, 'sett'); continue; }
+      const old = mid(r); if (r.n === 'Rúa de San Pedro' || r.n === 'Rúa dos Concheiros') { line(r.p, r.n[7] === 'S' ? 20 : 21, 'slab'); line(r.p, r.n[7] === 'S' ? 4.6 : 9.6, 'sett'); continue; }
       line(r.p, r.w, old && !CAR.test(r.k) ? surf(r.s, 'slab') === 'sett' ? 'sett' : 'slab' : surf(r.s, /path|track/.test(r.k) ? 'gravel' : /footway|pedestrian|steps/.test(r.k) ? 'paver' : 'asphalt'));
     }
     for (const a of W.areas) if (a.k === 'square') fill(a.r, /Obradoiro|Inmaculada/.test(a.n) ? 'flag' : surf(a.s, oldTown(a.r[0][0], a.r[0][1]) ? 'slab' : 'paver'));
@@ -65,7 +65,7 @@ export class Ground {
       const ca = cos(ang), sa = sin(ang), q = vec2(w.x.mul(ca).add(w.y.mul(sa)), w.y.mul(ca).sub(w.x.mul(sa))), across = mod(q.yx, 512); // positive, because the random numbers need it; slabs lie across the street
       const grain = (p, k) => clamp(dot(grad(T.grain.c, p, w).rgb, vec3(.33)).div(.115), .4, 1.7).mul(k).add(1 - k);
       const slab = courses(across, .62, 1.25, .3), sj = smoothstep(.006, .014, slab.d).oneMinus().mul(mix(float(1), float(.4), far)), sTone = slab.seed.mul(.36).add(.8), slabC = mix(rgb('#857f72'), rgb('#a2967e'), slab.seed2).mul(sTone).mul(grain(w.mul(.6).add(slab.seed.mul(7)), .55)).mul(mix(float(1), float(.5), sj));
-      const sett = courses(across, .115, .165, .22), tj = smoothstep(.006, .02, sett.d).oneMinus(), tTone = sett.seed.mul(.5).add(.75), settC = mix(rgb('#6f6c66'), rgb('#8a8274'), sett.seed2).mul(tTone).mul(mix(float(1), float(.7), tj.mul(mix(float(1), float(.35), far)))).mul(grain(w.mul(.9), .4));
+      const sett = courses(across, .12, .23, .3), tj = smoothstep(.006, .02, sett.d).oneMinus(), tTone = sett.seed.mul(.34).add(.86), settC = mix(rgb('#7b7a76'), rgb('#8d8a82'), sett.seed2).mul(tTone).mul(mix(float(1), float(.7), tj.mul(mix(float(1), float(.35), far)))).mul(grain(w.mul(.9), .4));
       const vor = mx_worley_noise_vec2(w.mul(2.6)), fj = smoothstep(.035, .1, vor.y.sub(vor.x)).oneMinus().mul(mix(float(1), float(.4), far)), cellTone = N(floor(w.mul(2.6)).mul(.137)).r, flagC = mix(rgb('#7c7767'), rgb('#9d9580'), cellTone).mul(grain(w.mul(.5), .6)).mul(mid.r.mul(.4).add(.8)).mul(mix(float(1), float(.4), fj));
       const pav = courses(q, .3, .3, 0), pj = smoothstep(.003, .009, pav.d).oneMinus().mul(mix(float(1), float(.3), far)), pavC = rgb('#928e85').mul(pav.seed.mul(.14).add(.92)).mul(grain(w.mul(.8), .4)).mul(mix(float(1), float(.5), pj));
       const tx = (S, k) => tex(S.c, w.mul(k)).rgb, tn = (S, k) => tex(S.n, w.mul(k));

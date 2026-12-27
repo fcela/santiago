@@ -17,6 +17,7 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 
 - Streets, building outlines, crossings, benches and fountains come from OpenStreetMap. Ground, building and tree heights come from the elevation models of the Instituto Geográfico Nacional.
 - The west front of the cathedral and the fronts on the square of the Pazo de Raxoi, the Hostal dos Reis Católicos and the Pazo de Xelmírez were measured on photographs. The northern end of Xelmírez is only visible at an angle there, so its window spacing is approximate.
+- The house fronts of Rúa de San Pedro (material, storeys, galleries, balconies and frame colour) were read from street photographs and are listed in `src/world/fronts.js`. Their ground floors, shops and signs are invented.
 - All other buildings have a mapped outline, but their windows, colours and shops are estimates. This includes the rest of the cathedral. These are the marked blocks.
 - Many street lamps, the waymarks and the two bronze pilgrims of Monte do Gozo are placed by rule, not from a survey.
 

@@ -8,6 +8,7 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 
 - Follow the yellow arrows. Ten places on the route stamp the credencial (`E`); fountains restore stamina.
 - Greet other pilgrims (`F`), change the view (`V`), open the credencial (`C`), return to the route (`R`). `Esc` lists all keys.
+- `H`, or the button "Keys and help", lists all the keys.
 - `T` turns on turbo: three times the speed, without tiring.
 - `M` opens a large map. Click any point, or search a street, building or monument, to go there. A journey with such a jump gives no certificate.
 - `G` starts a flying camera: `W A S D`, `E` up, `Q` down, `Shift` faster, drag to look.

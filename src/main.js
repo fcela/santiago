@@ -16,7 +16,7 @@ import { loadHorse } from './actors/horse.js';
 import { Game, save, UI } from './game/game.js';
 const Q = new URLSearchParams(location.search), pause = () => new Promise(r => setTimeout(r));
 (async () => {
-  let game; const ui = new UI({ preview: (c, k) => { if (k === 'mood') mood(c.mood); else { game.show(c); settle(game.t.x, game.t.z); } }, blocks: () => game.blocks(!draft.on), start: c => { mood(c.mood); game.begin(c); settle(game.t.x, game.t.z); } }), q = Q.get('q') || save.get('q') || 'high';
+  let game; const ui = new UI({ preview: (c, k) => { if (k === 'mood') mood(c.mood); else { game.show(c); settle(game.t.x, game.t.z); } }, blocks: () => game.blocks(!draft.on), help: () => game.act('help'), start: c => { mood(c.mood); game.begin(c); settle(game.t.x, game.t.z); } }), q = Q.get('q') || save.get('q') || 'high';
   if (!navigator.gpu) console.warn('WebGPU is not available; using WebGL 2'); const stage = new Stage(), t0 = performance.now(); await stage.init(document.getElementById('view'), LEVELS[q] ? q : 'high'); stage.quality = LEVELS[q] ? q : 'high'; ui.progress(.1);
   const [W, T, lib, horse] = await Promise.all([World.load(), loadSurfaces(), loadPeople(), loadHorse(), ...SKIES.map(async n => stage.addSky(n, await loadSky(n)))]); ui.progress(.45); await pause();
   const noise = noiseTexture(), M = makeMaterials(T, noise, W); stage.mood(Q.get('mood') || 'morning'); const church = cathedral(stage.scene, W, M); ui.progress(.55); await pause();

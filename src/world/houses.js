@@ -86,6 +86,20 @@ function top(B, b, R, h, over) {
 }
 // Houses with a recorded front are no higher above the street than their storeys need.
 function fit(b, W) { if (!b.look || b.look.m[0] === '#' || b.fit) return; b.fit = 1; b.sides ||= sides(b, W); const s = b.sides.filter(s => s.open).sort((p, q) => p.street - q.street)[0]; if (s) { const y = Math.max(W.ground(s.ax, s.az), W.ground(s.bx, s.bz)) - b.y, n = b.look.up.length; b.h = b.eave ? Math.max(y + 2.6 + n * 2.4, Math.min(b.eave, y + 4.6 + n * 3.7)) : Math.max(y + 3 + n * 2.65, Math.min(b.h, y + 3.9 + n * 3.15)); } }
+// Chimneys and skylights where the city's map has them. The roof rises with the distance to the nearest edge of the outline.
+function roofline(B, b, W, H, M) {
+  const slope = b.k === 'block' ? .36 : .44, R = random(b.id * 7), rise = (x, z) => { let m = [1e9]; for (const flat of b.r) for (let i = 0; i < flat.length; i += 2) { const j = (i + flat.length - 2) % flat.length, ax = flat[j], az = flat[j + 1], dx = flat[i] - ax, dz = flat[i + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), nx = x - ax - dx * t, nz = z - az - dz * t, d = Math.hypot(nx, nz); if (d < m[0]) m = [d, nx / (d || 1), nz / (d || 1)]; } return m; };
+  for (const [x, z, dy, l, w, a] of W.city.chimney[b.id] || []) {
+    const h = rise(x, z)[0] * slope, top = Math.max(h + .8, Math.min(dy, h + 2.4)), n = Math.max(1, Math.min(4, Math.round(l / .55))), f = new Frame(B, [x, H, z], [Math.cos(a), 0, Math.sin(a)], [-Math.sin(a), 0, Math.cos(a)]), p = M.m === 'plaster' && R() < .5, U = Math.max(.2, l / 2), V = Math.max(.18, w / 2);
+    f.box(p ? 'plaster' : 'ashlar', -U, Math.max(-.2, h - 1), -V, U, top, V, p ? M.c : M.g, 'b'); f.box('trim', -U - .07, top, -V - .07, U + .07, top + .1, V + .07, M.s, '');
+    for (let i = 0; i < n; i++) f.lathe('roof', [[.12, 0], [.11, .32], [.14, .33], [.14, .39], [0, .39]], (i - (n - 1) / 2) * 2 * U / n, top + .1, 0, 8, tone(C.roof[0], .9));
+  }
+  for (const [x, z, , l, w] of W.city.skylight[b.id] || []) {
+    const [d, nx, nz] = rise(x, z), U = Math.min(l, 2.4) / 2, V = Math.min(w, 1.6) / 2; if (d < V + .1) continue;
+    const q = (u, v, e) => [x - nz * u + nx * v, H + (d + v) * slope + e, z + nx * u + nz * v], pane = (m, g, e, c) => { const P = [q(-U - g, -V - g, e), q(U + g, -V - g, e), q(U + g, V + g, e), q(-U - g, V + g, e)], up = (P[1][0] - P[0][0]) * (P[2][2] - P[0][2]) - (P[2][0] - P[0][0]) * (P[1][2] - P[0][2]) < 0; B.poly(m, up ? P : P.reverse(), [[0, 0], [2 * U, 0], [2 * U, 2 * V], [0, 2 * V]], c); };
+    pane('metal', .07, .09, tone(C.steel, .6)); pane('glass', 0, .105, [1, 1, 1, .1]);
+  }
+}
 export function house(B, b, W) {
   fit(b, W);
   const R = random(b.id), M = MATERIAL(b, R); B.uv = [R() * 40 | 0, 0]; b.sides ||= sides(b, W); const H = b.y + b.h, look = b.look, frame = look ? { w: lin('#dedcd4'), g: lin('#28472f'), k: lin('#2b3336') }[look.f] : pick(R, C.frame), wood = tone(pick(R, C.wood), 1), dark = tone(pick(R, C.dark), .8), modern = M.plain, old = b.k === 'old' || !!look && !modern || !modern && b.r[0][0] < 1000, church = b.k === 'church';
@@ -96,7 +110,7 @@ export function house(B, b, W) {
     if (down < 0) f.rect(M.base, 0, down, L, 0, 0, M.g);
     if (!active || top < 2.3) { f.rect(s.open ? M.m : 'plaster', 0, 0, L, top, 0, s.open ? M.c : tone(M.c, .8, .3)); continue; }
     if (church) { const n = Math.floor(L / 6.5), hs = []; if (top > 6) for (let i = 0; i < n; i++) hs.push({ u: L * (i + .5) / n - .55, v: top * .48, w: 1.1, h: Math.min(3, top * .32), arch: .55 }); if (isFront) { const d = { u: L / 2 - 1, v: 0, w: 2, h: Math.min(3.6, top * .5), arch: 1 }; for (let i = hs.length - 1; i >= 0; i--) if (Math.abs(hs[i].u + .55 - L / 2) < 1.8 && hs[i].v < d.h + .4) hs.splice(i, 1); wall(f, M.m, 0, L, 0, top * .47, [d], M.c); door(f, d, wood, R); wall(f, M.m, 0, L, top * .47, top, hs, M.c); } else wall(f, M.m, 0, L, 0, top, hs, M.c); for (const h of hs) { sash(f, h, tone(C.iron, 2), R, { m: 'iron', bar: .03, back: .2, leaves: 3, rows: 6 }); surround(f, h, M.s, .2, .05); } f.mould('trim', EAVE, -.02, L + .02, top, M.s); for (const u of [0, L]) f.box('trim', Math.max(0, u - .55), 0, 0, Math.min(L, u + .55), top - .3, .09, M.s); continue; }
-    const g = Math.min(ground - (hi - b.y) * .5, top), G = Math.max(2.3, Math.min(ground, top - (floors - 1) * each)), bay = modern ? 2.9 : look?.plain ? 3.6 : look ? 1.95 : 2.35 + (b.id % 7) * .07, n = Math.max(1, Math.round((L - .3) / bay)), step = L / n, holes = [], parts = []; const publicSide = s.street < 9;
+    const g = Math.min(ground - (hi - b.y) * .5, top), G = floors === 1 ? top : Math.max(2.3, Math.min(ground, top - (floors - 1) * each)), bay = modern ? 2.9 : look?.plain ? 3.6 : look ? 1.95 : 2.35 + (b.id % 7) * .07, n = Math.max(1, Math.round((L - .3) / bay)), step = L / n, holes = [], parts = []; const publicSide = s.street < 9;
     // ---- ground floor
     for (let i = 0; i < n; i++) { const m = step * (i + .5), r = R(), wide = Math.min(step - .5, 2.5); let kind = !publicSide ? (r < .55 ? 'w' : '') : modern ? (r < .72 ? 's' : 'g') : r < (b.r[0][0] < 1000 ? .4 : .08) ? 's' : r < .62 ? 'd' : 'w'; if (isFront && i === n >> 1 && kind !== 'd') kind = 'd'; if (look?.plain) kind = isFront && i === n >> 1 ? 'd' : 'w'; else if (look && !modern && publicSide) kind = (i + b.id) % 2 && wide >= 1.1 ? 's' : 'd'; if (kind === 's' && wide < 1.1) kind = 'd';
       const h = kind === 's' ? { u: m - wide / 2, v: .04, w: wide, h: Math.min(2.7, G - .5) } : kind === 'g' ? { u: m - wide / 2, v: .04, w: wide, h: Math.min(2.4, G - .5) } : kind === 'd' ? { u: m - .58, v: .06, w: 1.16, h: Math.min(2.55, G - .4) } : kind === 'w' ? { u: m - .48, v: 1.05, w: .96, h: Math.min(1.25, G - 1.4) } : null; if (h && h.h > .5 && h.u > .1 && h.u + h.w < L - .1) { h.kind = kind; holes.push(h); } }
@@ -119,5 +133,6 @@ export function house(B, b, W) {
   }
   const blind = new Set(b.sides.filter(s => s.ring === 0 && !s.open).map(s => s.i)); top(B, b, random(b.id * 3), H, i => i < 0 ? 1 : blind.has(i) ? 0 : b.k === 'block' ? .35 : .52);
   if (!b.roof) for (const s of b.sides) { const f = Frame.wall(B, s.ax, s.az, s.bx, s.bz, H); f.box('trim', 0, -.02, -.25, s.len, .06, .06, M.s, ''); }
+  else if (!church && W.city.eaves[b.id]) roofline(B, b, W, H, M);
   else if (!church && b.k !== 'shed') { const n = 1 + (R() * 2 | 0); let best = 0, at = null; for (let i = 0; i < b.roof.v.length; i += 3) if (b.roof.v[i + 2] > best) { best = b.roof.v[i + 2]; at = i; } if (at !== null && best > 1) { const x = b.roof.v[at], z = b.roof.v[at + 1], f = new Frame(B, [x, H + best * .44 - 1, z], [1, 0, 0], [0, 0, 1]), w = .45 + R() * .35; f.box(M.m === 'plaster' && R() < .5 ? 'plaster' : 'ashlar', -w, 0, -.35, w, 2.1, .35, M.m === 'plaster' ? M.c : M.g, 'd'); f.box('trim', -w - .08, 2.1, -.43, w + .08, 2.22, .43, M.s, ''); for (const u of n > 1 ? [-w / 2, w / 2] : [0]) f.lathe('roof', [[.13, 0], [.12, .35], [.15, .36], [.15, .42], [0, .42]], u, 2.22, 0, 8, tone(C.roof[0], .9)); } }
 }

@@ -3,12 +3,16 @@
 
     unzip -n data/carto/EdiPobCons.zip '*500.*' -d data/raw/city
     unzip -n data/carto/MobiUrbano.zip '*500.*' -d data/raw/city
+    unzip -n data/carto/RedTransportes.zip '*500.*' -d data/raw/city
     python3 scripts/build-city.py data/raw/city
 
 Keeps what stands within 60 m of the route, in metres from Praza do Obradoiro (x east, z south):
   eaves   measured height of the eaves above the base of each building of world.json, by OpenStreetMap number
   lamp, wall (lamps on house fronts), bollard, bin, pit (tree pits), round (sewer covers), cover (square covers): [x, z]
   bench   [x, z, angle, length]
+  paint   lines painted on the roads: [x, z, x, z, ...]; the first point is repeated at the end of a closed shape
+  zebra   the stripes of the zebra crossings, as closed shapes
+  chimney, skylight   by building: [x, z, height above the eaves, long side, short side, angle of the long side]
 """
 import collections, json, math, mmap, os, statistics, struct, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -56,10 +60,10 @@ def layer(name, wanted):
         if what not in wanted: continue
         if t in (1, 11, 21):
             w = local(*struct.unpack('<2d', B[q + 4:q + 20]))
-            if near(w): yield what, [w], []
+            if near(w): yield what, [w], list(struct.unpack('<d', B[q + 20:q + 28])) if t == 11 else []
         elif t in (3, 5, 13, 15):
             parts, n = struct.unpack('<2i', B[q + 36:q + 44]); c = q + 44 + 4 * parts; v = struct.unpack(f'<{2 * n}d', B[c:c + 16 * n])
-            if not near(local(v[0], v[1])): continue
+            if not n or not near(local(v[0], v[1])): continue
             pts = [local(v[i], v[i + 1]) for i in range(0, 2 * n, 2)]; c += 16 * n + 16
             yield what, pts, list(struct.unpack(f'<{n}d', B[c:c + 8 * n])) if t in (13, 15) else []
 
@@ -102,6 +106,35 @@ for i, s in seen.items():
         run += L
         if run >= half: eaves[WORLD['buildings'][i]['id']] = round(y, 1); break
 out['eaves'] = eaves
+
+# Road markings
+for what, pts, _ in layer('RedTransporte_lin500', {'Señaliz. Horizo. de tráfico', 'Paso Cebra', 'Pintura de vial longitudinal', 'Línea de aparcamiento'}):
+    line = [q for i, q in enumerate(pts) if not i or math.dist(q, pts[i - 1]) > .02]
+    if len(line) > 1: out['zebra' if what == 'Paso Cebra' and len(line) > 3 else 'paint'].append([round(v, 2) for q in line for v in q])
+
+# Chimneys and skylights, on the building under them
+def inside(r, x, z):
+    k = False
+    for i in range(0, len(r), 2):
+        ax, az, bx, bz = r[i - 2], r[i - 1], r[i], r[i + 1]
+        if (az > z) != (bz > z) and x < (bx - ax) * (z - az) / (bz - az) + ax: k = not k
+    return k
+roofs = {'chimney': collections.defaultdict(list), 'skylight': collections.defaultdict(list)}
+def on_roof(kind, x, z, y, long, short, angle):
+    for i in grid.get((int(x // CELL), int(z // CELL)), ()):
+        b = WORLD['buildings'][i]
+        if b['id'] in eaves and inside(b['r'][0], x, z):
+            l = roofs[kind][b['id']]
+            if not any(math.hypot(q[0] - x, q[1] - z) < .5 for q in l): l.append([round(x, 2), round(z, 2), round(y - b['y'] - eaves[b['id']], 1), round(long, 2), round(short, 2), round(angle, 2)])
+            return
+for what, pts, hs in layer('EdiPobCons_pol500', {'Chimenea', 'Lucernario'}):
+    ring = pts[:-1]; e = sorted(((math.dist(a, b), math.atan2(b[1] - a[1], b[0] - a[0])) for a, b in zip(pts, pts[1:])), reverse=True)
+    x, z = sum(q[0] for q in ring) / len(ring), sum(q[1] for q in ring) / len(ring); area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:]))) / 2
+    if e[0][0] > .2: on_roof('chimney' if what == 'Chimenea' else 'skylight', x, z, max(hs), e[0][0], max(.25, area / e[0][0]), e[0][1])
+for name, size in (('Chimenea (simb)', (.6, .5)), ('Lucernario puntual', (.8, .6))):
+    for what, pts, hs in layer('EdiPobCons_pun500', {name}):
+        if hs: on_roof('chimney' if name[0] == 'C' else 'skylight', *pts[0], hs[0], *size, 0)
+out.update(roofs)
 for k in ('lamp', 'wall', 'bollard', 'bin', 'pit', 'round', 'cover'):
     kept = []
     for q in sorted(out[k]):

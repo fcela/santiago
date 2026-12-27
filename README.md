@@ -16,8 +16,8 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 ## What is measured and what is estimated
 
 - Streets, building outlines, crossings, benches and fountains come from OpenStreetMap. Ground, building and tree heights come from the elevation models of the Instituto Geográfico Nacional.
-- The west front of the cathedral and the front of the Pazo de Raxoi were measured on photographs.
-- All other buildings have a mapped outline, but their windows, colours and shops are estimates. This includes the Hostal dos Reis Católicos, the Pazo de Xelmírez and the rest of the cathedral. These are the marked blocks.
+- The west front of the cathedral and the fronts on the square of the Pazo de Raxoi, the Hostal dos Reis Católicos and the Pazo de Xelmírez were measured on photographs. The northern end of Xelmírez is only visible at an angle there, so its window spacing is approximate.
+- All other buildings have a mapped outline, but their windows, colours and shops are estimates. This includes the rest of the cathedral. These are the marked blocks.
 - Many street lamps, the waymarks and the two bronze pilgrims of Monte do Gozo are placed by rule, not from a survey.
 
 ## Development

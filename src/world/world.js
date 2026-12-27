@@ -19,7 +19,7 @@ export class World {
   // Moves the route off two walls it touches on the map: a house in San Lázaro and the side of the Arco do Pazo.
   reroute() {
     let R = this.route.map(p => p.slice()); for (const [x, z, X, Z] of [[2005.3, -696.9, 2005.3, -698.4], [2001, -698, 2001, -699.4], [1998, -696.2, 1998, -698.6]]) { const p = R.reduce((a, b) => Math.hypot(b[0] - x, b[1] - z) < Math.hypot(a[0] - x, a[1] - z) ? b : a); p[0] = X; p[1] = Z; }
-    const i = R.findIndex(p => p[2] > 4880), j = R.findIndex(p => p[2] > 4911); R = [...R.slice(0, i), [50, -44, 0], [47.7, -43.6, 0], [24, -39.2, 0], ...R.slice(j)]; for (let k = 1; k < R.length; k++) R[k][2] = R[k - 1][2] + Math.hypot(R[k][0] - R[k - 1][0], R[k][1] - R[k - 1][1]); this.route = R;
+    const i = R.findIndex(p => p[2] > 4880), j = R.findIndex(p => p[2] > 4911); R = [...R.slice(0, i), [50, -44, 0], [47.7, -43.6, 0], [24.3, -38.2, 0], ...R.slice(j)]; for (let k = 1; k < R.length; k++) R[k][2] = R[k - 1][2] + Math.hypot(R[k][0] - R[k - 1][0], R[k][1] - R[k - 1][1]); this.route = R;
   }
   *cellsOf([ax, az, bx, bz]) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 20) + 1, seen = new Set(); for (let i = 0; i <= n; i++) { const k = Math.floor((ax + (bx - ax) * i / n) / 40) + ',' + Math.floor((az + (bz - az) * i / n) / 40); if (!seen.has(k)) { seen.add(k); yield k; } } }
   // Ground without raised floors, on the 5 m grid.

@@ -10,6 +10,11 @@ export const C = {
 };
 // Wall between u0 and u1, v0 and v1, with rectangular openings { u, v, w, h } and their reveals.
 export function wall(f, m, u0, u1, v0, v1, holes, c, o = {}) {
+  // Openings above one another: split the wall at a height that crosses none of them.
+  if (holes.some((h, i) => holes.some((k, j) => j > i && h.u < k.u + k.w - .001 && k.u < h.u + h.w - .001))) {
+    const cut = holes.map(h => h.v + h.h).sort((a, b) => a - b).find(v => v < v1 - .001 && holes.some(h => h.v >= v - .001) && holes.every(h => h.v >= v - .001 || h.v + h.h <= v + .001));
+    if (cut !== undefined) { wall(f, m, u0, u1, v0, cut, holes.filter(h => h.v < cut - .001), c, o); wall(f, m, u0, u1, cut, v1, holes.filter(h => h.v >= cut - .001), c, o); return; }
+  }
   let at = u0; const D = o.depth ?? .22, mr = o.reveal || 'trim', cr = o.rc || c;
   for (const h of [...holes].sort((a, b) => a.u - b.u)) {
     if (h.u > at + .001) f.rect(m, at, v0, h.u, v1, 0, c); if (h.v > v0 + .001) f.rect(m, h.u, v0, h.u + h.w, h.v, 0, c);

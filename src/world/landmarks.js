@@ -8,8 +8,8 @@ import { door, gallery, railing, random, sash, surround, wall } from './houses.j
 import { pediment } from './palaces.js';
 import { freeze } from './city.js';
 const lin = (h, a = .45) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = lin('#dcdad2'), GREEN = lin('#23402f'), IRON = lin('#17181a'), BLUE = lin('#3f5866'), DARK = [.03, .03, .03, .9];
-const HALL = 193316501, ANIMAS = 43776955, PINARIO = 2601597, BIEITO = 39253497, CAMINO = 96981828, FONDEVILA = 541432340, LAZARO = 158258820, PAZO = [537852585, 794409643, 794409641], near = (x, z, p) => Math.hypot(x - p[0], z - p[1]) < .6;
-const EDGE = { hall: [[234.89, -67.08], [260.05, -70.32]], animas: [[297.42, -113.2], [314.04, -108.34]], lazaro: [[2091.58, -673.8], [2090.39, -666.52]], camino: [[374.09, -119.13], [371.1, -109.83]], bieito: [[289.27, -55.25], [287.04, -45.88]], pinario: [[81.91, -94.36], [132.36, -102.29]], north: [[104.47, -32.92], [81.08, -30]] };
+const HALL = 193316501, ANIMAS = 43776955, PINARIO = 2601597, BIEITO = 39253497, CAMINO = 96981828, FONDEVILA = 541432340, LAZARO = 158258820, REAIS = 99091169, PAZO = [537852585, 794409643, 794409641], near = (x, z, p) => Math.hypot(x - p[0], z - p[1]) < .6;
+const EDGE = { reais: [[361.32, -133.65], [374.72, -139.31]], hall: [[234.89, -67.08], [260.05, -70.32]], animas: [[297.42, -113.2], [314.04, -108.34]], lazaro: [[2091.58, -673.8], [2090.39, -666.52]], camino: [[374.09, -119.13], [371.1, -109.83]], bieito: [[289.27, -55.25], [287.04, -45.88]], pinario: [[81.91, -94.36], [132.36, -102.29]], north: [[104.47, -32.92], [81.08, -30]] };
 const TOWERS = [[[133.39, -92.82], [141.86, -94.22], [140.59, -102.58], [132.12, -101.18]], [[75.3, -83.36], [83.69, -84.71], [82.3, -93.3], [73.9, -91.9]]];
 const FONTE = [249.5, -59.5];
 const base = (W, [a, b]) => { let m = 1e9; for (let i = 0; i <= 8; i++) { const x = a[0] + (b[0] - a[0]) * i / 8, z = a[1] + (b[1] - a[1]) * i / 8, l = Math.hypot(b[0] - a[0], b[1] - a[1]); m = Math.min(m, W.ground(x - (b[1] - a[1]) / l * 1.5, z + (b[0] - a[0]) / l * 1.5)); } return m; };
@@ -21,6 +21,7 @@ export function plan(W) {
     if (b.id === BIEITO) { b.h = base(W, EDGE.bieito) + 10.4 - b.y; b.skip = is(EDGE.bieito); b.done = 1; }
     // Houses of San Lázaro: few shops, wide window spacing, and two full storeys where the photographs show them
     if (b.look && b.r[0][0] > 1700 && b.k === 'house' && b.r[0].length < 40) { b.look.plain = b.id === 1753284 ? 0 : 1; b.h = Math.max(b.h, (b.look.up.length + 1) * 2.8 + .3); }
+    if (b.id === REAIS) { b.h = base(W, EDGE.reais) + 10.9 - b.y; b.skip = is(EDGE.reais); b.look = { m: 's', up: 'www', f: 'w', plain: 1 }; b.fit = 1; }
     if (b.id === LAZARO) { b.h = base(W, EDGE.lazaro) + 5.2 - b.y; b.skip = is(EDGE.lazaro); b.done = 1; }
     if (b.id === CAMINO) { b.h = base(W, EDGE.camino) + 10 - b.y; b.skip = s => s.ax < 374.2 && s.bx < 374.2; b.done = 1; }
     if ((PAZO.includes(b.id) || b.id === FONDEVILA) && b.look) b.look.plain = 1;
@@ -28,7 +29,7 @@ export function plan(W) {
   }
 }
 export function landmarks(scene, W, M) {
-  const out = []; for (const [part, x, z, stone] of [[hall, 247, -69, '#a3987f'], [animas, 306, -111, '#8d887c'], [lazaro, 2091, -670, '#8a7d66'], [fondevila, 326, -112, '#8b7e67'], [camino, 372, -114, '#a08e6e'], [bieito, 288, -50, '#938a76'], [pinario, 107, -96, '#9a8c74'], [north, 93, -31, '#94866e'], [fountain, ...FONTE, '#8f8672']]) { const B = new Builder(x, W.ground(x, z), z); part(B, new Carver(B, lin(stone), true), W, lin(stone)); const g = B.build(M); scene.add(g); freeze(g); out.push({ g, x, z, on: null }); }
+  const out = []; for (const [part, x, z, stone] of [[hall, 247, -69, '#a3987f'], [animas, 306, -111, '#8d887c'], [reais, 368, -137, '#8f8676'], [lazaro, 2091, -670, '#8a7d66'], [fondevila, 326, -112, '#8b7e67'], [camino, 372, -114, '#a08e6e'], [bieito, 288, -50, '#938a76'], [pinario, 107, -96, '#9a8c74'], [north, 93, -31, '#94866e'], [fountain, ...FONTE, '#8f8672']]) { const B = new Builder(x, W.ground(x, z), z); part(B, new Carver(B, lin(stone), true), W, lin(stone)); const g = B.build(M); scene.add(g); freeze(g); out.push({ g, x, z, on: null }); }
   return { parts: out, update(x, z) { for (const o of out) { const d = Math.hypot(o.x - x, o.z - z), v = d < 420, c = d < 90; if (v !== o.g.visible) o.g.visible = v; if (c !== o.on) { o.on = c; for (const m of o.g.children) m.layers[c ? 'enable' : 'disable'](1); } } } };
 }
 const front = (B, W, e, w = 0) => { const f = Frame.wall(B, ...e[0], ...e[1], base(W, e)); if (!w) return f; const g = f.shift(0, 0, w); g.length = f.length; return g; };
@@ -42,6 +43,17 @@ function hall(B, K, W, c) {
   for (const u of [.35, L - .35]) f.box('trim', u - .35, 5.1, 0, u + .35, 12.8, .1, c, 'btd'); f.mould('trim', scale(CORNICE, .5), 0, L, 4.95, c); f.mould('trim', scale(CORNICE, .85), 0, L, 12.6, c); f.mould('trim', scale(CORNICE, .5), 0, L, 15.05, c);
   f.box('trim', .2, 5.2, 0, L - .2, 5.4, .95, c, ''); railing(f, .25, L - .25, 5.4, 0, .88, 1.05, IRON, .13); for (let i = 1; i < n - 1; i++) { f.box('trim', at(i) - 1.05, 9.32, 0, at(i) + 1.05, 9.5, .75, c, ''); railing(f, at(i) - 1, at(i) + 1, 9.5, 0, .7, 1.02, IRON, .13); }
   for (const i of [0, n - 1]) for (const [v, e] of [[5.45, 8.9], [9.4, 12.5]]) gallery(f, at(i) - 1.25, at(i) + 1.25, v, e, lin('#1b2523'), R);
+}
+// Casas Reais 19, from about 1910: six bays with carved brackets, and an attic of slate scales with six dormers between posts.
+function reais(B, K, W, c) {
+  const f = front(B, W, EDGE.reais), L = f.length, n = 6, s = L / n, R = random(43), at = i => s * (i + .5), low = Array.from({ length: n }, (_, i) => ({ u: at(i) - .62, v: .1, w: 1.24, h: 2.95 })), one = low.map((_, i) => ({ u: at(i) - .55, v: 4.45, w: 1.1, h: 1.95 })), two = low.map((_, i) => ({ u: at(i) - .43, v: 8, w: .86, h: 1.9 })), slate = lin('#3c424a', .6);
+  wall(f, 'ashlar', 0, L, -1, 3.7, low, c, { depth: .4 }); wall(f, 'fine', 0, L, 3.7, 7.35, one, c, { depth: .3 }); low.forEach((h, i) => { if (i % 2) door(f, h, lin('#1d2021'), R); else { f.rect('glass', h.u, h.v, h.u + h.w, h.v + h.h, -.3, DARK); for (let k = 1; k < 7; k++) K.rod(f, [h.u + h.w * k / 7, .1, -.1], [h.u + h.w * k / 7, 3, -.1], .018, 'iron', 4, [.55, .57, .56, .5]); } surround(f, h, c, .16, .06, false); });
+  for (const h of one) { sash(f, h, WHITE, R, { solid: 0 }); surround(f, h, c, .14, .06, false); f.box('trim', h.u - .1, 3.95, 0, h.u + 1.2, 4.4, .08, c); K.relief(f, h.u, 4, h.u + 1.1, 4.36, .1, 5); f.box('carved', h.u + .3, 6.5, 0, h.u + .8, 6.85, .14, c); }
+  for (const [v, top] of [[2.55, 3.45], [6.2, 7.1]]) for (let i = 0; i < n; i++) for (const g of [-1, 1]) { const u = at(i) + g * .82; f.box('trim', u - .15, top - .25, 0, u + .15, top, .26, c); K.ball(f, u, top - .42, .14, .15, 7, 1.1); for (let k = 0; k < 3; k++) f.box('trim', u - .12 + k * .09, v, 0, u - .06 + k * .09, top - .55, .1, c); }
+  f.mould('trim', scale(CORNICE, .5), 0, L, 3.6, c, true); f.mould('trim', scale(CORNICE, .85), 0, L, 7.2, c, true); f.box('fine', 0, 7.35, 0, L, 7.95, .1, c, 'btd');
+  wall(f, 'slate', 0, L, 7.95, 10.7, two, slate, { depth: .3 }); for (let r = 0; r < 9; r++) for (let u = .14 + (r % 2) * .15; u < L - .1; u += .3) { if (two.some(h => Math.abs(u - h.u - .43) < .85)) continue; const v = 8.05 + r * .29; B.poly('slate', [f.p(u - .14, v + .34, .015), f.p(u - .14, v + .12, .05), f.p(u - .08, v + .02, .055), f.p(u, v, .06), f.p(u + .08, v + .02, .055), f.p(u + .14, v + .12, .05), f.p(u + .14, v + .34, .015)], [[0, .3], [0, .1], [.05, 0], [.15, 0], [.22, 0], [.28, .1], [.28, .3]], slate, f.n); }
+  for (const h of two) { const m = h.u + .43; sash(f, h, WHITE, R, { solid: .3 }); f.box('trim', m - .47, 9.9, 0, m + .47, 10.75, .2, c); K.relief(f, m - .36, 10, m + .36, 10.7, .22, 7); for (const g of [-1, 1]) { const u = m + g * .62; f.box('fine', u - .16, 7.95, 0, u + .16, 11.25, .3, c, ''); f.box('trim', u - .2, 9.55, 0, u + .2, 9.75, .34, c, ''); f.box('trim', u - .22, 11.25, -.06, u + .22, 11.42, .36, c, ''); for (const e of [-.13, .13]) f.box('trim', u + e - .07, 11.42, 0, u + e + .07, 11.68, .3, c, ''); } }
+  f.mould('trim', scale(CORNICE, .4), 0, L, 10.6, [.3, .32, .34, .5], true);
 }
 // Temple front: two pairs of giant columns under a pediment, with an oculus, the relief of the souls in flames, and a door.
 function animas(B, K, W, c) {

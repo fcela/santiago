@@ -1,7 +1,8 @@
 // Street fronts read from photographs, by OpenStreetMap building number: "material storeys [frames]".
 // Material: p white plaster, p#rrggbb coloured plaster, s granite, s#rrggbb coloured stone, x rubble stone, #rrggbb the plaster of a block of flats.
 // Storeys, one letter for each above the ground floor: w windows, d tall doors without a balcony, r tall doors behind
-// a flush rail, b a balcony for each door, B one long balcony, g glazed gallery. Frames: w white (default), g green, k dark.
+// a flush rail, b a balcony for each door, B one long balcony, g glazed gallery,
+// m windows with one balcony door in the middle. A second set of storeys after / belongs to the other street fronts of a corner building. Frames: w white (default), g green, k dark.
 // The photographs of Rúa dos Concheiros are from 2016; its roadway has been rebuilt since and follows the map instead.
 export const FRONTS = {
   // Rúa de San Pedro, north side, from east to west
@@ -16,8 +17,15 @@ export const FRONTS = {
   1177326863: 'p#d6d5cc w', 1177326862: 's ww k', 1177326865: 's w k', 1177326860: 'p#b9bba6 w', 1270407762: 'x w', 1177326827: 'p#c4ad8c w', 1270407760: 'p#d8c9a0 r', 1177326825: 'p#d6d5cc w', 1270407740: '#a9855c ww', 1177326840: 'p#8f8b80 w k', 420895813: 'p#b5ae9c r',
   1177326818: 'p#cdc9bb w', 1177326819: 'p#cdc9bb w', 1177326820: 'p#cdc9bb w', 1177326822: 'p#9c9888 ww k', 1177326823: '#bdb39c ww', 420895795: 'p#d6d5cc ww', 1177326857: 'p#d6d5cc w', 1177326855: 'p#b3b3ac w', 1177326854: 'p#d6d5cc w', 420895814: 'p#a5a59e r k', 1753284: 's#94805f ww',
   1270424724: 'p#d6d5cc w', 1177231345: 'p#d6d5cc b k', 1270424720: 'p#d6d5cc w', 1270424718: 'p#d6d5cc w k',
-  // Casas Reais, Praza de Cervantes and Acibechería
-  99091168: 's wr', 541432335: 's wb', 537852585: 's d', 794409643: 's d', 794409641: 's d', 541432340: 's bw g', 193337620: 's wwr k', 193312050: 'p dgg', 193312067: 's wwg', 193133620: 's bbg', 193133651: 's wBb', 193133645: 's BB g', 193133638: 's wrr', 193133648: 's wrr', 193131587: 's wBB g', 193131589: 's dgg', 193126900: 's bb', 193126868: 's bbg',
+  // Casas Reais, north side from east to west, then south side. Upper storeys outside the photographs: 99091158 third, 193312051 second, 193337636 and west to 193337627 second and up
+  192521880: 's wgg', 192521867: 'p www', 99091147: 'p wwg', 99091158: 's wmw', 99091161: 's Br', 1255413612: 's bg', 99091156: 'p bbg',
+  99091146: 's bgg', 99091163: 's bbr', 99091162: 'p wr', 1255413617: 'p bbw', 99091157: 's Bbbw', 99091168: 's wr', 541432335: 's wb', 193337636: 's www k', 193337626: 'p www', 193337617: 's rrr', 193337645: 's BBww', 193337642: 's Bw', 193337627: 's bw',
+  537852585: 's d', 794409643: 's d', 794409641: 's d', 541432340: 's bw g', 193337620: 's wwr k', 193312051: 's Bb', 193312066: 'p Br', 193312054: 'p BBg/rgg', 193312067: 's wwg',
+  // Praza de Cervantes
+  193312050: 'p wwwg', 1234465947: 'p www g', 1234465946: 's mm k', 193316559: 'p#ddd3b8 bbb', 193133675: 's bbb', 193133635: 's mmd', 193133620: 's rBbg', 193133651: 's BB g', 193133645: 's rrr', 193133638: 's rrrB', 193133648: 's wrr',
+  // Acibechería, house by house from numbered photographs: north side from east to west, then south side
+  193131587: 's wBw', 193131589: 's wBdB', 193126900: 's wBb g', 193126868: 's rgg', 541432346: 's wbg', 541432347: 's wbg', 193126895: 's rmr', 1273133302: 'p wwg', 193126869: 'p bBg', 193126894: 's rrg', 1273133293: 's ww', 193126882: 's www',
+  193133656: 's dmw', 1256351395: 'p wBB k', 193133624: 's wbr', 193133672: 's Brr', 193133649: 'p ww', 193133639: 'p ddg/www', 193133641: 'p rg', 193133643: 's rg', 193133629: 's rr', 193133631: 's rr', 193133621: 's BBB', 193133636: 's Bg', 193133627: 's dBw', 193133694: 's br', 539736793: 's dw', 539736792: 's dw',
   // Rúa dos Concheiros: blocks of flats have a colour instead of a material. West side, from north to south
   98959434: '#b9ad97 gggg', 98959444: '#a9c0d6 wwww', 98959430: '#d6c79a bbbb', 98959412: '#d3c69f wwww', 98959468: '#c9c2ae wwww', 98959502: '#d3c69f bbb', 98959329: '#c6a89d bb', 98959487: '#c6a89d bbb', 98959385: '#b9bcbc bbbb', 98959432: '#5b5f60 gggg',
   // East side

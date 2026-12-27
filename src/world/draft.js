@@ -6,15 +6,17 @@ import { Builder, Frame } from '../engine/geometry.js';
 import { pairs, wall } from './houses.js';
 import { MINE } from './cathedral.js';
 import { freeze } from './city.js';
-const CHECKED = new Set(['raxoi', 'hostal', 'xelmirez']), checked = b => CHECKED.has(b.own) || !!b.look || !!b.done, TILE = 6, CELL = 384, GREY = [.6, .64, .68, .4];
+export const checked = b => CHECKED.has(b.own) || !!b.look || !!b.done;
+const CHECKED = new Set(['raxoi', 'hostal', 'xelmirez']), TILE = 6, CELL = 384, GREY = [.6, .64, .68, .4];
 function material(text) {
   const c = document.createElement('canvas'), N = c.width = c.height = 1024, x = c.getContext('2d'), m = N / TILE; x.fillStyle = '#ccd3d8'; x.fillRect(0, 0, N, N); x.fillStyle = '#aab5bd'; for (let i = 0; i < TILE; i++) { x.fillRect(i * m, 0, 4, N); x.fillRect(0, i * m, N, 4); }
   if (text) { const X = .6 * m, W = 4.8 * m, Y = 2.05 * m; x.fillStyle = '#ccd3d8'; x.fillRect(X, Y, W, 1.5 * m); x.save(); x.beginPath(); x.rect(X, Y + 1.12 * m, W, .26 * m); x.clip(); x.fillStyle = '#e39a2d'; x.fillRect(X, Y, W, 2 * m); x.strokeStyle = '#4b555c'; x.lineWidth = .17 * m; for (let i = -1; i < 16; i++) { x.beginPath(); x.moveTo(X + i * .4 * m, Y + 1.5 * m); x.lineTo(X + (i * .4 + .6) * m, Y + m); x.stroke(); } x.restore(); x.fillStyle = '#4b555c'; x.textAlign = 'center'; x.font = `700 ${.5 * m}px Helvetica, Arial, sans-serif`; x.fillText('IN PROGRESS', N / 2, Y + .55 * m, W); x.font = `400 ${.31 * m}px Helvetica, Arial, sans-serif`; x.fillText('not checked with photographs', N / 2, Y + .95 * m, W); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; const s = new THREE.MeshStandardNodeMaterial({ roughness: .95 }); s.colorNode = texture(t, uv().div(TILE)).rgb.mul(.72); return s;
 }
 export class Draft {
-  // city: chunks of ordinary buildings; special: the palaces by name; church: from cathedral()
+  // city: the ordinary buildings that are estimates; special: the palaces by name; church: from cathedral()
   constructor(scene, W, city, special, church) { Object.assign(this, { scene, W, city, special, church, on: false }); this.todo = W.buildings.filter(b => !checked(b)).length; this.total = W.buildings.length; }
+  pending(b) { return !checked(b); }
   set(on) {
     this.on = on; if (on && !this.blocks) this.build(); if (this.blocks) this.blocks.visible = on; this.city.group.visible = !on; for (const [k, g] of Object.entries(this.special)) if (!CHECKED.has(k)) g.visible = !on; for (const g of this.church.rest) g.visible = !on;
   }

@@ -5,9 +5,10 @@ import { Builder } from '../engine/geometry.js';
 import { house, farHouse } from './houses.js';
 const SIZE = 96, WIDE = 240;
 export class City {
-  constructor(scene, W, M, special) {
+  // `only` picks the buildings this set holds: checked and estimated ones are kept apart so that each can be hidden.
+  constructor(scene, W, M, special, only = () => true) {
     this.W = W; this.M = M; this.group = new THREE.Group(); scene.add(this.group); this.chunks = new Map(); this.reach = 165; this.supers = new Map();
-    for (const b of W.buildings) { if (b.own && special[b.own]) continue; let x = 0, z = 0; for (let i = 0; i < b.r[0].length; i += 2) { x += b.r[0][i]; z += b.r[0][i + 1]; } x /= b.r[0].length / 2; z /= b.r[0].length / 2; const i = Math.floor(x / SIZE), j = Math.floor(z / SIZE), k = i + ',' + j; let c = this.chunks.get(k); if (!c) this.chunks.set(k, c = { x: (i + .5) * SIZE, z: (j + .5) * SIZE, list: [], near: null, y: b.y }); c.list.push(b); }
+    for (const b of W.buildings) { if (b.own && special[b.own] || !only(b)) continue; let x = 0, z = 0; for (let i = 0; i < b.r[0].length; i += 2) { x += b.r[0][i]; z += b.r[0][i + 1]; } x /= b.r[0].length / 2; z /= b.r[0].length / 2; const i = Math.floor(x / SIZE), j = Math.floor(z / SIZE), k = i + ',' + j; let c = this.chunks.get(k); if (!c) this.chunks.set(k, c = { x: (i + .5) * SIZE, z: (j + .5) * SIZE, list: [], near: null, y: b.y }); c.list.push(b); }
   }
   *far() { for (const c of this.chunks.values()) { const B = new Builder(c.x, c.y, c.z); for (const b of c.list) farHouse(B, b, this.W); c.far = B.build(this.M); this.group.add(c.far); freeze(c.far); yield; } }
   // Joins the simple models of 4 x 4 chunks, for blocks beyond WIDE metres; those cast no shadow.

@@ -11,7 +11,7 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 - `T` turns on turbo: three times the speed, without tiring.
 - `M` opens a large map. Click any point, or search a street, building or monument, to go there. A journey with such a jump gives no certificate.
 - `G` starts a flying camera: `W A S D`, `E` up, `Q` down, `Shift` faster, drag to look.
-- `X` shows the buildings still in progress as marked blocks. Adding `?blocks` to the address starts with them.
+- The button "Estimated buildings" at the bottom of the screen, or `X`, shows every building not yet checked with photographs as a grey block; checked buildings keep their look. While it is on, the maps show estimated buildings in grey and checked ones in red-brown. Adding `?blocks` to the address starts with it on.
 
 ## What is measured and what is estimated
 
@@ -20,7 +20,7 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 - The arcaded building and the fountain of Praza de Cervantes, the fronts of San Bieito do Campo, the Capela de Ánimas, Santa María do Camiño and San Martiño Pinario, the corner turret of the Pazo de Fondevila, and the north front of the cathedral were drawn from photographs, with proportions judged by eye (`src/world/landmarks.js`). Only the front of each is based on photographs; the other sides are invented.
 - The front of the chapel of San Lázaro, about 25 house fronts around it and the lane lines of its main road follow photographs from 2016.
 - The house fronts of Rúa de San Pedro, of the northern half of Rúa dos Concheiros, and of some houses in Casas Reais, Praza de Cervantes and Acibechería (material or colour, storeys, galleries, balconies and frame colour) were read from street photographs and are listed in `src/world/fronts.js`. Their ground floors, shops and signs are invented.
-- All other buildings have a mapped outline, but their windows, colours and shops are estimates. This includes the rest of the cathedral. These are the marked blocks.
+- All other buildings have a mapped outline, but their windows, colours and shops are estimates. This includes the rest of the cathedral. These are the grey blocks.
 - Many street lamps, the waymarks and the two bronze pilgrims of Monte do Gozo are placed by rule, not from a survey.
 
 ## Development

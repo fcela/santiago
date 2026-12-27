@@ -1,7 +1,8 @@
-// Street fronts read from photographs, by OpenStreetMap building number.
-// "material storeys [frames]": material p plaster, s granite; one letter for each storey above the ground floor:
-// w windows, d tall white doors without a balcony, r tall doors behind a flush rail, b a balcony for each door,
-// B one long balcony, g glazed gallery. Frames: w white (default), g green, k dark.
+// Street fronts read from photographs, by OpenStreetMap building number: "material storeys [frames]".
+// Material: p plaster, s granite, #rrggbb the plaster of a block of flats.
+// Storeys, one letter for each above the ground floor: w windows, d tall doors without a balcony, r tall doors behind
+// a flush rail, b a balcony for each door, B one long balcony, g glazed gallery. Frames: w white (default), g green, k dark.
+// The photographs of Rúa dos Concheiros are from 2016; its roadway has been rebuilt since and follows the map instead.
 export const FRONTS = {
   // Rúa de San Pedro, north side, from east to west
   97225189: 's ww k', 97225190: 's bb', 97225168: 'p rr k', 97225183: 'p dg', 97225169: 's r', 97225224: 'p w k', 97225165: 'p dd k', 97225188: 's dd g', 97225192: 's dB k',
@@ -11,4 +12,8 @@ export const FRONTS = {
   98959398: 'p ww', 98959376: 'p bg', 98959361: 's Bg', 98959431: 'p bg', 98959351: 'p r k', 98959364: 's Bg', 98959501: 'p dg', 97262896: 's Bw', 97262952: 's bg', 97262960: 's ww k', 97262877: 'p B k',
   97404826: 'p dg', 97404968: 'p dg', 97404770: 'p dg', 97405017: 'p dg', 97404959: 'p dg', 1235861324: 's bg', 1235861325: 's wg', 1235861328: 's dg', 97404951: 's wg', 97404973: 'p gg', 97404910: 's bg', 97404877: 'p dd', 97405090: 's gg',
   97404899: 'p rg', 1235861334: 's wg', 97405029: 'p dg', 1235861331: 'p dg', 97404840: 'p dg', 97404852: 's dg', 539822350: 'p rr', 97404801: 'p rr', 97405002: 's w', 1272093957: 'p Bg', 97404915: 'p ww',
+  // Rúa dos Concheiros: blocks of flats have a colour instead of a material. West side, from north to south
+  98959434: '#b9ad97 gggg', 98959444: '#a9c0d6 wwww', 98959430: '#d6c79a bbbb', 98959412: '#d3c69f wwww', 98959468: '#c9c2ae wwww', 98959502: '#d3c69f bbb', 98959329: '#c6a89d bb', 98959487: '#c6a89d bbb', 98959385: '#b9bcbc bbbb', 98959432: '#5b5f60 gggg',
+  // East side
+  99016190: '#c0ab7e wwwww', 99016195: '#a38c7d ggggg', 99016223: '#9b9a94 wwwww', 99016222: '#a3a29c wwww', 99016191: '#9a9993 wwwww', 99016185: 's Bw', 99016188: 'p ww', 99016186: '#a7a7a2 wwwww', 99016219: '#96948c bbbb', 99016215: 'p w', 99016212: 'p w', 99016203: 'p r',
 };

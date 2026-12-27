@@ -29,7 +29,7 @@ export class Ground {
     const mid = r => { const n = Math.floor(r.p.length / 4) * 2; return oldTown(r.p[n], r.p[n + 1]); }, order = r => /path|track/.test(r.k) ? 0 : /footway|steps|cycleway/.test(r.k) ? 1 : 2;
     for (const r of W.roads) if (CAR.test(r.k) && !mid(r)) line(r.p, r.w + 4.6, 'paver');
     for (const r of [...W.roads].sort((a, b) => order(a) - order(b))) {
-      const old = mid(r); if (r.n === 'Rúa de San Pedro' || r.n === 'Rúa dos Concheiros') { line(r.p, r.n[7] === 'S' ? 20 : 21, 'slab'); line(r.p, r.n[7] === 'S' ? 4.6 : 9.6, 'sett'); continue; }
+      const old = mid(r); if (r.n === 'Rúa de San Pedro' || r.n === 'Rúa dos Concheiros') { line(r.p, r.n[7] === 'S' ? 20 : 21, 'slab'); line(r.p, r.n[7] === 'S' ? 4.6 : 6, r.n[7] === 'S' ? 'sett' : 'paver'); continue; }
       line(r.p, r.w, old && !CAR.test(r.k) ? surf(r.s, 'slab') === 'sett' ? 'sett' : 'slab' : surf(r.s, /path|track/.test(r.k) ? 'gravel' : /footway|pedestrian|steps/.test(r.k) ? 'paver' : 'asphalt'));
     }
     for (const a of W.areas) if (a.k === 'square') fill(a.r, /Obradoiro|Inmaculada/.test(a.n) ? 'flag' : surf(a.s, oldTown(a.r[0][0], a.r[0][1]) ? 'slab' : 'paver'));

@@ -4,14 +4,18 @@ import { FRONTS } from './fronts.js';
 const CELLS = 2; // obstacle cells per metre
 export class World {
   static async load() {
-    const [d, t, s] = await Promise.all([fetch('./world.json').then(r => r.json()), fetch('./terrain.bin').then(r => r.arrayBuffer()), fetch('./skyvis.bin').then(r => r.arrayBuffer())]);
-    return new World(d, new Int16Array(t), new Uint8Array(s));
+    const [d, t, s, city] = await Promise.all([fetch('./world.json').then(r => r.json()), fetch('./terrain.bin').then(r => r.arrayBuffer()), fetch('./skyvis.bin').then(r => r.arrayBuffer()), fetch('./city.json').then(r => r.json())]);
+    return new World(d, new Int16Array(t), new Uint8Array(s), city);
   }
-  constructor(d, t, sky) {
-    Object.assign(this, d); const T = this.terrain; this.heights = Float32Array.from(t, v => v / 100 + T.zero); this.sky = sky;
+  constructor(d, t, sky, city) {
+    Object.assign(this, d); this.city = city; const T = this.terrain; this.heights = Float32Array.from(t, v => v / 100 + T.zero); this.sky = sky;
     this.width = this.bounds.x1 - this.bounds.x0; this.depth = this.bounds.z1 - this.bounds.z0;
     this.solid = new Uint8Array(this.width * CELLS * this.depth * CELLS); this.floors = []; this.reroute(); this.length = this.route.at(-1)[2];
     for (const b of d.buildings) { const t = FRONTS[b.id]; if (!t) continue; const [m, u, f = 'w'] = t.split(' '), [up, side] = u.replace('0', '').split('/'); b.look = { m, up, side, f }; if (b.k === 'block' || m[0] === '#') b.k = m[0] === '#' ? 'block' : 'house'; }
+    // Eaves measured by the city; a front read from a photograph keeps room for its storeys
+    for (const b of d.buildings) { const e = city.eaves[b.id]; if (!e) continue; const n = b.look?.up.length ?? 0; b.tall = b.h; if (!b.look) b.h = Math.max(2.6, e); else if (b.k === 'block') b.h = Math.max(e, 3 + n * 2.7); else b.eave = e; }
+    // A tree in every surveyed tree pit that has none nearby
+    for (const [x, z] of city.pit) if (!d.trees.some(t => Math.abs(t[0] - x) < 4 && Math.abs(t[1] - z) < 4)) d.trees.push([x, z, 5, 0]);
     for (const b of d.buildings) if (b.k !== 'canopy') this.fill(b.r[0], 1);
     for (const b of d.buildings) if (b.k !== 'canopy') for (const h of b.r.slice(1)) this.fill(h, 0);
     this.ways = new Map(); for (const r of d.roads) if (!/path|track/.test(r.k)) for (let i = 2; i < r.p.length; i += 2) { const s = [r.p[i - 2], r.p[i - 1], r.p[i], r.p[i + 1], r.w, r.k]; for (const k of this.cellsOf(s)) (this.ways.get(k) || this.ways.set(k, []).get(k)).push(s); }

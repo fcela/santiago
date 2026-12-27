@@ -1,0 +1,31 @@
+# Camiño
+
+A game in the browser: travel the last five kilometres of the French Way, from Monte do Gozo to the cathedral of Santiago de Compostela, on foot, by bicycle or on horseback.
+
+Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safari with WebGPU gives the best result; other browsers use WebGL 2, which has not been tested).
+
+## In the game
+
+- Follow the yellow arrows. Ten places on the route stamp the credencial (`E`); fountains restore stamina.
+- Greet other pilgrims (`F`), change the view (`V`), open the credencial (`C`), return to the route (`R`). `Esc` lists all keys.
+- `T` turns on turbo: three times the speed, without tiring.
+- `M` opens a large map. Click any point, or search a street, building or monument, to go there. A journey with such a jump gives no certificate.
+- `G` starts a flying camera: `W A S D`, `E` up, `Q` down, `Shift` faster, drag to look.
+- `X` shows the buildings still in progress as marked blocks. Adding `?blocks` to the address starts with them.
+
+## What is measured and what is estimated
+
+- Streets, building outlines, crossings, benches and fountains come from OpenStreetMap. Ground, building and tree heights come from the elevation models of the Instituto Geográfico Nacional.
+- The west front of the cathedral and the front of the Pazo de Raxoi were measured on photographs.
+- All other buildings have a mapped outline, but their windows, colours and shops are estimates. This includes the Hostal dos Reis Católicos, the Pazo de Xelmírez and the rest of the cathedral. These are the marked blocks.
+- Many street lamps, the waymarks and the two bronze pilgrims of Monte do Gozo are placed by rule, not from a survey.
+
+## Development
+
+`npm install`, then `npm run dev` (port 5210). `npm run build` writes `dist`. `npm test` needs the dev server and Chrome; it travels the whole route in each mode. A push to `main` publishes the game through GitHub Actions.
+
+- `src/engine`: renderer, geometry builder, textures. `src/world`: ground, buildings, cathedral, palaces, plants, street furniture. `src/actors`: people, horse, bicycle. `src/game`: movement, camera, interface, sound.
+- `scripts/fetch-data.mjs` downloads the map and elevation data to `data/raw`, `scripts/build-world.mjs` and `scripts/build-skyvis.mjs` turn it into the files in `public`. `scripts/fetch-textures.py` and `scripts/bake` prepare textures, figures and trees.
+- `node test/shot.mjs <folder> name:day:@4300` takes a screenshot 4,300 m along the route.
+
+Licences of data and models: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

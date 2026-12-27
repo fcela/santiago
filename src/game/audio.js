@@ -1,0 +1,28 @@
+// All sound is computed: steps, hooves, bicycle, birds, wind, rain, bells and a slow tune.
+export class Sound {
+  constructor() { this.on = true; this.music = true; this.t = 0; }
+  start() {
+    if (this.c) { this.c.resume(); return; } const c = this.c = new AudioContext(), g = this.out = c.createGain(); g.gain.value = .8; const z = c.createDynamicsCompressor(); g.connect(z).connect(c.destination);
+    const n = this.noise = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const ir = c.createBuffer(2, c.sampleRate * 2.6, c.sampleRate); for (let k = 0; k < 2; k++) { const q = ir.getChannelData(k); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / q.length, 3.2); } this.hall = c.createConvolver(); this.hall.buffer = ir; const h = c.createGain(); h.gain.value = .35; this.hall.connect(h).connect(g);
+    this.wind = this.loop('lowpass', 420, .02); this.rain = this.loop('highpass', 2400, 0); this.tyre = this.loop('bandpass', 900, 0); this.tune = c.createGain(); this.tune.gain.value = .22; this.tune.connect(g); this.tune.connect(this.hall); this.next = c.currentTime + 2; this.bar = 0;
+  }
+  loop(type, f, v) { const c = this.c, s = c.createBufferSource(); s.buffer = this.noise; s.loop = true; const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; const g = c.createGain(); g.gain.value = v; s.connect(b).connect(g).connect(this.out); s.start(); return { g, b }; }
+  hit(f, q, len, v, type = 'bandpass', wet = false) { const c = this.c; if (!c) return; const s = c.createBufferSource(); s.buffer = this.noise; const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = c.createGain(), t = c.currentTime; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(b).connect(g); g.connect(this.out); if (wet) g.connect(this.hall); s.start(t, Math.random() * 2, len + .02); }
+  tone(f, len, v, { at = 0, type = 'sine', to = this.out, attack = .005 } = {}) { const c = this.c; if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(to); if (to === this.out) g.connect(this.hall); o.start(t); o.stop(t + len + .05); return o; }
+  step(soft) { this.hit(soft ? 500 : 1500, soft ? .7 : 1.4, .07, soft ? .1 : .12); this.hit(160, 1, .06, .2); }
+  staff() { this.hit(2300, 6, .035, .16, 'bandpass', true); }
+  hoof(soft, hard) { const v = .16 + hard * .12; if (soft) this.hit(190, 1.2, .1, v * 1.6); else { this.hit(1250 + Math.random() * 350, 7, .06, v * 2.4, 'bandpass', true); this.hit(420, 3, .05, v * 1.2); } }
+  bell() { for (const [f, v] of [[2090, .12], [4310, .06], [5600, .03]]) { this.tone(f, 1.1, v); this.tone(f, 1.1, v, { at: .16 }); } }
+  whinny() { const o = this.tone(900, 1.2, .07, { type: 'sawtooth', attack: .08 }); if (!o) return; const t = this.c.currentTime; for (let i = 0; i < 24; i++) o.frequency.linearRampToValueAtTime((1150 - i * 26) * (i % 2 ? 1.12 : .92), t + .05 + i * .048); }
+  stamp() { this.hit(110, 1, .16, .7, 'lowpass'); this.hit(900, 1, .05, .3); [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .9, .07, { at: .16 + i * .09, type: 'triangle' })); }
+  water() { for (let i = 0; i < 7; i++) this.tone(500 + Math.random() * 900, .14, .05, { at: i * .1 }); }
+  bigBell(f = 131, at = 0, v = .3) { for (const [k, a, l] of [[.5, .6, 7], [1, 1, 5.5], [1.19, .55, 4], [1.5, .3, 3], [2, .55, 2.8], [2.52, .25, 1.8], [3.01, .16, 1.3], [4.1, .1, .8]]) this.tone(f * k, l, v * a * .4, { at }); }
+  peal(n = 10) { for (let i = 0; i < n; i++) this.bigBell([131, 156, 98, 147][i % 4], i * 1.15 + (i % 2) * .2, .34); }
+  bird() { const f = 2600 + Math.random() * 1700, n = 2 + Math.random() * 5 | 0; for (let i = 0; i < n; i++) { const o = this.tone(f * (1 + Math.random() * .2), .09, .012 + Math.random() * .012, { at: i * .12, attack: .02 }); o?.frequency.linearRampToValueAtTime(f * (.8 + Math.random() * .5), this.c.currentTime + i * .12 + .09); } }
+  // A plucked melody over a held fifth, in the dorian mode on D; the phrase order changes every time.
+  phrase(t) { const S = [146.8, 164.8, 174.6, 196, 220, 246.9, 261.6, 293.7, 329.6, 349.2, 392], P = [[4, 7, 8, 7, 5, 4], [7, 8, 9, 8, 7, 4], [4, 3, 2, 3, 4, 0], [2, 4, 5, 7, 5, 4], [7, 5, 4, 2, 1, 0], [9, 8, 7, 8, 5, 7]], p = P[Math.random() * P.length | 0], at = t - this.c.currentTime; for (const f of [73.4, 110]) this.tone(f, 5.4, .1, { at, type: 'triangle', to: this.tune, attack: 1.2 }); [0, .75, 1, 1.5, 2.25, 3].forEach((b, i) => { const f = S[p[i]] * 2; this.tone(f, 2.2, .16, { at: at + b * 1.25, type: 'triangle', to: this.tune }); this.tone(f * 2, .9, .035, { at: at + b * 1.25, to: this.tune }); }); return 5; }
+  update(dt, { v = 0, way, air, rain = 0, town = false }) {
+    const c = this.c; if (!c) return; const t = c.currentTime, set = (p, x) => p.setTargetAtTime(x, t, .25); set(this.out.gain, this.on ? .8 : 0); set(this.wind.g.gain, .012 + Math.min(.09, v * .007)); set(this.wind.b.frequency, 350 + v * 45); set(this.rain.g.gain, rain * .05); set(this.tyre.g.gain, way === 'bike' && !air ? Math.min(.05, v * .006) : 0); set(this.tyre.b.frequency, 500 + v * 80); set(this.tune.gain, this.music ? .22 : 0);
+    if (!rain && Math.random() < dt * (town ? .07 : .4)) this.bird(); if (t > this.next - .3) this.next += this.phrase(this.next) + (Math.random() < .3 ? 7 : .2); if (this.next < t) this.next = t + 1;
+  }
+}

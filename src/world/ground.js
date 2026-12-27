@@ -1,0 +1,96 @@
+// The ground: 120 m tiles. Around the player each tile has painted maps of its surfaces; far tiles use one map of the whole area.
+import * as THREE from 'three/webgpu';
+import { Fn, abs, clamp, cos, dFdx, dFdy, dot, float, floor, fract, hash, length, max, min, mix, mod, mx_worley_noise_vec2, normalWorldGeometry, positionWorld, sin, smoothstep, step, texture, vec2, vec3, normalize, transformNormalToView } from 'three/tsl';
+import { rgb, tex, wet } from './materials.js';
+export const TILE = 120; const NEAR = 2, SIZE = 1024;
+const OLD = [[-250, -20], [-70, -300], [60, -420], [250, -330], [330, -260], [440, -165], [455, -60], [420, 60], [360, 210], [270, 300], [120, 380], [-40, 380], [-110, 250], [-170, 120]]; // the old town, paved from wall to wall
+export const oldTown = (x, z) => { let c = false; for (let i = 0, j = OLD.length - 1; i < OLD.length; j = i++) { const a = OLD[i], b = OLD[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+const CAR = /trunk|primary|secondary|tertiary|residential|unclassified|busway/;
+export class Ground {
+  constructor(scene, W, M, noise) {
+    this.W = W; this.group = new THREE.Group(); scene.add(this.group); this.jobs = this.plan(); this.tiles = new Map(); this.pool = []; this.queue = [];
+    const B = W.bounds; this.nx = Math.ceil(W.width / TILE); this.nz = Math.ceil(W.depth / TILE); this.index = new Map();
+    for (const j of this.jobs) for (let a = Math.floor((j.b[0] - B.x0) / TILE); a <= (j.b[2] - B.x0) / TILE; a++) for (let b = Math.floor((j.b[1] - B.z0) / TILE); b <= (j.b[3] - B.z0) / TILE; b++) { const k = a + ',' + b; (this.index.get(k) || this.index.set(k, []).get(k)).push(j); }
+    this.farMat = this.farMaterial(M, noise); this.far = new Map();
+    for (let a = 0; a < this.nx; a++) for (let b = 0; b < this.nz; b++) { const m = new THREE.Mesh(this.geometry(a, b, 4), this.farMat); m.receiveShadow = true; this.group.add(m); this.far.set(a + ',' + b, m); }
+    const base = document.createElement('canvas'); for (let i = 0; i < (NEAR * 2 + 1) ** 2; i++) this.pool.push(this.slot(M, noise));
+  }
+  // What to paint, in order: { b box, l layer, draw(ctx) }. Layers: a = asphalt/slabs/setts, b = gravel/concrete paving/flagstones, d = direction.
+  plan() {
+    const W = this.W, jobs = [], box = (p, m = 0) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < p.length; i += 2) { a = Math.min(a, p[i]); b = Math.min(b, p[i + 1]); c = Math.max(c, p[i]); d = Math.max(d, p[i + 1]); } return [a - m, b - m, c + m, d + m]; };
+    const trace = (c, p, close) => { c.beginPath(); for (let i = 0; i < p.length; i += 2) c[i ? 'lineTo' : 'moveTo'](p[i], p[i + 1]); if (close) c.closePath(); }, C = { asphalt: ['#f00', '#000'], slab: ['#0f0', '#000'], sett: ['#00f', '#000'], gravel: ['#000', '#f00'], paver: ['#000', '#0f0'], flag: ['#000', '#00f'], grass: ['#000', '#000'] };
+    const fill = (rs, k) => jobs.push({ b: box(rs[0]), a: c => { c.fillStyle = C[k][0]; c.beginPath(); for (const p of rs) { for (let i = 0; i < p.length; i += 2) c[i ? 'lineTo' : 'moveTo'](p[i], p[i + 1]); c.closePath(); } c.fill('evenodd'); }, e: c => { c.fillStyle = C[k][1]; c.fill('evenodd'); }, rs });
+    const line = (p, w, k, turn = true) => jobs.push({ b: box(p, w), a: c => { trace(c, p); c.lineWidth = w; c.strokeStyle = C[k][0]; c.stroke(); }, e: c => { c.lineWidth = w; c.strokeStyle = C[k][1]; c.stroke(); }, d: turn && (c => { for (let i = 2; i < p.length; i += 2) { const a = Math.atan2(p[i + 1] - p[i - 1], p[i] - p[i - 2]), v = Math.round(((a / Math.PI) % 1 + 1) % 1 * 255); c.strokeStyle = `rgb(${v},0,0)`; c.lineWidth = w + 3; c.lineCap = 'butt'; c.beginPath(); c.moveTo(p[i - 2], p[i - 1]); c.lineTo(p[i], p[i + 1]); c.stroke(); } }) });
+    const NAME = { field: 'grass', wood: 'grass', grass: 'grass', parking: 'asphalt' }, surf = (s, d) => /sett|cobble|pebble/.test(s) ? 'sett' : /paving|granite|stone|tiles/.test(s) ? 'slab' : /concrete/.test(s) ? 'paver' : /asphalt|paved/.test(s) ? 'asphalt' : /gravel|compacted|ground|dirt|earth|sand|unpaved/.test(s) ? 'gravel' : d;
+    fill([OLD.flat()], 'slab');
+    for (const a of W.areas) if (a.k === 'field' || a.k === 'wood') fill(a.r, 'grass');
+    for (const b of W.buildings) if (b.k === 'block' || b.k === 'big') line([...b.r[0], b.r[0][0], b.r[0][1]], 9, 'paver', false); else if (b.k === 'house' && b.d < 300) line([...b.r[0], b.r[0][0], b.r[0][1]], 3, 'gravel', false);
+    for (const a of W.areas) if (NAME[a.k] && a.k !== 'field' && a.k !== 'wood') fill(a.r, NAME[a.k]);
+    const mid = r => { const n = Math.floor(r.p.length / 4) * 2; return oldTown(r.p[n], r.p[n + 1]); }, order = r => /path|track/.test(r.k) ? 0 : /footway|steps|cycleway/.test(r.k) ? 1 : 2;
+    for (const r of W.roads) if (CAR.test(r.k) && !mid(r)) line(r.p, r.w + 4.6, 'paver');
+    for (const r of [...W.roads].sort((a, b) => order(a) - order(b))) {
+      const old = mid(r); if (r.n === 'Rúa de San Pedro' || r.n === 'Rúa dos Concheiros') { line(r.p, r.n[7] === 'S' ? 9.4 : 11, 'slab'); line(r.p, r.n[7] === 'S' ? 4.6 : 6, 'sett'); continue; }
+      line(r.p, r.w, old && !CAR.test(r.k) ? surf(r.s, 'slab') === 'sett' ? 'sett' : 'slab' : surf(r.s, /path|track/.test(r.k) ? 'gravel' : /footway|pedestrian|steps/.test(r.k) ? 'paver' : 'asphalt'));
+    }
+    for (const a of W.areas) if (a.k === 'square') fill(a.r, /Obradoiro|Inmaculada/.test(a.n) ? 'flag' : surf(a.s, oldTown(a.r[0][0], a.r[0][1]) ? 'slab' : 'paver'));
+    for (const p of [[-34, 13, 26, 5], [-12, -40, -5, 66], [8, -42, 16, 62], [-36, -30, 28, -38], [-30, 60, 30, 54]]) line(p, 2.6, 'slab'); // granite strips across the square
+    return jobs;
+  }
+  // Whether grass grows at a point (2 m map).
+  green(x, z) { const i = Math.floor((x - this.W.bounds.x0) / 2), j = Math.floor((z - this.W.bounds.z0) / 2); return i >= 0 && j >= 0 && i < this.maskW && this.mask[j * this.maskW + i] > 0 && !this.W.blocked(x, z) && this.W.way(x, z) > .6; }
+  geometry(a, b, step) {
+    const W = this.W, T = W.terrain, n = TILE / T.step / step, x0 = W.bounds.x0 + a * TILE, z0 = W.bounds.z0 + b * TILE, N = n + 1, P = [], Q = [], I = [], h = (i, j) => W.heights[Math.min(T.nz - 1, Math.max(0, j)) * T.nx + Math.min(T.nx - 1, Math.max(0, i))];
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const g = a * TILE / T.step + i * step, k = b * TILE / T.step + j * step; P.push(i * step * T.step, h(g, k), j * step * T.step); const v = new THREE.Vector3(h(g - 1, k) - h(g + 1, k), 2 * T.step, h(g, k - 1) - h(g, k + 1)).normalize(); Q.push(v.x, v.y, v.z); }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * N + i; I.push(k, k + N, k + 1, k + 1, k + N, k + N + 1); }
+    const edge = []; for (let i = 0; i <= n; i++) edge.push(i); for (let j = 1; j <= n; j++) edge.push(j * N + n); for (let i = n - 1; i >= 0; i--) edge.push(n * N + i); for (let j = n - 1; j >= 0; j--) edge.push(j * N); const s = P.length / 3; for (const e of edge) { P.push(P[e * 3], P[e * 3 + 1] - 4, P[e * 3 + 2]); Q.push(Q[e * 3], Q[e * 3 + 1], Q[e * 3 + 2]); } for (let i = 0; i < edge.length - 1; i++) I.push(edge[i], edge[i + 1], s + i, edge[i + 1], s + i + 1, s + i);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Q, 3)); g.setIndex(I); g.translate(x0, 0, z0); g.computeBoundingSphere(); return g;
+  }
+  farMaterial(M, noise) {
+    const W = this.W, k = .5, c = document.createElement('canvas'); c.width = W.width * k; c.height = W.depth * k; const x = c.getContext('2d'); x.fillStyle = '#5d6b38'; x.fillRect(0, 0, c.width, c.height); x.setTransform(k, 0, 0, k, -W.bounds.x0 * k, -W.bounds.z0 * k); x.lineJoin = x.lineCap = 'round';
+    const col = { '#f00': '#55565a', '#0f0': '#8d8776', '#00f': '#6d6a62' }, two = { '#f00': '#85765c', '#0f0': '#8b8880', '#00f': '#857f6f' };
+    const px = { beginPath: () => x.beginPath(), moveTo: (...a) => x.moveTo(...a), lineTo: (...a) => x.lineTo(...a), closePath: () => x.closePath(), set lineWidth(v) { x.lineWidth = v; }, set strokeStyle(v) { this.s = v; }, set fillStyle(v) { this.s = v; } };
+    for (const j of this.jobs) { const st = []; const p = Object.create(px); p.stroke = p.fill = () => st.push(p.s); Object.defineProperty(p, 'strokeStyle', { set(v) { p.s = v; } }); Object.defineProperty(p, 'fillStyle', { set(v) { p.s = v; } }); j.a(p); j.e(p); const f = col[st[0]] || two[st[1]] || '#5d6b38'; if (j.rs) { x.fillStyle = f; x.fill('evenodd'); } else { x.strokeStyle = f; x.stroke(); } }
+    { const d = x.getImageData(0, 0, c.width, c.height).data, g = this.mask = new Uint8Array(c.width * c.height); for (let i = 0; i < g.length; i++) g[i] = d[i * 4 + 1] - d[i * 4] > 8 ? 1 : 0; this.maskW = c.width; } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; const { N, T } = M.shared;
+    return M.shared.make({}, () => { const p = positionWorld.xz, a = texture(t, p.sub(vec2(W.bounds.x0, W.bounds.z0)).div(vec2(W.width, W.depth))).rgb, n = N(p.mul(.013)), green = smoothstep(.0, .05, a.g.sub(a.r)); let c = a.mul(mix(float(.75), float(1.25), n.r)); c = mix(c, c.mul(mix(vec3(.6, .72, .5), vec3(1.25, 1.12, .8), n.g)), green); return { color: c.mul(mix(float(1), float(.6), wet)), rough: float(.95) }; });
+  }
+  slot(M, noise) {
+    const cv = n => { const c = document.createElement('canvas'); c.width = c.height = n; return c; }, a = cv(SIZE), b = cv(SIZE / 2), d = cv(256), tex = (c, near) => { const t = new THREE.CanvasTexture(c); t.flipY = false; t.anisotropy = 8; if (near) { t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; } return t; };
+    const s = { a: a.getContext('2d'), b: b.getContext('2d'), d: d.getContext('2d'), ta: tex(a), tb: tex(b), td: tex(d, true) }; s.origin = new THREE.Vector2(); s.mat = this.nearMaterial(M, noise, s); s.mesh = new THREE.Mesh(new THREE.BufferGeometry(), s.mat); s.mesh.receiveShadow = true; s.mesh.visible = false; this.group.add(s.mesh); return s;
+  }
+  nearMaterial(M, noise, s) {
+    const { N, T, grad, courses, rained, make, openSky } = M.shared, W = this.W;
+    return make({}, () => {
+      const w = positionWorld.xz, local = w.sub(vec2(W.bounds.x0, W.bounds.z0)).div(TILE).fract(), jit = N(w.mul(.31)).rg.sub(.5), m1 = texture(s.ta, local), m2 = texture(s.tb, local), ang = texture(s.td, local).r.mul(255 / 255 * Math.PI), big = N(w.mul(.017)), mid = N(w.mul(.11));
+      const soft = texture(s.tb, local.add(jit.mul(.011))), far = smoothstep(.006, .05, length(vec2(length(dFdx(w)), length(dFdy(w)))));
+      const ca = cos(ang), sa = sin(ang), q = vec2(w.x.mul(ca).add(w.y.mul(sa)), w.y.mul(ca).sub(w.x.mul(sa))), across = mod(q.yx, 512); // positive, because the random numbers need it; slabs lie across the street
+      const grain = (p, k) => clamp(dot(grad(T.grain.c, p, w).rgb, vec3(.33)).div(.115), .4, 1.7).mul(k).add(1 - k);
+      const slab = courses(across, .62, 1.25, .3), sj = smoothstep(.006, .014, slab.d).oneMinus().mul(mix(float(1), float(.4), far)), sTone = slab.seed.mul(.36).add(.8), slabC = mix(rgb('#857f72'), rgb('#a2967e'), slab.seed2).mul(sTone).mul(grain(w.mul(.6).add(slab.seed.mul(7)), .55)).mul(mix(float(1), float(.5), sj));
+      const sett = courses(across, .115, .165, .22), tj = smoothstep(.006, .02, sett.d).oneMinus(), tTone = sett.seed.mul(.5).add(.75), settC = mix(rgb('#6f6c66'), rgb('#8a8274'), sett.seed2).mul(tTone).mul(mix(float(1), float(.7), tj.mul(mix(float(1), float(.35), far)))).mul(grain(w.mul(.9), .4));
+      const vor = mx_worley_noise_vec2(w.mul(1.05)), fj = smoothstep(.035, .1, vor.y.sub(vor.x)).oneMinus().mul(mix(float(1), float(.4), far)), cellTone = N(floor(w.mul(1.05)).mul(.137)).r, flagC = mix(rgb('#7c7767'), rgb('#9d9580'), cellTone).mul(grain(w.mul(.5), .6)).mul(mid.r.mul(.4).add(.8)).mul(mix(float(1), float(.4), fj));
+      const pav = courses(q, .3, .3, 0), pj = smoothstep(.003, .009, pav.d).oneMinus().mul(mix(float(1), float(.3), far)), pavC = rgb('#928e85').mul(pav.seed.mul(.14).add(.92)).mul(grain(w.mul(.8), .4)).mul(mix(float(1), float(.5), pj));
+      const tx = (S, k) => tex(S.c, w.mul(k)).rgb, tn = (S, k) => tex(S.n, w.mul(k));
+      const asC = tx(T.asphalt, .28).mul(.95).mul(big.g.mul(.4).add(.8)), grC = mix(tx(T.path, .33).mul(1.7), tx(T.gravel, .5).mul(vec3(.95, .84, .66)), .55), dry = N(w.mul(.006)).b, lush = mix(vec3(.24, .46, .2), vec3(.42, .58, .28), mid.g.mul(.5).add(dry.mul(.5))), gsC = tx(T.grass, .4).mul(lush).mul(2.1).mul(big.r.mul(.6).add(.7));
+      const edge = v => smoothstep(.42, .58, v), wAs = edge(m1.r), wSl = edge(m1.g), wSe = edge(m1.b), wGr = smoothstep(.3, .7, soft.r.add(mid.b.sub(.5).mul(.5))), wPa = edge(m2.g), wFl = edge(m2.b);
+      const pick = (g, a) => mix(mix(mix(mix(mix(mix(g, a.gr, wGr), a.pa, wPa), a.fl, wFl), a.as, wAs), a.sl, wSl), a.se, wSe);
+      const paved = smoothstep(.45, .85, m1.r.add(m1.g).add(m1.b).add(m2.r).add(m2.g).add(m2.b)); let c = pick(mix(gsC, slabC, paved), { gr: grC, pa: pavC, fl: flagC, as: asC, sl: slabC, se: settC }); const n2 = (S, k) => tn(S, k).xy.mul(2).sub(1), fine = grad(T.moss.n, w.mul(.5).add(slab.seed.mul(3)), w).xy.mul(2).sub(1);
+      const be = v => smoothstep(.034, .008, v), rot = (a, b) => vec2(b.mul(ca).sub(a.mul(sa)), b.mul(sa).add(a.mul(ca))), sN = rot(be(slab.left).sub(be(slab.right)).mul(-.5), be(slab.dn).sub(be(slab.upD)).mul(-.5)).add(fine.mul(.22)), eN = rot(smoothstep(.045, .0, sett.left).sub(smoothstep(.045, 0, sett.right)).mul(-1), smoothstep(.04, 0, sett.dn).sub(smoothstep(.04, 0, sett.upD)).mul(-1)).add(fine.mul(.2));
+      const hard = max(max(wAs, wSl), max(wSe, max(wPa, wFl))), nn = pick(n2(T.grass, .4).mul(.8), { gr: n2(T.path, .33), pa: fine.mul(.16), fl: fine.mul(.6), as: n2(T.asphalt, .28).mul(.6), sl: sN, se: eN }).mul(far.oneMinus().mul(.9).add(.1));
+      const joints = max(max(sj.mul(wSl), tj.mul(wSe)), fj.mul(wFl)), moss = joints.mul(smoothstep(.5, .75, big.b)); c = mix(c, rgb('#39431f'), moss.mul(.6)); c = c.mul(mix(float(1), mid.b.mul(.5).add(.72), hard));
+      // Rain collects in the low parts of the paving.
+      const pool = smoothstep(.56, .7, big.a.mul(.6).add(mid.a.mul(.4))).mul(hard).mul(wet).mul(smoothstep(.985, .998, normalWorldGeometry.y)), r0 = pick(float(.96), { gr: float(.95), pa: float(.8), fl: float(.74), as: float(.88), sl: float(.72).sub(slab.seed.mul(.14)), se: float(.66) }), damp = wet.mul(mix(float(.45), float(1), hard));
+      c = c.mul(mix(float(1), float(.5), damp)).mul(mix(float(1), float(.72), pool)); const rough = mix(mix(r0, r0.mul(.42), damp), float(.03), pool), g = normalWorldGeometry, flat = pool.oneMinus();
+      return { color: c, rough, normal: transformNormalToView(normalize(vec3(g.x.sub(nn.x.mul(flat)), g.y, g.z.sub(nn.y.mul(flat))))), ao: openSky.mul(mix(float(1), float(.6), joints)) };
+    });
+  }
+  paint(s, a, b) {
+    const x0 = this.W.bounds.x0 + a * TILE, z0 = this.W.bounds.z0 + b * TILE;
+    for (const [c, n, bg] of [[s.a, SIZE, '#000'], [s.b, SIZE / 2, '#000'], [s.d, 256, '#000']]) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = bg; c.fillRect(0, 0, n, n); const k = n / TILE; c.setTransform(k, 0, 0, k, -x0 * k, -z0 * k); c.lineJoin = c.lineCap = 'round'; }
+    for (const j of this.index.get(a + ',' + b) || []) { j.a(s.a); j.a(s.b); s.b.globalCompositeOperation = 'source-over'; j.e(s.b); if (j.d) j.d(s.d); }
+    s.ta.needsUpdate = s.tb.needsUpdate = s.td.needsUpdate = true; s.mesh.geometry.dispose(); s.mesh.geometry = this.geometry(a, b, 1);
+  }
+  update(x, z, all = false) {
+    const a = Math.floor((x - this.W.bounds.x0) / TILE), b = Math.floor((z - this.W.bounds.z0) / TILE);
+    if (a !== this.a || b !== this.b) { this.a = a; this.b = b; for (const [k, s] of this.tiles) { const [i, j] = k.split(',').map(Number); if (Math.abs(i - a) > NEAR || Math.abs(j - b) > NEAR) { this.tiles.delete(k); s.mesh.visible = false; this.far.get(k).visible = true; this.pool.push(s); } } this.queue = []; for (let i = -NEAR; i <= NEAR; i++) for (let j = -NEAR; j <= NEAR; j++) { const k = (a + i) + ',' + (b + j); if (this.far.has(k) && !this.tiles.has(k)) this.queue.push([a + i, b + j, Math.hypot(i, j)]); } this.queue.sort((p, q) => p[2] - q[2]); }
+    do { const t = this.queue.shift(); if (!t) return; const s = this.pool.pop(), k = t[0] + ',' + t[1]; this.paint(s, t[0], t[1]); s.mesh.visible = true; this.far.get(k).visible = false; this.tiles.set(k, s); } while (all);
+  }
+}

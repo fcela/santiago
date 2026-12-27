@@ -1,0 +1,55 @@
+// The map data and questions about it: ground height, obstacles, place on the route.
+import * as THREE from 'three/webgpu';
+const CELLS = 2; // obstacle cells per metre
+export class World {
+  static async load() {
+    const [d, t, s] = await Promise.all([fetch('./world.json').then(r => r.json()), fetch('./terrain.bin').then(r => r.arrayBuffer()), fetch('./skyvis.bin').then(r => r.arrayBuffer())]);
+    return new World(d, new Int16Array(t), new Uint8Array(s));
+  }
+  constructor(d, t, sky) {
+    Object.assign(this, d); const T = this.terrain; this.heights = Float32Array.from(t, v => v / 100 + T.zero); this.sky = sky;
+    this.width = this.bounds.x1 - this.bounds.x0; this.depth = this.bounds.z1 - this.bounds.z0;
+    this.solid = new Uint8Array(this.width * CELLS * this.depth * CELLS); this.floors = []; this.reroute(); this.length = this.route.at(-1)[2];
+    for (const b of d.buildings) if (b.k !== 'canopy') this.fill(b.r[0], 1);
+    for (const b of d.buildings) if (b.k !== 'canopy') for (const h of b.r.slice(1)) this.fill(h, 0);
+    this.ways = new Map(); for (const r of d.roads) if (!/path|track/.test(r.k)) for (let i = 2; i < r.p.length; i += 2) { const s = [r.p[i - 2], r.p[i - 1], r.p[i], r.p[i + 1], r.w, r.k]; for (const k of this.cellsOf(s)) (this.ways.get(k) || this.ways.set(k, []).get(k)).push(s); }
+    this.streets = new Map();
+    for (const r of d.roads) if (r.n) for (let i = 2; i < r.p.length; i += 2) { const s = [r.p[i - 2], r.p[i - 1], r.p[i], r.p[i + 1], r.n]; for (const k of this.cellsOf(s)) (this.streets.get(k) || this.streets.set(k, []).get(k)).push(s); }
+  }
+  // Moves the route off two walls it touches on the map: a house in San Lázaro and the side of the Arco do Pazo.
+  reroute() {
+    let R = this.route.map(p => p.slice()); for (const [x, z, X, Z] of [[2005.3, -696.9, 2005.3, -698.4], [2001, -698, 2001, -699.4], [1998, -696.2, 1998, -698.6]]) { const p = R.reduce((a, b) => Math.hypot(b[0] - x, b[1] - z) < Math.hypot(a[0] - x, a[1] - z) ? b : a); p[0] = X; p[1] = Z; }
+    const i = R.findIndex(p => p[2] > 4880), j = R.findIndex(p => p[2] > 4911); R = [...R.slice(0, i), [50, -44, 0], [47.7, -43.6, 0], [24, -39.2, 0], ...R.slice(j)]; for (let k = 1; k < R.length; k++) R[k][2] = R[k - 1][2] + Math.hypot(R[k][0] - R[k - 1][0], R[k][1] - R[k - 1][1]); this.route = R;
+  }
+  *cellsOf([ax, az, bx, bz]) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 20) + 1, seen = new Set(); for (let i = 0; i <= n; i++) { const k = Math.floor((ax + (bx - ax) * i / n) / 40) + ',' + Math.floor((az + (bz - az) * i / n) / 40); if (!seen.has(k)) { seen.add(k); yield k; } } }
+  // Ground without raised floors, on the 5 m grid.
+  ground(x, z) {
+    const T = this.terrain, B = this.bounds, u = Math.max(0, Math.min(T.nx - 1.001, (x - B.x0) / T.step)), v = Math.max(0, Math.min(T.nz - 1.001, (z - B.z0) / T.step)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * T.nx + i, h = this.heights;
+    return (h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + T.nx] * (1 - a) + h[k + T.nx + 1] * a) * b;
+  }
+  // Ground including stairs and terraces: functions (x, z) => height or null.
+  height(x, z) { let y = this.ground(x, z); for (const f of this.floors) { const h = f(x, z); if (h !== null && h > y) y = h; } return y; }
+  normal(x, z, e = 1.2) { return new THREE.Vector3(this.height(x - e, z) - this.height(x + e, z), 2 * e, this.height(x, z - e) - this.height(x, z + e)).normalize(); }
+  cell(x, z) { const i = Math.floor((x - this.bounds.x0) * CELLS), j = Math.floor((z - this.bounds.z0) * CELLS), n = this.width * CELLS; return i < 0 || j < 0 || i >= n || j >= this.depth * CELLS ? -1 : j * n + i; }
+  blocked(x, z) { const c = this.cell(x, z); return c < 0 || this.solid[c] > 0; }
+  // Whether a body of radius r fits at (x, z).
+  fits(x, z, r = .35) { if (this.blocked(x, z)) return false; for (let i = 0; i < 8; i++) if (this.blocked(x + Math.cos(i * .785) * r, z + Math.sin(i * .785) * r)) return false; return true; }
+  fill(p, v) { // scan-line fill of a flat ring
+    let z0 = 1e9, z1 = -1e9; for (let i = 1; i < p.length; i += 2) { z0 = Math.min(z0, p[i]); z1 = Math.max(z1, p[i]); }
+    const B = this.bounds, n = this.width * CELLS;
+    for (let j = Math.max(0, Math.floor((z0 - B.z0) * CELLS)); j <= Math.min(this.depth * CELLS - 1, (z1 - B.z0) * CELLS); j++) { const z = B.z0 + (j + .5) / CELLS, xs = []; for (let i = 0, k = p.length - 2; i < p.length; k = i, i += 2) if ((p[i + 1] > z) !== (p[k + 1] > z)) xs.push(p[i] + (z - p[i + 1]) * (p[k] - p[i]) / (p[k + 1] - p[i + 1])); xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) for (let c = Math.max(0, Math.ceil((xs[i] - B.x0) * CELLS - .5)); c < Math.min(n, (xs[i + 1] - B.x0) * CELLS - .5); c++) this.solid[j * n + c] = v; }
+  }
+  disc(x, z, r, v = 1) { for (let a = -r; a <= r; a += .4) for (let b = -r; b <= r; b += .4) if (a * a + b * b <= r * r) { const c = this.cell(x + a, z + b); if (c >= 0) this.solid[c] = v; } }
+  // Nearest point of the route: { d distance to it, s metres walked, x, z, dir heading towards the cathedral }.
+  onRoute(x, z) {
+    let best = { d: 1e9 }; const R = this.route;
+    for (let i = 1; i < R.length; i++) { const [ax, az, s] = R[i - 1], [bx, bz, e] = R[i], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d < best.d) best = { d, s: s + (e - s) * t, x: ax + dx * t, z: az + dz * t, dir: Math.atan2(dx, dz) }; }
+    return best;
+  }
+  at(s) { const R = this.route; let i = 1; while (i < R.length - 1 && R[i][2] < s) i++; const [ax, az, a] = R[i - 1], [bx, bz, b] = R[i], t = Math.max(0, Math.min(1, (s - a) / (b - a || 1))); return { x: ax + (bx - ax) * t, z: az + (bz - az) * t, dir: Math.atan2(bx - ax, bz - az) }; }
+  // Distance to the edge of the nearest street or footway.
+  way(x, z, reach = 14) { let d = reach; const X = Math.floor(x / 40), Z = Math.floor(z / 40); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [ax, az, bx, bz, w] of this.ways.get((X + i) + ',' + (Z + j)) || []) { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(ax + dx * t - x, az + dz * t - z) - w / 2); } return d; }
+  // Direction and width of the nearest carriageway or footway segment.
+  lane(x, z, car = false) { let b = null, m = 14; const X = Math.floor(x / 40), Z = Math.floor(z / 40); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [ax, az, bx, bz, w, k] of this.ways.get((X + i) + ',' + (Z + j)) || []) { if (car && /foot|cycle|steps|pedestrian/.test(k)) continue; const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (l * l))), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d < m) { m = d; b = { dx: dx / l, dz: dz / l, w, d }; } } return b; }
+  street(x, z, reach = 28) { let d = reach, n = null; const X = Math.floor(x / 40), Z = Math.floor(z / 40); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [ax, az, bx, bz, name] of this.streets.get((X + i) + ',' + (Z + j)) || []) { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), q = Math.hypot(ax + dx * t - x, az + dz * t - z); if (q < d) { d = q; n = name; } } return n; }
+}

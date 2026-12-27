@@ -17,6 +17,8 @@ export const FRONTS = {
   1177326863: 'p#d6d5cc w', 1177326862: 's ww k', 1177326865: 's w k', 1177326860: 'p#b9bba6 w', 1270407762: 'x w', 1177326827: 'p#c4ad8c w', 1270407760: 'p#d8c9a0 r', 1177326825: 'p#d6d5cc w', 1270407740: '#a9855c ww', 1177326840: 'p#8f8b80 w k', 420895813: 'p#b5ae9c r',
   1177326818: 'p#cdc9bb w', 1177326819: 'p#cdc9bb w', 1177326820: 'p#cdc9bb w', 1177326822: 'p#9c9888 ww k', 1177326823: '#bdb39c ww', 420895795: 'p#d6d5cc ww', 1177326857: 'p#d6d5cc w', 1177326855: 'p#b3b3ac w', 1177326854: 'p#d6d5cc w', 420895814: 'p#a5a59e r k', 1753284: 's#94805f ww',
   1270424724: 'p#d6d5cc w', 1177231345: 'p#d6d5cc b k', 1270424720: 'p#d6d5cc w', 1270424718: 'p#d6d5cc w k',
+  // Opposite the modern shops before San Lázaro: blocks with paired windows, bays and corner balconies
+  504518519: '#cbbfa8 www k', 504518530: '#c4b69c wb k', 504518522: '#d6cdb9 wbw k', 1281237609: '#cbbfa8 bww k', 504518524: '#c9bda4 wwb k', 504518521: '#d6cdb9 www k', 504518528: '#c2b49a bww k', 1281237610: '#dcdad1 www k', 843949318: '#bba98c www k',
   // Casas Reais, north side from east to west, then south side. Upper storeys outside the photographs: 99091158 third, 193312051 second, 193337636 and west to 193337627 second and up
   192521880: 's wgg', 192521867: 'p www', 99091147: 'p wwg', 99091158: 's wmw', 99091161: 's Br', 1255413612: 's bg', 99091156: 'p bbg',
   99091146: 's bgg', 99091163: 's bbr', 99091162: 'p wr', 1255413617: 'p bbw', 99091157: 's Bbbw', 99091168: 's wr', 541432335: 's wb', 193337636: 's www k', 193337626: 'p www', 193337617: 's rrr', 193337645: 's BBww', 193337642: 's Bw', 193337627: 's bw',

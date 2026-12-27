@@ -1,5 +1,5 @@
 // Street fronts read from photographs, by OpenStreetMap building number: "material storeys [frames]".
-// Material: p plaster, s granite, #rrggbb the plaster of a block of flats.
+// Material: p white plaster, p#rrggbb coloured plaster, s granite, s#rrggbb coloured stone, x rubble stone, #rrggbb the plaster of a block of flats.
 // Storeys, one letter for each above the ground floor: w windows, d tall doors without a balcony, r tall doors behind
 // a flush rail, b a balcony for each door, B one long balcony, g glazed gallery. Frames: w white (default), g green, k dark.
 // The photographs of Rúa dos Concheiros are from 2016; its roadway has been rebuilt since and follows the map instead.
@@ -12,6 +12,10 @@ export const FRONTS = {
   98959398: 'p ww', 98959376: 'p bg', 98959361: 's Bg', 98959431: 'p bg', 98959351: 'p r k', 98959364: 's Bg', 98959501: 'p dg', 97262896: 's Bw', 97262952: 's bg', 97262960: 's ww k', 97262877: 'p B k',
   97404826: 'p dg', 97404968: 'p dg', 97404770: 'p dg', 97405017: 'p dg', 97404959: 'p dg', 1235861324: 's bg', 1235861325: 's wg', 1235861328: 's dg', 97404951: 's wg', 97404973: 'p gg', 97404910: 's bg', 97404877: 'p dd', 97405090: 's gg',
   97404899: 'p rg', 1235861334: 's wg', 97405029: 'p dg', 1235861331: 'p dg', 97404840: 'p dg', 97404852: 's dg', 539822350: 'p rr', 97404801: 'p rr', 97405002: 's w', 1272093957: 'p Bg', 97404915: 'p ww',
+  // San Lázaro, from photographs of 2016: south side from east to west, then north side
+  1177326863: 'p#d6d5cc w', 1177326862: 's ww k', 1177326865: 's w k', 1177326860: 'p#b9bba6 w', 1270407762: 'x w', 1177326827: 'p#c4ad8c w', 1270407760: 'p#d8c9a0 r', 1177326825: 'p#d6d5cc w', 1270407740: '#a9855c ww', 1177326840: 'p#8f8b80 w k', 420895813: 'p#b5ae9c r',
+  1177326818: 'p#cdc9bb w', 1177326819: 'p#cdc9bb w', 1177326820: 'p#cdc9bb w', 1177326822: 'p#9c9888 ww k', 1177326823: '#bdb39c ww', 420895795: 'p#d6d5cc ww', 1177326857: 'p#d6d5cc w', 1177326855: 'p#b3b3ac w', 1177326854: 'p#d6d5cc w', 420895814: 'p#a5a59e r k', 1753284: 's#94805f ww',
+  1270424724: 'p#d6d5cc w', 1177231345: 'p#d6d5cc b k', 1270424720: 'p#d6d5cc w', 1270424718: 'p#d6d5cc w k',
   // Casas Reais, Praza de Cervantes and Acibechería
   99091168: 's wr', 541432335: 's wb', 537852585: 's d', 794409643: 's d', 794409641: 's d', 541432340: 's bw g', 193337620: 's wwr k', 193312050: 'p dgg', 193312067: 's wwg', 193133620: 's bbg', 193133651: 's wBb', 193133645: 's BB g', 193133638: 's wrr', 193133648: 's wrr', 193131587: 's wBB g', 193131589: 's dgg', 193126900: 's bb', 193126868: 's bbg',
   // Rúa dos Concheiros: blocks of flats have a colour instead of a material. West side, from north to south

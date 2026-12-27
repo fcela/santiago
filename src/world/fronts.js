@@ -31,7 +31,8 @@ export const FRONTS = {
   // Praza da Quintana and Praza das Praterías
   193133634: 's 0 g', 193133623: 's wg g', 541432352: 's B', 537852588: 'p wwd', 39237178: 's b',
   // Rúa dos Concheiros: blocks of flats have a colour instead of a material. West side, from north to south
-  98959434: '#b9ad97 gggg', 98959444: '#a9c0d6 wwww', 98959430: '#d6c79a bbbb', 98959412: '#d3c69f wwww', 98959468: '#c9c2ae wwww', 98959502: '#d3c69f bbb', 98959329: '#c6a89d bb', 98959487: '#c6a89d bbb', 98959385: '#b9bcbc bbbb', 98959432: '#5b5f60 gggg',
+  98959414: '#b9ad97 gggg', 98959374: '#a9c0d6 wwww', 98959424: '#d9d2b4 bbbb', 98959434: '#d3c08c wwww', 98959444: '#d9d2b4 bbbb', 98959430: '#c6a89d bbbb', 98959412: '#8d8177 bbbb', 98959468: '#dcdcd6 bbbb', 98959502: '#e2e2dc www', 98959329: 'p gg k', 98959487: 'p wgg', 98959378: '#e6e6e0 www', 98959426: '#e4e4de bbb', 98959408: '#dfe3ea bbbb', 98959385: '#3f3b38 gggg', 98959359: '#b8ab8c www', 98959395: '#dedcd4 wwwww', 98959404: '#74757a wwwww', 1418058: '#e0d9d2 www', 98959393: '#ddd6b8 bbbb',
   // East side
-  99016190: '#c0ab7e wwwww', 99016195: '#a38c7d ggggg', 99016223: '#9b9a94 wwwww', 99016222: '#a3a29c wwww', 99016191: '#9a9993 wwwww', 99016185: 's Bw', 99016188: 'p ww', 99016186: '#a7a7a2 wwwww', 99016219: '#96948c bbbb', 99016215: 'p w', 99016212: 'p w', 99016203: 'p r',
+  99016221: 'p ww k', 99016208: 'p ww', 99016186: '#a0938a gggbb', 99016214: 'p m', 99016196: '#a8a59b wwww', 99016213: '#97958b wwwww', 99016200: '#b8b3a6 wwwww', 99016204: '#e2e2de wwww', 99016210: '#a39478 ww', 99016193: 'p#d8cfca ww', 99016217: 'p ww',
+  99016190: '#c0ab7e wwwww', 99016195: '#a38c7d ggggg', 99016223: '#9b9a94 wwwww', 99016222: '#a3a29c wwww', 99016191: '#9a9993 wwwww', 99016185: 's Bw', 99016188: 'p ww', 99016219: '#96948c bbbb', 99016215: 'p w', 99016212: 'p w', 99016203: 'p r',
 };

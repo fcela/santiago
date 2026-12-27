@@ -12,6 +12,8 @@ export const FRONTS = {
   98959398: 'p ww', 98959376: 'p bg', 98959361: 's Bg', 98959431: 'p bg', 98959351: 'p r k', 98959364: 's Bg', 98959501: 'p dg', 97262896: 's Bw', 97262952: 's bg', 97262960: 's ww k', 97262877: 'p B k',
   97404826: 'p dg', 97404968: 'p dg', 97404770: 'p dg', 97405017: 'p dg', 97404959: 'p dg', 1235861324: 's bg', 1235861325: 's wg', 1235861328: 's dg', 97404951: 's wg', 97404973: 'p gg', 97404910: 's bg', 97404877: 'p dd', 97405090: 's gg',
   97404899: 'p rg', 1235861334: 's wg', 97405029: 'p dg', 1235861331: 'p dg', 97404840: 'p dg', 97404852: 's dg', 539822350: 'p rr', 97404801: 'p rr', 97405002: 's w', 1272093957: 'p Bg', 97404915: 'p ww',
+  // Casas Reais, Praza de Cervantes and Acibechería
+  537852585: 's d', 794409643: 's d', 794409641: 's d', 541432340: 's Bb g', 193312050: 'p dgg', 193312067: 's wwg', 193133620: 's bbg', 193133651: 's wBb', 193133645: 's BB g', 193133638: 's wrr', 193133648: 's wrr', 193131587: 's wBB g', 193131589: 's dgg', 193126900: 's bb', 193126868: 's bbg',
   // Rúa dos Concheiros: blocks of flats have a colour instead of a material. West side, from north to south
   98959434: '#b9ad97 gggg', 98959444: '#a9c0d6 wwww', 98959430: '#d6c79a bbbb', 98959412: '#d3c69f wwww', 98959468: '#c9c2ae wwww', 98959502: '#d3c69f bbb', 98959329: '#c6a89d bb', 98959487: '#c6a89d bbb', 98959385: '#b9bcbc bbbb', 98959432: '#5b5f60 gggg',
   // East side

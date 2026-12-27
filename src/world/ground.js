@@ -32,7 +32,7 @@ export class Ground {
       const old = mid(r); if (r.n === 'Rúa de San Pedro' || r.n === 'Rúa dos Concheiros') { line(r.p, r.n[7] === 'S' ? 20 : 21, 'slab'); line(r.p, r.n[7] === 'S' ? 4.6 : 6, r.n[7] === 'S' ? 'sett' : 'paver'); continue; }
       line(r.p, r.w, old && !CAR.test(r.k) ? surf(r.s, 'slab') === 'sett' ? 'sett' : 'slab' : surf(r.s, /path|track/.test(r.k) ? 'gravel' : /footway|pedestrian|steps/.test(r.k) ? 'paver' : 'asphalt'));
     }
-    for (const a of W.areas) if (a.k === 'square') fill(a.r, /Obradoiro|Inmaculada/.test(a.n) ? 'flag' : surf(a.s, oldTown(a.r[0][0], a.r[0][1]) ? 'slab' : 'paver'));
+    for (const a of W.areas) if (a.k === 'square') fill(a.r, /Obradoiro/.test(a.n) ? 'flag' : surf(a.s, oldTown(a.r[0][0], a.r[0][1]) ? 'slab' : 'paver'));
     for (const p of [[-34, 13, 26, 5], [-12, -40, -5, 66], [8, -42, 16, 62], [-36, -30, 28, -38], [-30, 60, 30, 54]]) line(p, 2.6, 'slab'); // granite strips across the square
     return jobs;
   }

@@ -25,7 +25,7 @@ export class Plants {
       this.kinds.push({ tall, sets: [[add(part('near_wood'), wood, CAP[0], true), add(part('near_leaf'), leaf, CAP[0], true)], [add(part('mid_wood'), wood, CAP[1], false), add(part('mid_leaf'), leaf, CAP[1], true)], [add(crown(k, tall), far, CAP[2], false)]] });
     });
     // Trees standing in a building or in the middle of a street are left out.
-    this.trees = []; const r = W.route; let seed = 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647; for (const [x, z, h, k] of W.trees) { const a = R() * 6.28, s = R(); if (W.blocked(x, z) || W.way(x, z) < .7 || (x > -62 && x < 40 && z > -50 && z < 72) || (x > 60 && x < 150 && z > -100 && z < -30) || (x > 232 && x < 292 && z > -72 && z < -50) || (x > 296 && x < 322 && z > -116 && z < -98) || W.onRoute(x, z).d < 1.8) continue; // the photographs show no tall trees in Obradoiro, Inmaculada and Cervantes, nor in front of the Capela de Ánimas
+    this.trees = []; const r = W.route; let seed = 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647; for (const [x, z, h, k] of W.trees) { const a = R() * 6.28, s = R(); if (W.blocked(x, z) || W.way(x, z) < .7 || (x > -62 && x < 40 && z > -50 && z < 72) || (x > 60 && x < 150 && z > -100 && z < -30) || (x > 90 && x < 176 && z > -34 && z < 82) || (x > 232 && x < 292 && z > -72 && z < -50) || (x > 296 && x < 322 && z > -116 && z < -98) || W.onRoute(x, z).d < 1.8) continue; // the photographs show no tall trees in Obradoiro, Inmaculada and Cervantes, nor in front of the Capela de Ánimas
       this.trees.push([x, W.ground(x, z) - .1, z, Math.max(4, h) / KINDS[k][1], a, k, .9 + s * .25]); W.disc(x, z, .4); }
     this.grass(S);
   }

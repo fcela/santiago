@@ -4,7 +4,7 @@ import * as THREE from 'three/webgpu';
 import { texture, uv } from 'three/tsl';
 import { Builder, Frame } from '../engine/geometry.js';
 import { pairs, wall } from './houses.js';
-import { MINE } from './cathedral.js';
+import { MINE, SEEN } from './cathedral.js';
 import { freeze } from './city.js';
 export const checked = b => CHECKED.has(b.own) || !!b.look || !!b.done;
 const CHECKED = new Set(['raxoi', 'hostal', 'xelmirez']), TILE = 6, CELL = 384, GREY = [.6, .64, .68, .4];
@@ -27,6 +27,6 @@ export class Draft {
       const V = P.map(r => r.map(p => new THREE.Vector2(...p))), all = P.flat(); for (const t of THREE.ShapeUtils.triangulateShape(V[0], V.slice(1))) { const q = t.map(i => [all[i][0], top, all[i][1]]); if ((q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) - (q[2][0] - q[0][0]) * (q[1][2] - q[0][2]) > 0) q.reverse(); B.poly('top', q, q.map(p => [p[0], p[2]]), GREY, [0, 1, 0]); }
     };
     for (const b of W.buildings) if (!checked(b)) block(b.r, b.y + b.h, undefined, b.own === 'xelmirez' ? W.arch : []);
-    for (const c of W.cathedral) if (!MINE.has(c.id)) block([c.r], this.church.y0 + c.h, c.m ? this.church.y0 + c.m : undefined); for (const B of cells.values()) G.add(B.build(mats)); this.scene.add(G); freeze(G);
+    for (const c of W.cathedral) if (!MINE.has(c.id) && !SEEN.has(c.id)) block([c.r], this.church.y0 + c.h, c.m ? this.church.y0 + c.m : undefined); for (const B of cells.values()) G.add(B.build(mats)); this.scene.add(G); freeze(G);
   }
 }

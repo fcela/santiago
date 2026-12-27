@@ -14,7 +14,7 @@ export class Dressing {
   constructor(scene, W, M) {
     this.W = W; this.cells = new Map(); this.taps = []; const near = (x, z, m) => W.onRoute(x, z).d < m, cell = (x, z) => { const k = Math.floor(x / CELL) + ',' + Math.floor(z / CELL); let c = this.cells.get(k); if (!c) this.cells.set(k, c = new Builder(Math.floor(x / CELL) * CELL + CELL / 2, W.ground(x, z), Math.floor(z / CELL) * CELL + CELL / 2)); return c; };
     const at = (x, z, a = 0, stone = STONE) => { const B = cell(x, z), c = Math.cos(a), s = Math.sin(a), f = new Frame(B, [x, W.ground(x, z) - .04, z], [c, 0, -s], [s, 0, c]); return [f, new Carver(B, stone, true)]; };
-    for (const b of W.barriers) if (Math.hypot(b.p[0] - 249.5, b.p[1] - 59.5 * -1) > 4) this.barrier(b, cell, near); const P = W.points; this.lights = [];
+    for (const b of W.barriers) if (Math.hypot(b.p[0] - 249.5, b.p[1] - 59.5 * -1) > 4 && Math.hypot(b.p[0] - 105.9, b.p[1] - 68.5) > 4) this.barrier(b, cell, near); const P = W.points; this.lights = [];
     const inPedro = (x, z) => W.roads.some(r => r.n === 'Rúa de San Pedro' && cross(r.p, x, z, 7)), GREEN = lin('#1f3a2e');
     // Lanterns on brackets on the house walls of the old streets, on alternate sides
     const LIT = /^(Rúa de San Pedro|Rúa das Casas Reais|Rúa da Acibechería|Praza de Cervantes|Rúa das Ánimas)$/;

@@ -2,7 +2,7 @@
 // Material: p white plaster, p#rrggbb coloured plaster, s granite, s#rrggbb coloured stone, x rubble stone, #rrggbb the plaster of a block of flats.
 // Storeys, one letter for each above the ground floor: w windows, d tall doors without a balcony, r tall doors behind
 // a flush rail, b a balcony for each door, B one long balcony, g glazed gallery,
-// m windows with one balcony door in the middle. A second set of storeys after / belongs to the other street fronts of a corner building. Frames: w white (default), g green, k dark.
+// m windows with one balcony door in the middle, 0 for a house with a ground floor only. A second set of storeys after / belongs to the other street fronts of a corner building. Frames: w white (default), g green, k dark.
 // The photographs of Rúa dos Concheiros are from 2016; its roadway has been rebuilt since and follows the map instead.
 export const FRONTS = {
   // Rúa de San Pedro, north side, from east to west
@@ -26,6 +26,8 @@ export const FRONTS = {
   // Acibechería, house by house from numbered photographs: north side from east to west, then south side
   193131587: 's wBw', 193131589: 's wBdB', 193126900: 's wBb g', 193126868: 's rgg', 541432346: 's wbg', 541432347: 's wbg', 193126895: 's rmr', 1273133302: 'p wwg', 193126869: 'p bBg', 193126894: 's rrg', 1273133293: 's ww', 193126882: 's www',
   193133656: 's dmw', 1256351395: 'p wBB k', 193133624: 's wbr', 193133672: 's Brr', 193133649: 'p ww', 193133639: 'p ddg/www', 193133641: 'p rg', 193133643: 's rg', 193133629: 's rr', 193133631: 's rr', 193133621: 's BBB', 193133636: 's Bg', 193133627: 's dBw', 193133694: 's br', 539736793: 's dw', 539736792: 's dw',
+  // Praza da Quintana and Praza das Praterías
+  193133634: 's 0 g', 193133623: 's wg g', 541432352: 's B', 537852588: 'p wwd', 39237178: 's b',
   // Rúa dos Concheiros: blocks of flats have a colour instead of a material. West side, from north to south
   98959434: '#b9ad97 gggg', 98959444: '#a9c0d6 wwww', 98959430: '#d6c79a bbbb', 98959412: '#d3c69f wwww', 98959468: '#c9c2ae wwww', 98959502: '#d3c69f bbb', 98959329: '#c6a89d bb', 98959487: '#c6a89d bbb', 98959385: '#b9bcbc bbbb', 98959432: '#5b5f60 gggg',
   // East side

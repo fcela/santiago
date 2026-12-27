@@ -8,7 +8,7 @@ import { door, gallery, railing, random, sash, surround, wall } from './houses.j
 import { pediment } from './palaces.js';
 import { freeze } from './city.js';
 const lin = (h, a = .45) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = lin('#dcdad2'), GREEN = lin('#23402f'), IRON = lin('#17181a'), BLUE = lin('#3f5866'), DARK = [.03, .03, .03, .9];
-const HALL = 193316501, ANIMAS = 43776955, PINARIO = 2601597, BIEITO = 39253497, CAMINO = 96981828, PAZO = [537852585, 794409643, 794409641], near = (x, z, p) => Math.hypot(x - p[0], z - p[1]) < .6;
+const HALL = 193316501, ANIMAS = 43776955, PINARIO = 2601597, BIEITO = 39253497, CAMINO = 96981828, FONDEVILA = 541432340, PAZO = [537852585, 794409643, 794409641], near = (x, z, p) => Math.hypot(x - p[0], z - p[1]) < .6;
 const EDGE = { hall: [[234.89, -67.08], [260.05, -70.32]], animas: [[297.42, -113.2], [314.04, -108.34]], camino: [[374.09, -119.13], [371.1, -109.83]], bieito: [[289.27, -55.25], [287.04, -45.88]], pinario: [[81.91, -94.36], [132.36, -102.29]], north: [[104.47, -32.92], [81.08, -30]] };
 const TOWERS = [[[133.39, -92.82], [141.86, -94.22], [140.59, -102.58], [132.12, -101.18]], [[75.3, -83.36], [83.69, -84.71], [82.3, -93.3], [73.9, -91.9]]];
 const FONTE = [249.5, -59.5];
@@ -20,12 +20,12 @@ export function plan(W) {
     if (b.id === ANIMAS) { b.h = base(W, EDGE.animas) + 13.4 - b.y; b.skip = is(EDGE.animas); b.done = 1; }
     if (b.id === BIEITO) { b.h = base(W, EDGE.bieito) + 10.4 - b.y; b.skip = is(EDGE.bieito); b.done = 1; }
     if (b.id === CAMINO) { b.h = base(W, EDGE.camino) + 10 - b.y; b.skip = s => s.ax < 374.2 && s.bx < 374.2; b.done = 1; }
-    if (PAZO.includes(b.id) && b.look) b.look.plain = 1;
+    if ((PAZO.includes(b.id) || b.id === FONDEVILA) && b.look) b.look.plain = 1;
     if (b.id === PINARIO) { b.h = base(W, EDGE.pinario) + 17 - b.y; b.k = 'old'; b.roof = null; b.look = { m: 's', up: 'wwww', f: 'k', plain: 1 }; b.fit = 1; b.skip = s => [s.ax, s.bx].every(x => x > 81.5 && x < 133.6) && [s.az, s.bz].every(z => z > -103 && z < -84); }
   }
 }
 export function landmarks(scene, W, M) {
-  const out = []; for (const [part, x, z, stone] of [[hall, 247, -69, '#a3987f'], [animas, 306, -111, '#8d887c'], [camino, 372, -114, '#a08e6e'], [bieito, 288, -50, '#938a76'], [pinario, 107, -96, '#9a8c74'], [north, 93, -31, '#94866e'], [fountain, ...FONTE, '#8f8672']]) { const B = new Builder(x, W.ground(x, z), z); part(B, new Carver(B, lin(stone), true), W, lin(stone)); const g = B.build(M); scene.add(g); freeze(g); out.push({ g, x, z, on: null }); }
+  const out = []; for (const [part, x, z, stone] of [[hall, 247, -69, '#a3987f'], [animas, 306, -111, '#8d887c'], [fondevila, 326, -112, '#8b7e67'], [camino, 372, -114, '#a08e6e'], [bieito, 288, -50, '#938a76'], [pinario, 107, -96, '#9a8c74'], [north, 93, -31, '#94866e'], [fountain, ...FONTE, '#8f8672']]) { const B = new Builder(x, W.ground(x, z), z); part(B, new Carver(B, lin(stone), true), W, lin(stone)); const g = B.build(M); scene.add(g); freeze(g); out.push({ g, x, z, on: null }); }
   return { parts: out, update(x, z) { for (const o of out) { const d = Math.hypot(o.x - x, o.z - z), v = d < 420, c = d < 90; if (v !== o.g.visible) o.g.visible = v; if (c !== o.on) { o.on = c; for (const m of o.g.children) m.layers[c ? 'enable' : 'disable'](1); } } } };
 }
 const front = (B, W, e, w = 0) => { const f = Frame.wall(B, ...e[0], ...e[1], base(W, e)); if (!w) return f; const g = f.shift(0, 0, w); g.length = f.length; return g; };
@@ -67,6 +67,12 @@ function camino(B, K, W, c) {
   f.box('carved', m - .6, 10.5, 0, m + .6, 10.75, .35, c); for (let i = -2; i <= 2; i++) { K.ball(f, m + i * .26, 11.05 + (2 - Math.abs(i)) * .1, .2, .14, 7, 1.7); } K.ball(f, m, 11.6, .2, .12, 7);
   // Belfry with an arch and a bell on each side
   const y = 13, t = f.shift(m, 0, -1.4); t.box('fine', -1.9, y - 1.5, -1.6, 1.9, y + .5, 1.6, c, ''); K.ring(t, -1.75, 1.75, 1.5, y + .35, scale(CORNICE, .35), -1.5); K.prism(t, 4, 1.35, 0, 0, '', (g, l) => { wall(g, 'fine', 0, l, y + .6, y + 4, [{ u: l / 2 - .5, v: y + 1.1, w: 1, h: 2.2, arch: .5 }], c, { depth: .4 }); for (const u of [.32, l - .32]) K.pilaster(g, u, y + .6, y + 3.9, 0, .26, .14); K.pinnacle(g, .15, y + 4.4, -.1, 1, .2); }); K.band(t, 4, 1.4, y + 3.9, scale(CORNICE, .7)); t.lathe('trim', [[1.5, y + 4.4], [1.2, y + 4.7], [.6, y + 5.1], [.35, y + 5.7], [.45, y + 5.8], [.2, y + 6], [0, y + 6.05]], 0, 0, 0, 8, c); K.cross(t, 0, y + 6, 0, 1.2, WHITE); t.lathe('metal', [[.42, y + 1.6], [.34, y + 1.8], [.27, y + 2.5], [.1, y + 2.75], [0, y + 2.8]], 0, 0, 0, 12, lin('#3a362c'));
+}
+// Rounded corner of the Pazo de Fondevila: a turret with a curved balcony, a carved coat of arms and a tiled cap above the eaves.
+function fondevila(B, K, W, c) {
+  const x = 326.42, z = -111.46, f = new Frame(B, [x, W.ground(324.5, -112.5), z], [1, 0, 0], [0, 0, 1]), r = 1.02; f.lathe('ashlar', [[r + .1, -1], [r + .1, .7], [r, .8], [r, 3.5], [r + .15, 3.6], [r + .95, 3.85], [r + .95, 4.05], [r, 4.06], [r, 9.6], [r + .12, 9.7], [r + .3, 9.95], [r + .3, 10.1], [r, 10.12], [r, 11], [r + .2, 11.1], [r + .2, 11.2]], 0, 0, 0, 28, c); f.lathe('roof', [[r + .38, 11.18], [0, 12]], 0, 0, 0, 28, [.95, .9, .86, .2]);
+  const R = r + .87, p = (a, v) => [Math.cos(a) * R, v, Math.sin(a) * R]; for (let i = 0; i < 30; i++) { const a = Math.PI * (.62 + i / 30 * 1.05), b = Math.PI * (.62 + (i + 1) / 30 * 1.05); K.rod(f, p(a, 4.05), p(a, 5.05), .011, 'iron', 4); K.rod(f, p(a, 5.07), p(b, 5.07), .025, 'iron', 5); K.rod(f, p(a, 4.15), p(b, 4.15), .014, 'iron', 4); }
+  const g = f.shift(-.72 * r, 0, -.7 * r).turn(-2.36); K.relief(g, -.6, 7.4, .6, 9.4, .04, 71);
 }
 // Monastery front: four rows of windows, a columned portal with an attic crowned by Saint Martin, and two corner towers.
 function pinario(B, K, W, c) {

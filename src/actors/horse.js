@@ -1,15 +1,15 @@
 // The horse: a skinned model moved by computed gaits. Walk: four separate beats. Trot: diagonal pairs. Canter: three beats and a moment in the air.
 import * as THREE from 'three/webgpu';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import { cast, loadBody, shell } from './people.js';
-export const loadHorse = () => loadBody('./actors/horse.glb');
+import { cast, loadBody, shell } from './people.js'; import { bags, dress, eyes } from './coat.js';
+export const loadHorse = async () => cast(await dress(await loadBody('./actors/horse.glb')));
 // Order of legs: left hind, left fore, right hind, right fore. `duty` is the share of the cycle a hoof stays down.
 export const GAITS = { walk: { off: [0, .25, .5, .75], duty: .62, stride: 1.75, bob: .018, lift: .75 }, trot: { off: [0, .5, .5, 0], duty: .42, stride: 2.7, bob: .045, lift: 1 }, canter: { off: [.0, .33, .33, .62], duty: .3, stride: 3.9, bob: .075, lift: 1.15 } };
 export class Horse {
-  constructor(body) {
-    this.group = SkeletonUtils.clone(body); this.group.updateMatrixWorld(true); this.b = {}; this.group.traverse(b => { if (b.isBone || b.name === 'Bip01') { const w = b.getWorldQuaternion(new THREE.Quaternion()); this.b[b.name.replace('horse_', '')] = { o: b, q: b.quaternion.clone(), w, i: w.clone().invert() }; } }); this.hip = this.b.Bip01.o.position.clone(); this.phase = 0; this.mix = { walk: 1, trot: 0, canter: 0 }; this.t = Math.random() * 20; this.amp = 0;
-    const bags = new THREE.Group(), L = new THREE.MeshStandardMaterial({ color: '#4c2f1c', roughness: .7 }); for (const s of [-1, 1]) { const m = new THREE.Mesh(new RoundedBoxGeometry(.15, .34, .36, 4, .06), L); m.position.set(s * .33, 1.2, -.52); m.rotation.z = s * .12; bags.add(m); const c = shell(1.5); c.position.set(s * .405, 1.22, -.52); c.rotation.y = s * Math.PI / 2; bags.add(c); } const S = this.b.Spine.o; bags.updateMatrix(); const m = new THREE.Matrix4().copy(S.matrixWorld).invert(); m.decompose(bags.position, bags.quaternion, bags.scale); S.add(cast(bags));
+  // `far`: a horse of the crowd, with a quarter of the triangles
+  constructor(body, far) {
+    const kept = body.userData; body.userData = {}; this.group = SkeletonUtils.clone(body); body.userData = kept; if (far) this.group.traverse(m => { if (m.isSkinnedMesh && m.material.name === 'coat') m.geometry = kept.plain; }); this.group.updateMatrixWorld(true); this.b = {}; this.group.traverse(b => { if (b.isBone || b.name === 'Bip01') { const w = b.getWorldQuaternion(new THREE.Quaternion()); this.b[b.name.replace('horse_', '')] = { o: b, q: b.quaternion.clone(), w, i: w.clone().invert() }; } }); this.hip = this.b.Bip01.o.position.clone(); this.phase = 0; this.mix = { walk: 1, trot: 0, canter: 0 }; this.t = Math.random() * 20; this.amp = 0;
+    const D = body.userData; for (const [n, g] of [['Spine', bags(D.leather, shell, D.surface)], ['Head', eyes(D.eye)]]) { const o = this.b[n].o; new THREE.Matrix4().copy(o.matrixWorld).invert().decompose(g.position, g.quaternion, g.scale); o.add(cast(g)); }
   }
   // Rotates a bone around a model axis (x: nodding forward is positive), on top of the pose of its parents.
   bend(n, x, y = 0, z = 0) { const b = this.b[n]; if (!b) return; E.set(x, y, z); A.setFromEuler(E); b.o.quaternion.copy(b.q).multiply(B.copy(b.i).multiply(A).multiply(b.w)); }

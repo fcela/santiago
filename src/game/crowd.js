@@ -4,7 +4,7 @@ const pick = a => a[Math.random() * a.length | 0];
 export class Crowd {
   constructor(scene, W, lib, horse, n = 16) {
     this.W = W; this.list = []; this.scene = scene; for (let i = 0; i < n; i++) { const p = new Person(lib, i % 8, { pack: i * 5 % 6, hat: pick([null, 'straw', 'felt', null]), staff: i % 3 === 0 }); scene.add(p.group); this.list.push({ p, g: p.group, s: -999, side: 0, v: 1.1 + Math.random() * .45, i }); }
-    for (const way of ['bike', 'horse']) { const f = new Figure(lib, horse, way, way === 'bike' ? 5 : 2, { hat: 'straw' }); scene.add(f.group); this.list.push({ f, g: f.group, s: -999, side: 0, v: way === 'bike' ? 4.4 : 1.7, state: { x: 0, y: 0, z: 0, dir: 0, air: 0, slope: 0, lean: 0, dist: 0, pedal: 0, steer: 0, v: 0 }, i: n }); }
+    for (const way of ['bike', 'horse']) { const f = new Figure(lib, horse, way, way === 'bike' ? 5 : 2, { hat: 'straw', far: true }); scene.add(f.group); this.list.push({ f, g: f.group, s: -999, side: 0, v: way === 'bike' ? 4.4 : 1.7, state: { x: 0, y: 0, z: 0, dir: 0, air: 0, slope: 0, lean: 0, dist: 0, pedal: 0, steer: 0, v: 0 }, i: n }); }
     this.gather = []; for (let i = 0; i < 14; i++) { const p = new Person(lib, (i * 3 + 1) % 8, { pack: i % 2 ? i % 6 : -1, hat: null }), a = i * 2.4, r = 9 + i * 1.7, x = -4 + Math.cos(a) * r, z = 6 + Math.sin(a) * r * 1.1; if (W.blocked(x, z)) { continue; } p.group.position.set(x, W.height(x, z), z); p.group.rotation.y = Math.atan2(38 - x, 7 - z) + (i % 3 - 1) * .7; p.clip = ['look', 'cheer', 'idle', 'wave', 'idle'][i % 5]; scene.add(p.group); this.gather.push(p); }
   }
   reset() { for (const c of this.list) c.s = -999; }

@@ -2,7 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { Person } from '../actors/people.js'; import { Horse } from '../actors/horse.js'; import { Bicycle } from '../actors/bicycle.js';
 export class Figure {
-  constructor(lib, horse, way, who, o = {}) { this.way = way; this.group = new THREE.Group(); this.body = new THREE.Group(); this.group.add(this.body); this.man = new Person(lib, who, { pack: way === 'bike' ? -1 : o.pack ?? 0, hat: way === 'bike' ? null : o.hat ?? 'felt', staff: way === 'foot' }); if (way === 'bike') { this.bike = new Bicycle(); this.body.add(this.bike.group); } if (way === 'horse') { this.horse = new Horse(horse); this.body.add(this.horse.group); } this.body.add(this.man.group); }
+  constructor(lib, horse, way, who, o = {}) { this.way = way; this.group = new THREE.Group(); this.body = new THREE.Group(); this.group.add(this.body); this.man = new Person(lib, who, { pack: way === 'bike' ? -1 : o.pack ?? 0, hat: way === 'bike' ? null : o.hat ?? 'felt', staff: way === 'foot' }); if (way === 'bike') { this.bike = new Bicycle(); this.body.add(this.bike.group); } if (way === 'horse') { this.horse = new Horse(horse, o.far); this.body.add(this.horse.group); } this.body.add(this.man.group); }
   update(t, dt) {
     const g = this.group; g.position.set(t.x, t.y + t.air, t.z); g.rotation.set(this.way === 'foot' ? 0 : -Math.atan(t.slope), t.dir, this.way === 'bike' ? -t.lean : -t.lean * .35, 'YXZ'); this.man.t += this.way === 'foot' ? 0 : dt;
     if (this.way === 'foot') { if (this.act) { this.man.play(this.act); this.man.tick(dt); if (this.man.t > this.actFor || Math.abs(t.v) > .4) this.act = null; } else this.man.move(t.v, dt); }

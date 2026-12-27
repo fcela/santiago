@@ -1,4 +1,4 @@
-// Street fronts read from photographs, by OpenStreetMap building number: "material storeys [frames]".
+// Street fronts read from photographs and from the catalogue and street elevations of the city's Plan Especial (1997), by OpenStreetMap building number: "material storeys [frames]".
 // Material: p white plaster, p#rrggbb coloured plaster, s granite, s#rrggbb coloured stone, x rubble stone, #rrggbb the plaster of a block of flats.
 // Storeys, one letter for each above the ground floor: w windows, d tall doors without a balcony, r tall doors behind
 // a flush rail, b a balcony for each door, B one long balcony, g glazed gallery,
@@ -6,11 +6,13 @@
 // The photographs of Rúa dos Concheiros are from 2016; its roadway has been rebuilt since and follows the map instead.
 export const FRONTS = {
   // Rúa de San Pedro, north side, from east to west
+  97225176: 'p wg', 97225171: 'p Bg', 97225162: 's mw', 97225215: 'p ddg', 1235846197: 'p dd', 97225195: 'p wg', 97225177: 'p w', 97225161: 'p w', 97225166: 'p rr', 97225178: 'p w', 97225173: 'p w', 96960069: 'p m', 96960041: 'p dd', 97225181: 'p wB', 97225186: 'p w', 97225213: 'p w', 97225222: 'p dd', 1235846199: 'p w', 97225182: 'p wB', 97225209: 'p wB', 97225226: 's bbB', 97225172: 's mm', 1235846204: 's mB', 1235846202: 's ww', 97225216: 's ww', 97225179: 'p ww', 97225205: 'p ww', 97225218: 'p dd', 97225180: 'p wB', 97404760: 'p ww', 97404791: 's ww', 97405057: 's mm',
   97225189: 's ww k', 97225190: 's bb', 97225168: 'p rr k', 97225183: 'p dg', 97225169: 's r', 97225224: 'p w k', 97225165: 'p dd k', 97225188: 's dd g', 97225192: 's dB k',
   97404876: 'p w k', 97404831: 's db', 97405054: 's dB', 97405079: 's wB', 97404989: 's wB', 97404779: 's wB', 97404996: 's bb', 97404813: 's bb', 97404888: 's bbb', 97404964: 's bbb', 97404999: 's ddg', 97405011: 'p rrw',
   97404940: 'p wgg', 97405023: 'p bw', 97404924: 'p b k', 97405039: 's ww', 97404833: 's Bgg', 97405041: 'p bb', 97404822: 's bb g', 97404890: 's ww g', 97405013: 's dd',
   // South side, from east to west
-  98959398: 'p ww', 98959376: 'p bg', 98959361: 's Bg', 98959431: 'p bg', 98959351: 'p r k', 98959364: 's Bg', 98959501: 'p dg', 97262896: 's Bw', 97262952: 's bg', 97262960: 's ww k', 97262877: 'p B k',
+  98642017: 'p m', 98959387: 'p ww', 98959447: 'p mB', 98959450: 'p wg', 98959439: 'p dd', 1235851202: 'p wg', 1235851203: 'p ww', 98959353: 'p mm', 98959467: 's mg', 98959410: 'p wg', 98642034: 's mB', 98642032: 'p wg', 98959358: 's dg', 1235729949: 's bb', 504898881: 's w', 98959429: 's wBg', 98959448: 'p wb', 98959356: 'p ww', 98959403: 'p ww', 98959398: 's bg',
+  98959376: 'p bg', 98959361: 's Bg', 98959431: 'p bg', 98959351: 'p r k', 98959364: 's Bg', 98959501: 'p dg', 97262896: 's Bw', 97262952: 's bg', 97262960: 's ww k', 97262877: 'p B k',
   97404826: 'p dg', 97404968: 'p dg', 97404770: 'p dg', 97405017: 'p dg', 97404959: 'p dg', 1235861324: 's bg', 1235861325: 's wg', 1235861328: 's dg', 97404951: 's wg', 97404973: 'p gg', 97404910: 's bg', 97404877: 'p dd', 97405090: 's gg',
   97404899: 'p rg', 1235861334: 's wg', 97405029: 'p dg', 1235861331: 'p dg', 97404840: 'p dg', 97404852: 's dg', 539822350: 'p rr', 97404801: 'p rr', 97405002: 's w', 1272093957: 'p Bg', 97404915: 'p ww',
   // San Lázaro, from photographs of 2016: south side from east to west, then north side

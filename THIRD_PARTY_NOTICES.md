@@ -11,6 +11,7 @@ The MIT licence in `LICENSE` covers this project's own code. The items below kee
 | ez-tree by Daniel Greenheck | `public/trees/` | MIT, text below. Generated models and leaf images. |
 | three.js | bundled in the build | MIT, text below. |
 | Photographs used as reference, not included: [Wikimedia Commons](https://commons.wikimedia.org) and [Panoramax](https://panoramax.fr) contributors | proportions in `src/world/cathedral.js` and `src/world/palaces.js` | Measurements and colours were read from the photographs. No photograph or part of one is distributed. |
+| Documents used as reference, not included: Plan Especial de Protección e Rehabilitación da Cidade Histórica (PE-1), Concello de Santiago de Compostela, from SIOTUGA, Xunta de Galicia; front photographs of the Dirección General del Catastro | house fronts in `src/world/fronts.js` | [SIOTUGA](https://siotuga.xunta.gal/siotuga/avisolegal): reuse allowed with the source cited. |
 
 ## Microsoft Rocketbox
 

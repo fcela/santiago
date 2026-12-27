@@ -1,5 +1,5 @@
 // Fronts between Casas Reais and the Arco do Pazo, with proportions read from photographs: the old town hall in Praza de Cervantes,
-// the Capela de Ánimas, San Bieito do Campo, San Martiño Pinario and the Acibechería front of the cathedral.
+// the Capela de Ánimas, San Bieito do Campo, Santa María do Camiño, San Martiño Pinario and the Acibechería front of the cathedral.
 // `plan` runs before the houses are built: it lowers roofs to the real eaves and marks the walls that are replaced here.
 import * as THREE from 'three/webgpu';
 import { Builder, Frame } from '../engine/geometry.js';
@@ -8,8 +8,8 @@ import { door, gallery, railing, random, sash, surround, wall } from './houses.j
 import { pediment } from './palaces.js';
 import { freeze } from './city.js';
 const lin = (h, a = .45) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = lin('#dcdad2'), GREEN = lin('#23402f'), IRON = lin('#17181a'), BLUE = lin('#3f5866'), DARK = [.03, .03, .03, .9];
-const HALL = 193316501, ANIMAS = 43776955, PINARIO = 2601597, BIEITO = 39253497, PAZO = [537852585, 794409643, 794409641], near = (x, z, p) => Math.hypot(x - p[0], z - p[1]) < .6;
-const EDGE = { hall: [[234.89, -67.08], [260.05, -70.32]], animas: [[297.42, -113.2], [314.04, -108.34]], bieito: [[289.27, -55.25], [287.04, -45.88]], pinario: [[81.91, -94.36], [132.36, -102.29]], north: [[104.47, -32.92], [81.08, -30]] };
+const HALL = 193316501, ANIMAS = 43776955, PINARIO = 2601597, BIEITO = 39253497, CAMINO = 96981828, PAZO = [537852585, 794409643, 794409641], near = (x, z, p) => Math.hypot(x - p[0], z - p[1]) < .6;
+const EDGE = { hall: [[234.89, -67.08], [260.05, -70.32]], animas: [[297.42, -113.2], [314.04, -108.34]], camino: [[374.09, -119.13], [371.1, -109.83]], bieito: [[289.27, -55.25], [287.04, -45.88]], pinario: [[81.91, -94.36], [132.36, -102.29]], north: [[104.47, -32.92], [81.08, -30]] };
 const TOWERS = [[[133.39, -92.82], [141.86, -94.22], [140.59, -102.58], [132.12, -101.18]], [[75.3, -83.36], [83.69, -84.71], [82.3, -93.3], [73.9, -91.9]]];
 const FONTE = [249.5, -59.5];
 const base = (W, [a, b]) => { let m = 1e9; for (let i = 0; i <= 8; i++) { const x = a[0] + (b[0] - a[0]) * i / 8, z = a[1] + (b[1] - a[1]) * i / 8, l = Math.hypot(b[0] - a[0], b[1] - a[1]); m = Math.min(m, W.ground(x - (b[1] - a[1]) / l * 1.5, z + (b[0] - a[0]) / l * 1.5)); } return m; };
@@ -19,12 +19,13 @@ export function plan(W) {
     if (b.id === HALL) { b.h = base(W, EDGE.hall) + 15.4 - b.y; b.skip = is(EDGE.hall); b.look = { m: 's', up: 'www', f: 'w', plain: 1 }; b.fit = 1; }
     if (b.id === ANIMAS) { b.h = base(W, EDGE.animas) + 13.4 - b.y; b.skip = is(EDGE.animas); b.done = 1; }
     if (b.id === BIEITO) { b.h = base(W, EDGE.bieito) + 10.4 - b.y; b.skip = is(EDGE.bieito); b.done = 1; }
+    if (b.id === CAMINO) { b.h = base(W, EDGE.camino) + 10 - b.y; b.skip = s => s.ax < 374.2 && s.bx < 374.2; b.done = 1; }
     if (PAZO.includes(b.id) && b.look) b.look.plain = 1;
     if (b.id === PINARIO) { b.h = base(W, EDGE.pinario) + 17 - b.y; b.k = 'old'; b.roof = null; b.look = { m: 's', up: 'wwww', f: 'k', plain: 1 }; b.fit = 1; b.skip = s => [s.ax, s.bx].every(x => x > 81.5 && x < 133.6) && [s.az, s.bz].every(z => z > -103 && z < -84); }
   }
 }
 export function landmarks(scene, W, M) {
-  const out = []; for (const [part, x, z, stone] of [[hall, 247, -69, '#a3987f'], [animas, 306, -111, '#8d887c'], [bieito, 288, -50, '#938a76'], [pinario, 107, -96, '#9a8c74'], [north, 93, -31, '#94866e'], [fountain, ...FONTE, '#8f8672']]) { const B = new Builder(x, W.ground(x, z), z); part(B, new Carver(B, lin(stone), true), W, lin(stone)); const g = B.build(M); scene.add(g); freeze(g); out.push({ g, x, z, on: null }); }
+  const out = []; for (const [part, x, z, stone] of [[hall, 247, -69, '#a3987f'], [animas, 306, -111, '#8d887c'], [camino, 372, -114, '#a08e6e'], [bieito, 288, -50, '#938a76'], [pinario, 107, -96, '#9a8c74'], [north, 93, -31, '#94866e'], [fountain, ...FONTE, '#8f8672']]) { const B = new Builder(x, W.ground(x, z), z); part(B, new Carver(B, lin(stone), true), W, lin(stone)); const g = B.build(M); scene.add(g); freeze(g); out.push({ g, x, z, on: null }); }
   return { parts: out, update(x, z) { for (const o of out) { const d = Math.hypot(o.x - x, o.z - z), v = d < 420, c = d < 90; if (v !== o.g.visible) o.g.visible = v; if (c !== o.on) { o.on = c; for (const m of o.g.children) m.layers[c ? 'enable' : 'disable'](1); } } } };
 }
 const front = (B, W, e, w = 0) => { const f = Frame.wall(B, ...e[0], ...e[1], base(W, e)); if (!w) return f; const g = f.shift(0, 0, w); g.length = f.length; return g; };
@@ -55,6 +56,17 @@ function bieito(B, K, W, c) {
   for (const u of [.6, L - .6]) K.pilaster(f, u, 0, 9.6, 0, .5, .18); f.box('trim', 0, 9.6, 0, L, 10.2, .28, c); f.mould('trim', scale(CORNICE, .7), 0, L, 10.1, c, true, .28); pediment(B, f, m, m + .4, 10.7, 2, .55, c);
   for (const g of [0, 1]) { const q = g ? [f.p(m, 12.85, .75), f.p(L + .5, 10.75, .75), f.p(L + .5, 10.75, -4), f.p(m, 12.85, -4)] : [f.p(-.5, 10.75, .75), f.p(m, 12.85, .75), f.p(m, 12.85, -4), f.p(-.5, 10.75, -4)]; B.poly('roof', q.reverse(), [[0, 0], [5, 0], [5, 5], [0, 5]], [.95, .9, .86, .2]); }
   for (const s of [-1, 1]) f.box('fine', m + s * .68 - .25, 12.4, -.7, m + s * .68 + .25, 15.3, .1, c, ''); f.box('fine', m - 1.1, 12.3, -.8, m + 1.1, 13.1, .2, c, ''); f.box('trim', m - 1.15, 15.3, -.85, m + 1.15, 15.55, .25, c, ''); f.lathe('trim', [[.62, 15.55], [.55, 15.9], [.25, 16.4], [.12, 16.9], [0, 17]], m, 0, -.3, 8, c); K.cross(f, m, 17, -.3, 1, IRON); f.lathe('metal', [[.36, 13.7], [.3, 13.85], [.24, 14.4], [.1, 14.65], [0, 14.7]], m, 0, -.3, 12, lin('#5a4a33')); f.box('iron', m - .5, 14.7, -.34, m + .5, 14.78, -.26, IRON, '');
+}
+// Baroque chapel front: four flat pilasters, a curved pediment over an oval window with a carved wreath and crown, and a square belfry.
+function camino(B, K, W, c) {
+  const f = front(B, W, EDGE.camino, .5), L = f.length, m = L / 2, R = random(41), gate = { u: m - 1, v: .2, w: 2, h: 4.6 }, N = 24, top = u => 10.4 + 3 * (Math.sqrt(1 - Math.pow((u - m) / (m + 2.4), 2)) - Math.sqrt(1 - Math.pow(m / (m + 2.4), 2))) / (1 - Math.sqrt(1 - Math.pow(m / (m + 2.4), 2)));
+  wall(f, 'ashlar', 0, L, -1, 10.4, [gate], c, { depth: .6 }); for (const u of [0, L]) B.quad('ashlar', ...(u ? [[L, -1, 0], [L, -1, -1], [L, 10.4, -1], [L, 10.4, 0]] : [[0, -1, -1], [0, -1, 0], [0, 10.4, 0], [0, 10.4, -1]]).map(p => f.p(...p)), 0, 0, 1, 11, c); door(f, gate, lin('#1f2624'), R); surround(f, gate, c, .38, .16, false); f.box('trim', m - 1.5, 5.3, 0, m + 1.5, 5.6, .3, c); f.mould('trim', scale(CORNICE, .55), m - 1.8, m + 1.8, 5.55, c, true, .1);
+  for (const s of [-1, 1]) { for (const u of [m - .65, m - 2.35]) { const x = m + s * u; f.box('trim', x - .6, -1, 0, x + .6, .9, .4, c); f.box('trim', x - .54, .9, 0, x + .54, 1.25, .34, c); f.box('fine', x - .44, 1.25, 0, x + .44, 8.5, .24, c, 'btd'); f.box('trim', x - .5, 8.5, 0, x + .5, 8.85, .32, c); for (const g of [-1, 1]) K.volute(f, x + g * .36, 8.42, .24, .2, g, .14); } const a = m + s * m, b = m + s * 2.1; f.box('trim', Math.min(a, b), 8.85, 0, Math.max(a, b), 9.7, .34, c); f.mould('trim', scale(CORNICE, .85), Math.min(a, b), Math.max(a, b), 9.65, c, true, .34); }
+  for (let i = 0; i < N; i++) { const a = L * i / N, b = L * (i + 1) / N; B.poly('ashlar', [f.p(a, 10.4, 0), f.p(b, 10.4, 0), f.p(b, top(b), 0), f.p(a, top(a), 0)], [[a, 0], [b, 0], [b, top(b) - 10.4], [a, top(a) - 10.4]], c, f.n); B.quad('trim', f.p(a, top(a) - .35, .5), f.p(b, top(b) - .35, .5), f.p(b, top(b), .62), f.p(a, top(a), .62), 0, 0, b - a, .35, c); B.quad('trim', f.p(a, top(a) - .35, 0), f.p(b, top(b) - .35, 0), f.p(b, top(b) - .35, .5), f.p(a, top(a) - .35, .5), 0, 0, b - a, .5, c); B.quad('trim', f.p(a, top(a), .62), f.p(b, top(b), .62), f.p(b, top(b), -1), f.p(a, top(a), -1), 0, 0, b - a, 1.6, c); }
+  const oval = (r, w, k, mat) => { for (let i = 0; i < 28; i++) { const p = j => [m + Math.cos(j * Math.PI / 14) * r * .78, 8.7 + Math.sin(j * Math.PI / 14) * r, w]; K.rod(f, p(i), p(i + 1), k, mat, 6); } }; for (let i = 0; i < 28; i++) { const p = j => f.p(m + Math.cos(j * Math.PI / 14) * .9, 8.7 + Math.sin(j * Math.PI / 14) * 1.15, .03); B.poly('glass', [f.p(m, 8.7, .03), p(i), p(i + 1)], [[0, 0], [1, 0], [1, 1]], [.05, .08, .1, .9], f.n); } oval(1.2, .1, .13, 'trim'); for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; K.ball(f, m + Math.cos(a) * 1.22, 8.7 + Math.sin(a) * 1.55, .06, .13, 6, 1.3); } for (const s of [-1, 1]) for (let i = 0; i < 6; i++) K.ball(f, m + s * (.2 + i * .24), 6.75 + i * i * .035, .06, .13, 6, .8);
+  f.box('carved', m - .6, 10.5, 0, m + .6, 10.75, .35, c); for (let i = -2; i <= 2; i++) { K.ball(f, m + i * .26, 11.05 + (2 - Math.abs(i)) * .1, .2, .14, 7, 1.7); } K.ball(f, m, 11.6, .2, .12, 7);
+  // Belfry with an arch and a bell on each side
+  const y = 13, t = f.shift(m, 0, -1.4); t.box('fine', -1.9, y - 1.5, -1.6, 1.9, y + .5, 1.6, c, ''); K.ring(t, -1.75, 1.75, 1.5, y + .35, scale(CORNICE, .35), -1.5); K.prism(t, 4, 1.35, 0, 0, '', (g, l) => { wall(g, 'fine', 0, l, y + .6, y + 4, [{ u: l / 2 - .5, v: y + 1.1, w: 1, h: 2.2, arch: .5 }], c, { depth: .4 }); for (const u of [.32, l - .32]) K.pilaster(g, u, y + .6, y + 3.9, 0, .26, .14); K.pinnacle(g, .15, y + 4.4, -.1, 1, .2); }); K.band(t, 4, 1.4, y + 3.9, scale(CORNICE, .7)); t.lathe('trim', [[1.5, y + 4.4], [1.2, y + 4.7], [.6, y + 5.1], [.35, y + 5.7], [.45, y + 5.8], [.2, y + 6], [0, y + 6.05]], 0, 0, 0, 8, c); K.cross(t, 0, y + 6, 0, 1.2, WHITE); t.lathe('metal', [[.42, y + 1.6], [.34, y + 1.8], [.27, y + 2.5], [.1, y + 2.75], [0, y + 2.8]], 0, 0, 0, 12, lin('#3a362c'));
 }
 // Monastery front: four rows of windows, a columned portal with an attic crowned by Saint Martin, and two corner towers.
 function pinario(B, K, W, c) {

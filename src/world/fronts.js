@@ -32,6 +32,8 @@ export const FRONTS = {
   193133656: 's dmw', 1256351395: 'p wBB k', 193133624: 's wbr', 193133672: 's Brr', 193133649: 'p ww', 193133639: 'p ddg/www', 193133641: 'p rg', 193133643: 's rg', 193133629: 's rr', 193133631: 's rr', 193133621: 's BBB', 193133636: 's Bg', 193133627: 's dBw', 193133694: 's br', 539736793: 's dw', 539736792: 's dw',
   // Praza da Quintana and Praza das Praterías
   193133634: 's 0 g', 193133623: 's wg g', 541432352: 's B', 537852588: 'p wwd', 39237178: 's b',
+  // Casas Reais, Praza de Salvador Parga, Praza de Cervantes and Praza da Inmaculada, from the 1997 catalogue
+  539822344: 'p bbb', 541432318: 's bb', 99091149: 's wB', 541432336: 's ww', 1255413613: 's bg', 99091169: 's rr', 99091151: 's mw', 99091159: 's wBw', 1255413608: 's rrg', 99091170: 's www', 1255413606: 'p ddg', 99091145: 'p rrB', 541432345: 'p dgg', 541432341: 's www', 1235070729: 's bbg', 193316518: 's bBw', 193316523: 's wBwg', 193316498: 's ww', 192521852: 's wwB', 192521871: 'p www', 193126880: 's ww', 1273133294: 's dd',
   // Rúa dos Concheiros: blocks of flats have a colour instead of a material. West side, from north to south
   98959414: '#b9ad97 gggg', 98959374: '#a9c0d6 wwww', 98959424: '#d9d2b4 bbbb', 98959434: '#d3c08c wwww', 98959444: '#d9d2b4 bbbb', 98959430: '#c6a89d bbbb', 98959412: '#8d8177 bbbb', 98959468: '#dcdcd6 bbbb', 98959502: '#e2e2dc www', 98959329: 'p gg k', 98959487: 'p wgg', 98959378: '#e6e6e0 www', 98959426: '#e4e4de bbb', 98959408: '#dfe3ea bbbb', 98959385: '#3f3b38 gggg', 98959359: '#b8ab8c www', 98959395: '#dedcd4 wwwww', 98959404: '#74757a wwwww', 1418058: '#e0d9d2 www', 98959393: '#ddd6b8 bbbb',
   // East side

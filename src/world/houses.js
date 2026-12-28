@@ -111,7 +111,7 @@ function roofline(B, b, W, H, M) {
   }
 }
 // The street front that stands on arches: the one nearest to a street with arcades.
-const ARCADES = /^R\u00faa (do Vilar|Nova|do Franco)$/;
+const ARCADES = /^(R\u00faa (do Vilar|Nova|do Franco)|Cant\u00f3n do Toural)$/;
 const RAINA = new Set([193319765, 1234133317]), QUEEN = /^R\u00faa da Ra\u00ed\u00f1a$/; // two houses on the arches of Raíña
 const BETWEEN = new Set([193321776, 193321796, 193321787]), VILAR = /^R\u00faa do Vilar$/; // houses that reach from Vilar to Franco, with their arches on Vilar
 function arcaded(open, W, id, street = RAINA.has(id) ? QUEEN : BETWEEN.has(id) ? VILAR : ARCADES) {

@@ -5,7 +5,7 @@ import { Frame } from '../engine/geometry.js';
 import { CORNICE, scale } from './baroque.js';
 import { H, flatter, level, on, plane, stretch } from './chapels.js';
 import { balcony, door, railing, random, sash, surround, wall } from './houses.js';
-const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = lin('#e8e6e0'), GREEN = lin('#1f4a38'), IRON = lin('#1a1b1d'), DARK = [.05, .06, .065, .85], both = [-1, 1];
+const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = lin('#e8e6e0'), GREEN = lin('#1f4a38'), IRON = lin('#1a1b1d'), DARK = [.05, .06, .065, .7], both = [-1, 1];
 const A = [121.04, 299.13], P = [123.83, 293.66], Q = [126.92, 287.56], Z = [129.92, 281.64], PARTS = { 1256124445: [A, P], 1256124448: [P, Q], 1256124444: [Q, Z] }, EAVE = 10.1, RISE = 1.7; // the city's map has the eaves at 270.5 m above the sea
 export function planRamiras(W) {
   const y = level(W, [A, Z]); for (const b of W.buildings) { const e = PARTS[b.id]; if (!e) continue; b.h = y + EAVE + RISE - b.y; b.fit = b.done = 1; b.look = { m: 's', up: 'ww', f: 'w', plain: 1 }; flatter(b, 1.3); const q = on(e), r = b.r[0], n = r.length / 2; b.skip = q; b.flush = i => { const j = (i + 1) % n; return q({ ax: r[2 * i], az: r[2 * i + 1], bx: r[2 * j], bz: r[2 * j + 1] }) || q({ ax: r[2 * j], az: r[2 * j + 1], bx: r[2 * i], bz: r[2 * i + 1] }); }; }

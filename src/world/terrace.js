@@ -2,6 +2,7 @@
 //   id: [x, z, h, wall, { g, G, gc, U, t, f, p, y, j, a }]
 // x, z: middle of the street front on the map; h: eave above the street, 0 keeps the mapped one; wall: its colour. g: height of the ground floor; G: its openings from left to right,
 // "type.position:width#colour" with the position as a share of the front; gc: its colour if it differs. Types: G garage, M metal gate with a grille above,
+// w awnings [from, to, height of the front edge, colour, depth]
 // R roller shutter, D door, d glazed door, W window, L window with a low rail, B window with bars, S shop window, O dark opening, A arch to a porch. U: one entry for each floor above, "type count:width"; types: w window, r tall window behind a rail,
 // b tall window with a balcony, 0 none; several letters give the bays one by one, as in "wbw". t: colour of the painted bands round the openings, "s" for granite; f: colour of the joinery; p: [height, colour] of the base.
 // y: glazed galleries [from, to, first floor, last floor, colour], from and to as shares of the front; j: metres the upper floors stand out; a: other strips of colour or stone [u0, u1, v0, v1, colour, material].
@@ -45,6 +46,8 @@ function house(B, K, W, c, id, e, top, color, o) {
   wall(F, mat, 0, L, g, H, holes, wc, { depth: .16, ...(band ? { reveal: 'plaster', rc: band } : {}) });
   for (const h of holes) { bands(F, h, .14, h.t === 'w'); sash(F, h, fc, R, { rows: h.t === 'w' ? 2 : 3, back: .12 }); if (h.t === 'r') railing(F, h.u + .01, h.u + h.w - .01, h.v + .03, -.03, .05, .95, IRON, .13); if (h.t === 'b') { const p = band || c, q = band ? 'plaster' : 'trim'; F.box(q, h.u - .3, h.v - .14, 0, h.u + h.w + .3, h.v, .5, p, ''); railing(F, h.u - .27, h.u + h.w + .27, h.v, .02, .46, .92, IRON, .12); } }
   for (const [a, b, p, q, col, deep] of hung) for (let i = p; i <= q; i++) gallery(F, a * L + .03, b * L - .03, g + i * S + (i === p ? .1 : 0), g + (i + 1) * S - .08, lin(col || PAINT), R, deep ?? .45);
+  // Awnings: [from, to, height of the front edge, colour, depth]
+  for (const [a, b, v, col, d = 1] of o.w || []) { const u0 = a * L, u1 = b * L, s = ground((u0 + u1) / 2) + v, k = lin(col), top = [f.p(u0, s, d), f.p(u1, s, d), f.p(u1, s + .5, .04), f.p(u0, s + .5, .04)], n = [f.n[0] * .4, .9, f.n[2] * .4]; B.poly('paint', top, [[0, 0], [1, 0], [1, 1], [0, 1]], k, n); B.poly('paint', [...top].reverse(), [[0, 1], [1, 1], [1, 0], [0, 0]], k, n.map(q => -q)); f.box('paint', u0, s - .2, d - .015, u1, s + .01, d, k, ''); }
   for (const [a, b, v0, v1, col, m] of o.a || []) (v0 < g ? f : F).box(m || 'plaster', a * L, v0, 0, b * L, Math.min(v1, H), .03, lin(col), '');
   F.mould('trim', [[.02, -.16], [.1, -.1], [.16, -.03], [.16, 0], [0, 0]], 0, L, H, c, true, 0);
 }

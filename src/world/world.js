@@ -2,6 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { FRONTS, HOMES } from './fronts.js';
 import { cutPombal } from './pombal.js';
+import { cutEnsinanza } from './ensinanza.js';
 const CELLS = 2; // obstacle cells per metre
 export class World {
   static async load() {
@@ -23,7 +24,7 @@ export class World {
     this.ways = new Map(); for (const r of d.roads) if (!/path|track/.test(r.k)) for (let i = 2; i < r.p.length; i += 2) { const s = [r.p[i - 2], r.p[i - 1], r.p[i], r.p[i + 1], r.w, r.k]; for (const k of this.cellsOf(s)) (this.ways.get(k) || this.ways.set(k, []).get(k)).push(s); }
     this.streets = new Map();
     for (const r of d.roads) if (r.n) for (let i = 2; i < r.p.length; i += 2) { const s = [r.p[i - 2], r.p[i - 1], r.p[i], r.p[i + 1], r.n]; for (const k of this.cellsOf(s)) (this.streets.get(k) || this.streets.set(k, []).get(k)).push(s); }
-    cutPombal(this);
+    cutPombal(this); cutEnsinanza(this);
   }
   // Moves the route off two walls it touches on the map: a house in San Lázaro and the side of the Arco do Pazo.
   reroute() {

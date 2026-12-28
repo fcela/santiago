@@ -11,6 +11,11 @@ const CARME = 130069135, CONVENT = 4819916, WING = 401315401, PASTORIZA = 130069
 const EDGE = { carme: [[335.12, -510.27], [338.66, -532.27]], past: [[643.12, -789.45], [633.55, -788.07]], house: [[668.49, 230.28], [661.1, 229.24]], anton: [[669.88, 99.47], [670.22, 92.44]], school: [[671.09, 74.47], [672.02, 53.94]], belvis: [[658.97, 245.94], [659.46, 265.2]], east: [[667.87, 254], [667.6, 245.65]] };
 // Low walls between the Carme's forecourt and the street
 const LOW = [[[345.94, -510.42], [349.13, -517.99]], [[350.31, -520.8], [355.14, -532.29]]];
+// Moves the heights of a front onto measured ones: knots [height as drawn, height wanted] in rising order; between them it stretches evenly, outside them it only shifts
+export const stretch = (f, knots) => {
+  const p = f.p.bind(f), at = v => { const n = knots.length - 1; if (v <= knots[0][0]) return v + knots[0][1] - knots[0][0]; for (let i = 1; i <= n; i++) if (v <= knots[i][0]) { const [a, b] = knots[i - 1], [c, d] = knots[i]; return b + (v - a) * (d - b) / (c - a); } return v + knots[n][1] - knots[n][0]; };
+  f.p = (u, v, w) => p(u, at(v), w); return f;
+};
 export const level = (W, [a, b]) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); let m = 1e9; for (let i = 0; i <= 8; i++) m = Math.min(m, W.ground(a[0] + (b[0] - a[0]) * i / 8 - (b[1] - a[1]) / l * 1.2, a[1] + (b[1] - a[1]) * i / 8 + (b[0] - a[0]) / l * 1.2)); return m; };
 // Walls lying on the line of a front are replaced by the model
 export const on = ([a, b]) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], near = (x, z) => { const u = (x - a[0]) * t[0] + (z - a[1]) * t[1]; return Math.abs((x - a[0]) * t[1] - (z - a[1]) * t[0]) < .7 && u > -.6 && u < l + .6; }; return s => near(s.ax, s.az) && near(s.bx, s.bz); };

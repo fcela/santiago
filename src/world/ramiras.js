@@ -3,15 +3,15 @@
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { CORNICE, scale } from './baroque.js';
-import { H, flatter, level, on, plane } from './chapels.js';
+import { H, flatter, level, on, plane, stretch } from './chapels.js';
 import { balcony, door, railing, random, sash, surround, wall } from './houses.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = lin('#e8e6e0'), GREEN = lin('#1f4a38'), IRON = lin('#1a1b1d'), DARK = [.05, .06, .065, .85], both = [-1, 1];
-const A = [121.04, 299.13], P = [123.83, 293.66], Q = [126.92, 287.56], Z = [129.92, 281.64], PARTS = { 1256124445: [A, P], 1256124448: [P, Q], 1256124444: [Q, Z] }, EAVE = 10.1;
+const A = [121.04, 299.13], P = [123.83, 293.66], Q = [126.92, 287.56], Z = [129.92, 281.64], PARTS = { 1256124445: [A, P], 1256124448: [P, Q], 1256124444: [Q, Z] }, EAVE = 10.1, RISE = 1.7; // the city's map has the eaves at 270.5 m above the sea
 export function planRamiras(W) {
-  const y = level(W, [A, Z]); for (const b of W.buildings) { const e = PARTS[b.id]; if (!e) continue; b.h = y + EAVE - b.y; b.fit = b.done = 1; b.look = { m: 's', up: 'ww', f: 'w', plain: 1 }; flatter(b, 1.3); const q = on(e), r = b.r[0], n = r.length / 2; b.skip = q; b.flush = i => { const j = (i + 1) % n; return q({ ax: r[2 * i], az: r[2 * i + 1], bx: r[2 * j], bz: r[2 * j + 1] }) || q({ ax: r[2 * j], az: r[2 * j + 1], bx: r[2 * i], bz: r[2 * i + 1] }); }; }
+  const y = level(W, [A, Z]); for (const b of W.buildings) { const e = PARTS[b.id]; if (!e) continue; b.h = y + EAVE + RISE - b.y; b.fit = b.done = 1; b.look = { m: 's', up: 'ww', f: 'w', plain: 1 }; flatter(b, 1.3); const q = on(e), r = b.r[0], n = r.length / 2; b.skip = q; b.flush = i => { const j = (i + 1) % n; return q({ ax: r[2 * i], az: r[2 * i + 1], bx: r[2 * j], bz: r[2 * j + 1] }) || q({ ax: r[2 * j], az: r[2 * j + 1], bx: r[2 * i], bz: r[2 * i + 1] }); }; }
 }
 export function ramiras(B, K, W, c) {
-  const y = level(W, [A, Z]), f = Frame.wall(B, ...A, ...Z, y).shift(0, 0, .04), len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), L = len(A, Z), a = len(A, P), b = a + len(P, Q), m = (a + b) / 2, R = random(1256124448), g = u => { const p = f.p(u, 0, 1); return W.ground(p[0], p[2]) - y; }; K.c = c;
+  const y = level(W, [A, Z]), f = Frame.wall(B, ...A, ...Z, y).shift(0, 0, .04), len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), L = len(A, Z), a = len(A, P), b = a + len(P, Q), m = (a + b) / 2, R = random(1256124448), g = u => { const p = f.p(u, 0, 1); return W.ground(p[0], p[2]) - y; }; K.c = c; stretch(f, [[1.5, 1.5], [EAVE, EAVE + RISE]]);
   const shops = [a - 4.75, a - 1.75, b + 1.75, b + 4.85], tall = u => H(u, 3.75, 1.2, 2.75, .2), top = (u, w = 1) => H(u, 7.35, w, 1.75, .14), way = H(m, g(m) + .1, 1.65, 2.75), eyes = both.map(s => H(m + s * 2.05, g(m) + 1.6, .82, 1.2)), low = shops.map(u => H(u, g(u) + .06, 1.75, 2.95, .28));
   const one = shops.map(tall), mid = both.map(s => H(m + s * 1.65, 3.95, 1.1, 2.55, .2)), two = [a - 4.75, m - 1.6, m + 1.6, b + 4.85].map(u => top(u)), out = [a - 1.75, b + 1.75].map(u => H(u, 7.02, 1, 2.1, .14));
   wall(f, 'ashlar', 0, L, -1.5, 3.5, [low[0], low[1], eyes[0], way, eyes[1], low[2], low[3]], c, { depth: .45 }); wall(f, 'ashlar', 0, L, 3.5, 6.8, [one[0], one[1], ...mid, one[2], one[3]], c, { depth: .32 }); wall(f, 'ashlar', 0, L, 6.8, EAVE, [two[0], out[0], two[1], two[2], out[1], two[3]], c, { depth: .3 });

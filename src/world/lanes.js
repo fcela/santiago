@@ -7,7 +7,7 @@ import { CORNICE, scale } from './baroque.js';
 import { railing, random, sash, wall } from './houses.js';
 const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b, 0]; }, WHITE = lin('#dedcd5'), PANEL = lin('#c9c3b2'), FRAME = lin('#e4e2dc'), WOOD = lin('#6a4128'), GROOVE = lin('#2b2721'), IRON = lin('#1a1b1d'), DARK = [.1, .12, .13, .7];
 const BANK = 193316495, FERREIRO = 539829988, SALOME = [[192.84, 231.15], [212.95, 238.41]], LANE = [[227, 216.5], [242.1, 222.7]];
-export function planLanes(W) { for (const b of W.buildings) { if (b.id === BANK) b.skip = on(SALOME); if (b.id === FERREIRO) b.skip = on(LANE); } }
+export function planLanes(W) { for (const b of W.buildings) { if (b.id === BANK) { b.h = b.eave || b.h; b.fit = 1; b.skip = on(SALOME); } if (b.id === FERREIRO) b.skip = on(LANE); } }
 const eave = (W, id) => { const b = W.buildings.find(b => b.id === id); return b.y + b.h; }, high = (W, [, b]) => W.ground(...b);
 const bars = (K, f, h, w = .05, gap = .14) => { const n = Math.round(h.w / gap); for (let i = 1; i < n; i++) K.rod(f, [h.u + h.w * i / n, h.v, w], [h.u + h.w * i / n, h.v + h.h, w], .013, 'iron', 4); for (let v = h.v + .25; v < h.v + h.h; v += .6) f.box('iron', h.u, v, w - .012, h.u + h.w, v + .03, w + .012, IRON, ''); };
 export function lane(B, K, W, c) {

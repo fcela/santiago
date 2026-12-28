@@ -65,8 +65,12 @@ const add = (s, extra = {}) => {
 };
 // Where a building is mapped in parts, the parts stand in for its outline.
 const partGrid = new Map(); for (const p of parts) { if (catIds.has(p.e.id)) continue; const [x, z] = mid(p.r[0]), k = Math.round(x / 60) + ',' + Math.round(z / 60); (partGrid.get(k) || partGrid.set(k, []).get(k)).push(p); }
-// The convent of Belvís is mapped as one outline with one height. The surface survey shows ranges of different heights; each becomes a building with its own eaves (metres above sea level).
-const BELVIS = 1398830, RANGES = [
+// The convents of Belvís and Bonaval are mapped as one outline with one height. The surface survey shows ranges of different heights; each becomes a building with its own eaves (metres above sea level).
+const CHURCH = outlines.find(o => o.e.id === 86259936)?.r[0] || [];
+const WHOLE = [1398830, 207169, 86259936], RANGES = [
+  [13988311, 287.5, [[521.6, -232.41], [522.39, -279.15], [580.19, -278.68], [580.15, -265.94], [583.95, -265.92], [583.73, -231.23], [588.33, -230.44], [587.61, -226.19], [580.1, -227.94], [580.01, -227.69], [551.74, -231.81], [551.87, -233.19], [546.16, -234.01], [545.95, -232.45], [534.81, -232.47]], [[541.19, -237.83], [565.5, -236.07], [565.8, -260.47], [541.18, -260.49]]], // Bonaval: cloister
+  [13988312, 285.7, [[534.81, -232.47], [545.95, -232.45], [545.47, -228.49], [546.47, -228.44], [543.27, -213.23], [553.16, -211.5], [551.65, -202.46], [549.07, -202.88], [541.78, -165.73], [522.46, -169.26], [526.62, -193.15], [530.64, -212.95]]], // long south range
+  [13988313, 290.8, CHURCH],
   [13988308, 264.8, [[661.1, 229.24], [668.49, 230.28], [668.35, 237.5], [660.5, 237.5]]], // low house against the north side of the church
   [13988309, 266.9, [[660.5, 237.5], [668.35, 237.5], [668.19, 245.65], [667.6, 245.65], [658.97, 245.94], [659.89, 245.88]]],
   [13988301, 275.8, [[658.97, 245.94], [667.6, 245.65], [667.87, 254], [659.18, 254.2]]], // crossing of the church
@@ -76,9 +80,9 @@ const BELVIS = 1398830, RANGES = [
   [13988305, 270.6, [[648.93, 270.63], [660.59, 270.42], [668.4, 270.2], [668.6, 278.1], [672.55, 277.93], [673.73, 308.51], [647.75, 309]], [[665.71, 300.76], [665.65, 295.1], [659.65, 295.17], [659.71, 300.81]]],
   [13988306, 271, [[647.75, 309], [673.73, 308.51], [696.5, 307.64], [702.8, 306.7], [703.06, 321.17], [674.46, 322.16], [674.15, 323.83], [647.33, 320.55]]],
   [13988307, 274, [[689.85, 273.6], [721.35, 272.5], [722.22, 296.15], [724.09, 296.08], [724.19, 297.84], [727.7, 297.73], [728.19, 311.39], [722.77, 311.52], [722.4, 302.26], [714.1, 302.26], [715.18, 327.51], [702.62, 326.55], [703.06, 321.17], [702.8, 306.7], [700.68, 306.81], [699.52, 276.88], [689.9, 277.2]]]];
-for (const [id, eave, ...r] of RANGES) { const n = buildings.length; add({ e: { id, tags: { building: 'convent', name: 'Convento de Belvís' } }, r }); if (buildings.length > n) { const b = buildings.at(-1); b.h = r1(eave - b.y); } }
+for (const [id, eave, ...r] of RANGES) { const n = buildings.length; add({ e: { id, tags: { building: 'convent', name: id > 13988310 ? 'San Domingos de Bonaval' : 'Convento de Belvís' } }, r }); if (buildings.length > n) { const b = buildings.at(-1); b.h = r1(eave - b.y); } }
 for (const o of outlines) {
-  if (o.e.id === BELVIS) continue;
+  if (WHOLE.includes(o.e.id)) continue;
   if (CATHEDRAL.includes(o.e.id) || o.e.tags.location === 'underground') continue; const own = SPECIAL.get(o.e.id); if (own) { add(o, { own }); continue; }
   const [a, b, c, d] = box(o.r[0]), mine = []; for (let i = Math.round(a / 60) - 1; i <= Math.round(c / 60) + 1; i++) for (let j = Math.round(b / 60) - 1; j <= Math.round(d / 60) + 1; j++) for (const p of partGrid.get(i + ',' + j) || []) { const [x, z] = mid(p.r[0]); if (inside(x, z, o.r[0]) && !num(p.e.tags.min_height) && !num(p.e.tags['building:min_level'])) mine.push(p); }
   if (mine.length > 1 && mine.reduce((s, p) => s + Math.abs(area(p.r[0])), 0) > Math.abs(area(o.r[0])) * .75) for (const p of mine) add({ e: { id: p.e.id, tags: { ...o.e.tags, height: undefined, 'building:levels': undefined, ...p.e.tags, building: o.e.tags.building } }, r: p.r }); else add(o);

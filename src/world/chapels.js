@@ -1,13 +1,13 @@
-// Fronts of the Igrexa do Carme (Rúa de Santa Clara), the Capela da Pastoriza (Basquiños), and in Belvís the Capela do Portal, the chapel of Santo Antoniño and the old school.
-// The Carme and the Portal follow photographs, with heights from the 1997 street elevation for the Carme; the other three follow the 1997 elevations (sheets 8.70 and 8.20).
+// Fronts of the Igrexa do Carme (Rúa de Santa Clara), the Capela da Pastoriza (Basquiños), and in Belvís the convent church, the Capela do Portal, the chapel of Santo Antoniño and the old school.
+// The Carme, the convent church and the Portal follow photographs, with heights from the 1997 street elevation for the Carme; the other three follow the 1997 elevations (sheets 8.70 and 8.20).
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { CORNICE, scale } from './baroque.js';
 import { door, random, sash, surround, wall } from './houses.js';
 import { bell } from './parishes.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, GREEN = lin('#16343a'), LEAF = lin('#173a2c'), WOOD = lin('#4a3829'), WHITE = lin('#e2dfd6'), FRAME = lin('#e6e3da'), IRON = lin('#1c1d1f'), DARK = [.03, .035, .04, .9];
-const CARME = 130069135, CONVENT = 4819916, WING = 401315401, PASTORIZA = 130069155, PORTAL = 1550030058, ANTON = 96960099, SCHOOL = 97262892, both = [-1, 1];
-const EDGE = { carme: [[335.12, -510.27], [338.66, -532.27]], past: [[643.12, -789.45], [633.55, -788.07]], portal: [[668.49, 230.28], [661.1, 229.24]], anton: [[669.88, 99.47], [670.22, 92.44]], school: [[671.09, 74.47], [672.02, 53.94]] };
+const CARME = 130069135, CONVENT = 4819916, WING = 401315401, PASTORIZA = 130069155, PORTAL = 1550030058, ANTON = 96960099, SCHOOL = 97262892, CROSSING = 13988301, NAVE = 13988302, RUBBLE = 13988303, WEST = 13988305, both = [-1, 1];
+const EDGE = { carme: [[335.12, -510.27], [338.66, -532.27]], past: [[643.12, -789.45], [633.55, -788.07]], portal: [[668.49, 230.28], [661.1, 229.24]], anton: [[669.88, 99.47], [670.22, 92.44]], school: [[671.09, 74.47], [672.02, 53.94]], belvis: [[658.97, 245.94], [659.46, 265.2]], east: [[667.87, 254], [667.6, 245.65]] };
 // Low walls between the Carme's forecourt and the street
 const LOW = [[[345.94, -510.42], [349.13, -517.99]], [[350.31, -520.8], [355.14, -532.29]]];
 const level = (W, [a, b]) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); let m = 1e9; for (let i = 0; i <= 8; i++) m = Math.min(m, W.ground(a[0] + (b[0] - a[0]) * i / 8 - (b[1] - a[1]) / l * 1.2, a[1] + (b[1] - a[1]) * i / 8 + (b[0] - a[0]) / l * 1.2)); return m; };
@@ -16,8 +16,9 @@ const on = ([a, b]) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b
 const flatter = (b, top) => { if (!b.roof) return; const v = b.roof.v; let m = 0; for (let i = 2; i < v.length; i += 3) m = Math.max(m, v[i]); m *= .44; if (m > top) for (let i = 2; i < v.length; i += 3) v[i] *= top / m; };
 // Paved forecourts, and one 'tree' of the height survey that is the attic of the Carme church; runs before the ground is made
 export function forecourts(W) {
-  for (const r of [[335.1, -510.3, 338.7, -532.3, 355, -532.3, 346, -510.4], [661.1, 229.2, 668.5, 230.3, 669.3, 224, 661.9, 223]]) W.areas.push({ k: 'square', s: 'paving_stones', n: '', r: [r], a: 100 });
+  for (const r of [[335.1, -510.3, 338.7, -532.3, 355, -532.3, 346, -510.4], [661.1, 229.2, 668.5, 230.3, 669.3, 224, 661.9, 223], [661, 229.5, 659, 246, 659.5, 270.4, 648.9, 270.7, 650, 255, 655, 236]]) W.areas.push({ k: 'square', s: 'paving_stones', n: '', r: [r], a: 100 });
   W.trees = W.trees.filter(t => Math.hypot(t[0] - 337, t[1] + 520) > 3); for (const [a, b] of LOW) for (let i = 0; i <= 30; i++) W.disc(a[0] + (b[0] - a[0]) * i / 30, a[1] + (b[1] - a[1]) * i / 30, .3);
+  for (let z = 250.4; z < 265; z += .5) for (const x of [657.3, 658.2]) W.disc(x, z, .5); W.disc(656.6, 257.6, .9); // stair of the convent church
 }
 export function planChapels(W) {
   const set = (b, e, eave, rise) => { b.h = level(W, e) + eave - b.y; b.skip = on(e); const r = b.r[0], n = r.length / 2, near = b.skip; b.flush = i => near({ ax: r[2 * i], az: r[2 * i + 1], bx: r[2 * ((i + 1) % n)], bz: r[2 * ((i + 1) % n) + 1] }); b.fit = b.done = 1; flatter(b, rise); };
@@ -25,7 +26,11 @@ export function planChapels(W) {
     if (b.id === CARME) set(b, EDGE.carme, 11.2, 4.2);
     if (b.id === CONVENT || b.id === WING) { b.h = level(W, EDGE.carme) + 8 - b.y; b.k = 'old'; b.look = { m: 'p#e2dfd6', up: 'w', f: 'g', plain: 1, even: 1, bays: b.id === WING ? 7 : 0 }; b.fit = 1; flatter(b, 3); }
     if (b.id === PASTORIZA) set(b, EDGE.past, 11.2, 1.8);
-    if (b.id === PORTAL) set(b, EDGE.portal, 5.6, 1.9);
+    if (b.id === PORTAL) { set(b, EDGE.portal, 5.6, 1.9); b.k = 'old'; b.look = { m: 'p#e6dcc3', up: '', f: 'k', plain: 1, even: 1 }; }
+    if (b.id === CROSSING) { b.done = b.fit = 1; b.skip = () => true; b.flush = () => 0; flatter(b, 2.2); }
+    if (b.id === NAVE) { b.done = b.fit = 1; b.skip = s => s.ax < 660.8 && s.bx < 660.8; const r = b.r[0], n = r.length / 2; b.flush = i => r[2 * i] < 660.8 && r[2 * ((i + 1) % n)] < 660.8; flatter(b, 2.6); }
+    if (b.id === RUBBLE) { b.k = 'old'; b.look = { m: 'x', up: 'ww', f: 'k', plain: 1 }; b.fit = 1; }
+    if (b.id === WEST) { b.k = 'old'; b.look = { m: 's', up: 'ww', f: 'k', plain: 1 }; b.fit = 1; }
     if (b.id === ANTON) set(b, EDGE.anton, 5.3, 1.6);
     if (b.id === SCHOOL) { set(b, EDGE.school, 5.7, 2.1); b.look = { m: 'p#e2dfd6', up: 'w', f: 'w', plain: 1, even: 1 }; }
   }
@@ -113,4 +118,27 @@ export function school(B, K, W, c) {
   // Steps
   const N = 6, D = 1.35, a = 1.3, b = 2.8; f.box('trim', M - a, -1, 0, M + a, 1.03, D, c, ''); for (const e of both) { for (let i = 1; i < N; i++) { const u = a + (b - a) * i / N, q = [M + e * (u - (b - a) / N), M + e * u].sort((x, y) => x - y); f.box('trim', q[0], -1, 0, q[1], 1.03 * (1 - i / N), D, c, ''); } for (const v of [.5, .95]) K.rod(f, [M + e * a, 1.03 + v, D - .06], [M + e * b, v, D - .06], .02, 'iron', 6); for (let i = 0; i <= 6; i++) { const k = i / 6, u = M + e * (a + (b - a) * k), v = 1.03 * (1 - k); K.rod(f, [u, v - .1, D - .06], [u, v + .95, D - .06], .013, 'iron', 5); } }
   for (const v of [.5, .95]) K.rod(f, [M - a, 1.03 + v, D - .06], [M + a, 1.03 + v, D - .06], .02, 'iron', 6); for (let i = 1; i < 9; i++) K.rod(f, [M - a + 2 * a * i / 9, 1.03, D - .06], [M - a + 2 * a * i / 9, 1.98, D - .06], .013, 'iron', 5);
+}
+
+// Church of the convent of Belvís on the Rúa de Belvís: a passage arch under a deep window, a double stair to the raised door with a fountain in a niche below it, and a bell tower
+export function belvis(B, K, W, c) {
+  const f = start(B, W, EDGE.belvis), L = f.length, y = level(W, EDGE.belvis), R = random(NAVE), J = 8.3, E = 272.5 - y, T = 275.8 - y, D = 11.7, S = 3.3, CREAM = lin('#e6dcc3');
+  const pass = H(2.25, 0, 2.4, 3.5, 1.2), deep = H(2.95, 4.5, 1.9, 3, .35), gate = H(D, S, 1.9, 2.55), wins = [H(3.9, E - 1.35, .8, .75), H(D, 8.5, 1.3, 1.6), H(17.7, 8.8, .6, 1.15)];
+  wall(f, 'ashlar', 0, 6.5, -1.5, E, [pass, deep, wins[0]], c, { depth: .8 }); wall(f, 'ashlar', 6.5, L, -1.5, E, [gate, wins[1], wins[2]], c, { depth: .4 }); f.rect('glass', pass.u, 0, pass.u + pass.w, pass.h, -.8, DARK);
+  // Hood mould over the passage, and the window recess with its curved head
+  arc(K, f, 2.25, 2.3, 1.36, .04, .13); f.box('trim', 2.05, 3.55, 0, 2.45, 3.95, .16, c, ''); f.rect('ashlar', deep.u, deep.v, deep.u + deep.w, deep.v + 1.9, -.6, c); f.rect('glass', deep.u, deep.v + 1.9, deep.u + deep.w, deep.v + deep.h, -.6, DARK); ends(f, 'ashlar', L, -1.5, E, .9, c); ends(f.shift(0, 0, -.12), 'ashlar', J, E, T, .9, c); grille(f.shift(0, 0, -.5), { u: deep.u + .2, v: 6.45, w: 1.5, h: .7 }, 7); surround(f, deep, c, .2, .1, false); f.box('trim', 1.8, 4.3, 0, 4.1, 4.5, .2, c); f.box('trim', 1.9, 8.5, 0, 4, 8.68, .26, c, '');
+  door(f, gate, WOOD, R); surround(f, gate, c, .24, .08, false); for (const h of wins) { grille(f, h, h.w > 1 ? 4 : 3); surround(f, h, c, h.w > 1 ? .28 : .14, .05); } f.box('plaster', D - .3, 6.45, 0, D + .3, 7.1, .08, WHITE);
+  // Pilaster strips, plinths, string course and eaves
+  for (const [u, w, o] of [[.75, .75, .22], [6.45, .28, .1], [15.8, .35, .1]]) f.box('ashlar', Math.max(0, u - w), 0, 0, u + w, E - .4, o, c, 'btd'); f.box('ashlar', -.15, -1.5, 0, 1, 3.4, .42, c); f.box('trim', -.22, 3.4, 0, 1.6, 3.62, .5, c); f.box('trim', 3.6, 2.7, 0, 6.8, 2.9, .2, c); f.box('trim', 6.5, 6.15, 0, L, 6.3, .07, c); f.mould('trim', scale(CORNICE, .55), 0, L, E - .42, c);
+  // Upper walls of the crossing, plastered on the north and east
+  f.shift(0, 0, -.12).rect('ashlar', 0, E, J, T, 0, c); f.mould('trim', scale(CORNICE, .4), 0, J, T - .34, c); const north = Frame.wall(B, 667.6, 245.65, 658.97, 245.94, y), south = Frame.wall(B, 659.18, 254.2, 667.87, 254, y); north.rect('plaster', 0, -1.5, north.length, T, 0, CREAM); south.rect('plaster', 0, E - 1, south.length, T, 0, CREAM); for (const [a, b] of [[0, 1.1], [north.length - 1, north.length]]) north.box('ashlar', a, -1.5, 0, b, T, .06, c, 'btd');
+  const e = Frame.wall(B, ...EDGE.east[0], ...EDGE.east[1], y), l = e.length, up = W.ground(669.2, 249.5) - y, arch = H(l / 2 + .2, up - .4, 2.2, 3.1, 1.1), top = H(l / 2 + .2, up + 3.5, 1.3, 1.5), high = H(l / 2 + .2, E - 1.6, .9, 1); wall(e, 'plaster', 0, l, -1.5, T, [arch, top, high], CREAM, { depth: .6 }); e.rect('glass', arch.u, up - .6, arch.u + arch.w, up + 2.7, -.6, DARK); surround(e, arch, c, .4, .1, false); for (const h of [top, high]) { grille(e, h, 4); surround(e, h, c, h === top ? .35 : .15, .07); } for (const [a, b] of [[0, 1.05], [l - 1.4, l]]) e.box('ashlar', a, -1.5, 0, b, T, .08, c, 'btd');
+  // Double stair: two solid flights along the wall, a parapet on the outer side, and the landing over the niche
+  const N = 18, a = 1.85, b = 7.5, out = 2; for (const s of both) { for (let i = 1; i < N; i++) { const q = [D + s * (a + (b - a) * (i - 1) / N), D + s * (a + (b - a) * i / N)].sort((m, n) => m - n); f.box('trim', q[0], -1.5, 0, q[1], S * (1 - i / N), out, c, ''); } const P = [[D + s * a, S + .55], [D + s * (b - .5), .95], [D + s * (b + .2), .95]]; if (s < 0) P.reverse(); under(f, 'ashlar', P, -1.5, out, out + .35, c); coping(f, P, out - .05, out + .42, .16, c); const u = D + s * (b + .2); f.box('ashlar', u - .03, -1.5, out, u + .03, .95, out + .35, c, ''); }
+  const g = f.shift(D - a, 0, out + .75), n = H(a, .55, 1.45, 2.45, .72); wall(g, 'ashlar', 0, 2 * a, -1.5, S + .55, [n], c, { depth: .6 }); g.rect('ashlar', n.u, n.v, n.u + n.w, n.v + n.h, -.59, K.dark); ends(g, 'ashlar', 2 * a, -1.5, S + .55, .75, c); arc(K, g, a, 2.28, .8, .02, .07, 14); f.box('ashlar', D - a, -1.5, 0, D + a, S, out + .4, c, 'b'); g.box('trim', -.08, S + .55, -.4, 2 * a + .08, S + .72, .08, c, ''); g.box('ashlar', 0, S, -.4, 2 * a, S + .55, -.35, c, ''); g.box('trim', n.u - .1, .35, -.5, n.u + n.w + .1, .6, .14, c, ''); K.ball(g, a, 1.5, -.5, .22, 10); K.rod(g, [a, 1.45, -.4], [a, 1.4, -.12], .025, 'iron', 6);
+  // Bell tower
+  const Q = [[660.2, 268.77], [660.55, 270.42]], z = Frame.wall(B, ...Q[0], ...Q[1], y); z.rect('ashlar', 0, -1.5, z.length, E, 0, c); const w = 3.5, t = f.shift(L + w / 2, 0, .8 - w / 2), side = (r, each) => { for (let i = 0; i < 4; i++) { const q = t.turn(i * Math.PI / 2).shift(-r, 0, r); q.length = 2 * r; each(q, 2 * r); } };
+  side(w / 2, (q, k) => { q.rect('ashlar', 0, -1.5, k, E + .3, 0, c); q.box('trim', -.08, E - .1, -.2, k + .08, E + .3, .22, c, ''); q.box('trim', 0, 6.15, 0, k, 6.3, .07, c); }); const slit = H(w / 2, 9.4, .7, 1.1), sq = f.shift(L, 0, .82); sq.rect('glass', slit.u, slit.v, slit.u + slit.w, slit.v + slit.h, .01, DARK); surround(sq, slit, c, .15, .05);
+  const V = E + .3, r = 1.45; side(r, (q, k) => { q.rect('ashlar', 0, V, k, V + 2, 0, c); K.ball(q, k / 2, V + 1.35, 0, .26, 8); for (const s of both) for (let i = 0; i < 4; i++) K.ball(q, k / 2 + s * (.35 + i * .2), V + 1.25 - i * .12, .02, .13, 6); q.box('trim', -.14, V + 1.8, -.2, k + .14, V + 2.05, .2, c, ''); const h = H(k / 2, V + 2.35, .95, 2.15, .47); wall(q, 'ashlar', 0, k, V + 2.05, V + 5, [h], c, { depth: .4 }); arc(K, q, k / 2, V + 4.03, .56, .03, .07, 12); for (const s of both) K.pilaster(q, k / 2 + s * 1.05, V + 2.05, V + 4.75, 0, .2, .12); q.mould('trim', scale(CORNICE, .5), -.05, k + .05, V + 4.75, c, true); });
+  bell(K, t, 0, V + 2.75, 0, .4); t.box('trim', -r - .3, V + 5, -r - .3, r + .3, V + 5.18, r + .3, c, ''); for (const i of both) for (const j of both) K.pinnacle(t, i * 1.35, V + 5.18, j * 1.35, .95, .14); t.lathe('ashlar', [[1.15, 0], [1.13, .3], [.95, .8], [.6, 1.2], [.42, 1.35], [.4, 1.95], [.5, 2.05], [.3, 2.3], [.1, 2.6], [0, 2.65]], 0, V + 5.18, 0, 16, c); K.ball(t, 0, V + 7.9, 0, .17, 8); K.cross(t, 0, V + 8.05, 0, 1.1, IRON);
 }

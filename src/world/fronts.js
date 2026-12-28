@@ -2,7 +2,7 @@
 // Material: p white plaster, p#rrggbb coloured plaster, s granite, s#rrggbb coloured stone, x rubble stone (x#rrggbb coloured), #rrggbb the plaster of a block of flats.
 // Storeys, one letter for each above the ground floor: w windows, d tall doors without a balcony, r tall doors behind
 // a flush rail, b a balcony for each door, B one long balcony, g glazed gallery,
-// m windows with one balcony door in the middle, 0 for a house with a ground floor only, A in first place for a ground floor on stone arches. A number at the end gives the windows (and arches) counted across the front. A second set of storeys after / belongs to the other street fronts of a corner building. Frames: w white (default), g green, k dark.
+// m windows with one balcony door in the middle, 0 for a house with a ground floor only, A in first place for a ground floor on stone arches. A number at the end gives the windows (and arches) counted across the front. A second set of storeys after / belongs to the other street fronts of a corner building. Frames: w white (default), g green, k dark, b dark blue; an e after the frame letter carries the plaster down to the street.
 // The photographs of Rúa dos Concheiros are from 2016; its roadway has been rebuilt since and follows the map instead.
 export const FRONTS = {
   // Rúa de San Pedro, north side, from east to west
@@ -60,7 +60,7 @@ export const FRONTS = {
   193334535: 'x rr', 193334575: 'p www', 193334566: 's Amw g 3', 193334567: 's Arr', 1256124430: 's Arr', 193321783: 'p Add', 193321789: 'p ArrB', 193321784: 'p ArrB', 193319769: 'p bg', 193319750: 's dg', 193319723: 'p rg', 193115451: 's b', 193115447: 's wBw', 193141453: 's dg', 193141459: 's dgg',
   193141462: 's bgg', 193141438: 's dgg',
   // Rúa da Troia, Abril Ares, San Xoán
-  193124509: 's wgg', 193124508: 's bm', 193124502: 'p ddg', 193124505: 'p ww', 193124503: 's dd', 193124506: 'p ww', 193124500: 's dd', 193126885: 'p ww', 193126870: 'p bbg', 1273133298: 'p wm', 193126887: 'p wmw', 193131590: 's wdg', 193131585: 's dd', 193131580: 's ddB', 193126891: 'p dd',
+  193124509: 's wgg', 193124508: 's bm', 193124502: 'p ddg', 193124505: 'p ww', 193124503: 's dd', 193124506: 'p ww', 193124500: 's dd', 193126885: 'p ww', 193126870: 'p bbg', 1273133298: 'p wm', 193126887: 'p wm ke 3', 193131590: 's wdg', 193131585: 's dd', 193131580: 's ddB', 193126891: 'p dd',
   193126893: 's ww', 193126878: 's ww',
   // Rúa dos Concheiros: blocks of flats have a colour instead of a material. West side, from north to south
   98959414: '#b3a78f wwwww', 98959374: '#a9c0d6 wwww', 98959424: '#d9d2b4 bbbb', 98959434: '#d3c08c wwww', 98959444: '#d9d2b4 bbbb', 98959430: '#c6a89d bbbb', 98959412: '#8d8177 bbbb', 98959468: '#dcdcd6 bbbb', 98959502: '#e2e2dc www', 98959329: 'p gg k', 98959487: 'p wgg', 98959378: '#e6e6e0 www', 98959426: '#e4e4de bbb', 98959408: '#dfe3ea bbbb', 98959385: '#3f3b38 gggg', 98959359: '#b8ab8c www', 98959395: '#dedcd4 wwwww', 98959404: '#74757a wwwww', 1418058: '#e0d9d2 www', 98959393: '#ddd6b8 bbbb',

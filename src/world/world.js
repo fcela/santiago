@@ -11,7 +11,7 @@ export class World {
     Object.assign(this, d); this.city = city; const T = this.terrain; this.heights = Float32Array.from(t, v => v / 100 + T.zero); this.sky = sky;
     this.width = this.bounds.x1 - this.bounds.x0; this.depth = this.bounds.z1 - this.bounds.z0;
     this.solid = new Uint8Array(this.width * CELLS * this.depth * CELLS); this.floors = []; this.reroute(); this.lines(city.ways); this.use('main'); this.both = true;
-    for (const b of d.buildings) { const t = FRONTS[b.id]; if (!t) continue; const [m, u, f = 'w', n] = t.split(' '), [up, side] = u.replace(/[0A]/, '').split('/'); b.look = { m, up, side, f, arcade: u[0] === 'A', home: HOMES.has(b.id), bays: +n || 0 }; if (b.k === 'block' || m[0] === '#') b.k = m[0] === '#' ? 'block' : 'house'; }
+    for (const b of d.buildings) { const t = FRONTS[b.id]; if (!t) continue; const [m, u, e = 'w', n] = t.split(' '), f = e[0], [up, side] = u.replace(/[0A]/, '').split('/'); b.look = { m, up, side, f, arcade: u[0] === 'A', home: HOMES.has(b.id), bays: +n || 0, even: e[1] === 'e' ? 1 : 0 }; if (b.k === 'block' || m[0] === '#') b.k = m[0] === '#' ? 'block' : 'house'; }
     // Eaves measured by the city; a front read from a photograph keeps room for its storeys
     for (const b of d.buildings) { const e = city.eaves[b.id]; if (!e) continue; const n = b.look?.up.length ?? 0; b.tall = b.h; if (!b.look) b.h = Math.max(2.6, e); else if (b.k === 'block') b.h = Math.max(e, 3 + n * 2.7); else b.eave = e; }
     d.barriers.push(...city.mure.map(([h, ...p]) => ({ k: 'wall', h, p })), ...city.rail.map(([h, ...p]) => ({ k: 'fence', h, p })));

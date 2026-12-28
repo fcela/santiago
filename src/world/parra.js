@@ -20,7 +20,7 @@ export function planParra(W) {
 // Frame on one side of a building, at the level of the square
 const side = (B, W, id, a, b) => { const s = sides(W.buildings.find(q => q.id === id), W).find(any([a, b])); return s ? Frame.wall(B, s.ax, s.az, s.bx, s.bz, level(W)) : null; };
 // Leaves of a vine trained along a band: clumps of different thickness, light and dark green
-function vine(f, u0, u1, v0, v1, w0, w1, n, R) {
+export function vine(f, u0, u1, v0, v1, w0, w1, n, R) {
   const C = ['#3f5a1c', '#2f4817', '#4f6b24', '#263c14', '#5f7430'].map(h => lin(h)), k = R() * 9, thick = u => .55 + .45 * Math.sin(u * 1.7 + k) * Math.sin(u * .63 + k * 2);
   for (let i = 0; i < n; i++) {
     const u = u0 + R() * (u1 - u0), t = thick(u); if (R() > t + .12) continue;

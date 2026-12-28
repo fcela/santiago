@@ -8,6 +8,15 @@ const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b,
 const ID = 193113668, WEST = [[-33.8, 353.5], [-31.9, 358.4]], SOUTH = [[-31.9, 358.4], [-23.2, 357.5]], ANGLE = [[-23.2, 357.5], [-18.4, 354.9]], EAVE = 11.9;
 const STEP = { 193113666: 2.8, 193113659: 3.2, 619252385: 3.3 }; // width of a window bay on the west side, where it differs from the usual one
 export function planFaxeira(W) { for (const b of W.buildings) if (STEP[b.id] && b.look) b.look.step = STEP[b.id]; else if (b.id === ID) { b.h = level(W, SOUTH) + EAVE - b.y; b.fit = b.done = 1; b.look = { m: 'p#e4e2dc', up: 'www', f: 'w' }; flatter(b, 1.5); const e = [WEST, SOUTH, ANGLE].map(on); b.skip = s => e.some(q => q(s)); } }
+// Ruela de Entrecercas behind the houses: a high rendered garden wall, a house end without windows, and white backs with granite frames
+const BLIND = 193115456, LANE = [[-26.4, 337.4], [-23.3, 342.8], [-20.4, 346.9], [-17.6, 350.4]], GREY = lin('#9f9c93');
+export function planLane(W) {
+  for (const b of W.barriers) if (b.k === 'wall' && Math.hypot(b.p[0] + 32.28, b.p[1] - 293.46) < .1) { b.h = 3.3; b.c = GREY; }
+  for (const b of W.buildings) { if ([193113666, 193113659, 193113670, 193113663].includes(b.id) && b.look) b.look.lane = 'p#dddbd4'; if (b.id === BLIND) { b.done = 1; b.look = { m: 'x', up: 'ww', f: 'w' }; const e = LANE.slice(1).map((q, i) => on([LANE[i], q])); b.skip = s => e.some(q => q(s)); } }
+}
+export function lanes(B, K, W, c) {
+  const b = W.buildings.find(b => b.id === BLIND); for (let i = 1; i < LANE.length; i++) { const f = Frame.wall(B, ...LANE[i - 1], ...LANE[i], 0), g = Frame.wall(B, ...LANE[i], ...LANE[i - 1], 0), l = Math.hypot(LANE[i][0] - LANE[i - 1][0], LANE[i][1] - LANE[i - 1][1]), top = b.y + b.h, low = Math.min(W.ground(...LANE[i]), W.ground(...LANE[i - 1])) - .5, q = f.n[0] * (-28 - LANE[i][0]) + f.n[2] * (345 - LANE[i][1]) > 0 ? f : g; q.o[1] = 0; q.rect('plaster', 0, low, l, top, .01, GREY); q.box('iron', l * .7, low, .03, l * .7 + .1, top - .1, .13, lin('#7d8084'), 'b'); }
+}
 export function faxeira(B, K, W, c) {
   const y = level(W, SOUTH), R = random(ID), fr = e => [Frame.wall(B, ...e[0], ...e[1], y).shift(0, 0, .03), Math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1])], [w, l] = fr(WEST), [s, L] = fr(SOUTH), [d, D] = fr(ANGLE), M = 7.3; K.c = c;
   const front = (f, len, low, first, split) => { // four storeys, white plaster with granite round the openings

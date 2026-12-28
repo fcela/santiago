@@ -65,6 +65,11 @@ const add = (s, extra = {}) => {
 };
 // Where a building is mapped in parts, the parts stand in for its outline.
 const partGrid = new Map(); for (const p of parts) { if (catIds.has(p.e.id)) continue; const [x, z] = mid(p.r[0]), k = Math.round(x / 60) + ',' + Math.round(z / 60); (partGrid.get(k) || partGrid.set(k, []).get(k)).push(p); }
+// The Capela do Portal is mapped as a part of the convent of Belvís; it becomes a building of its own, cut out of the convent's outline.
+for (const [whole, part] of [[1398830, 1550030058]]) {
+  const o = outlines.find(o => o.e.id === whole), p = parts.find(p => p.e.id === part), r = o?.r[0]; if (!p) continue; const hit = r.map(q => p.r[0].some(k => Math.hypot(k[0] - q[0], k[1] - q[1]) < 1)); o.r[0] = r.filter((q, i) => !(hit[i] && hit[(i + r.length - 1) % r.length] && hit[(i + 1) % r.length]));
+  outlines.push({ e: { id: part, tags: { building: 'chapel', name: 'Capela da Nosa Señora do Portal' } }, r: p.r });
+}
 for (const o of outlines) {
   if (CATHEDRAL.includes(o.e.id) || o.e.tags.location === 'underground') continue; const own = SPECIAL.get(o.e.id); if (own) { add(o, { own }); continue; }
   const [a, b, c, d] = box(o.r[0]), mine = []; for (let i = Math.round(a / 60) - 1; i <= Math.round(c / 60) + 1; i++) for (let j = Math.round(b / 60) - 1; j <= Math.round(d / 60) + 1; j++) for (const p of partGrid.get(i + ',' + j) || []) { const [x, z] = mid(p.r[0]); if (inside(x, z, o.r[0]) && !num(p.e.tags.min_height) && !num(p.e.tags['building:min_level'])) mine.push(p); }

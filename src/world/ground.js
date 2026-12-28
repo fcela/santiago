@@ -9,6 +9,24 @@ export const oldTown = (x, z) => { let c = false; for (let i = 0, j = OLD.length
 export const FONTE = [1118, -482.5, 1105, -486.5, 1087, -494.5, 1059, -508, 1041, -511.5, 1037, -520, 1050, -532, 1060, -531, 1103, -511, 1122, -509, 1127, -497]; // concrete from the houses of Fonte dos Concheiros to the street
 const CAR = /trunk|primary|secondary|tertiary|residential|unclassified|busway/;
 const WALLS = /^(R\u00faa (do Medio|do Castrón d'Ouro|da Carricova|do Campo do Forno|dos Lagartos|de Belvís|da Cruz de San Pedro|dos Loureiros|do Hospitaliño|do Espírito Santo)|Costa Vella|Travesa de San Pedro)$/;
+// Pavement from housefronts to the street: a strip in front of every wall that has a street within 6 m and no garden wall, hedge or fence between. Returns [surface, polygon] pairs.
+const aprons = W => {
+  const out = [], G = 1.5, key = (x, z) => Math.floor(x / G) * 8192 + Math.floor(z / G), fence = new Set();
+  for (const { p } of W.barriers) for (let i = 2; i < p.length; i += 2) { const dx = p[i] - p[i - 2], dz = p[i + 1] - p[i - 1], n = Math.ceil(Math.hypot(dx, dz)); for (let k = 0; k <= n; k++) fence.add(key(p[i - 2] + dx * k / (n || 1), p[i - 1] + dz * k / (n || 1))); }
+  for (const b of W.buildings) {
+    if (b.k === 'canopy' || b.k === 'shed') continue; const r = b.r[0], n = r.length; let A = 0; for (let i = 0; i < n; i += 2) A += r[i] * r[(i + 3) % n] - r[(i + 2) % n] * r[i + 1];
+    for (let i = 0; i < n; i += 2) {
+      const ax = r[i], az = r[i + 1], dx = r[(i + 2) % n] - ax, dz = r[(i + 3) % n] - az, l = Math.hypot(dx, dz), s = A > 0 ? 1 / l : -1 / l, nx = dz * s, nz = -dx * s, m = Math.ceil(l / 4); if (l < 1) continue;
+      for (let k = 0; k < m; k++) {
+        const x = ax + dx * (k + .5) / m, z = az + dz * (k + .5) / m; if (oldTown(x, z) || W.way(x, z, 7) > 6) continue;
+        let q = .4; while (q < 6.4 && W.way(x + nx * q, z + nz * q, 7) > .1 && !W.blocked(x + nx * q, z + nz * q) && !fence.has(key(x + nx * q, z + nz * q))) q += .4;
+        if (q >= 6.4 || W.way(x + nx * q, z + nz * q, 7) > .1) continue; q += .4;
+        const X = ax + dx * k / m, Z = az + dz * k / m, U = ax + dx * (k + 1) / m, V = az + dz * (k + 1) / m; out.push([/sett|cobble|paving/.test(W.lane(x + nx * q, z + nz * q)?.s) ? 'slab' : 'paver', [X, Z, U, V, U + nx * q, V + nz * q, X + nx * q, Z + nz * q]]);
+      }
+    }
+  }
+  return out;
+};
 export class Ground {
   constructor(scene, W, M, noise) {
     this.W = W; this.group = new THREE.Group(); scene.add(this.group); this.jobs = this.plan(); this.tiles = new Map(); this.pool = []; this.queue = [];
@@ -31,6 +49,7 @@ export class Ground {
     fill([[353.7, 440.4, 366.1, 446.3, 385.3, 455.4, 380, 468, 372, 473, 357, 459, 344, 448]], 'slab'); // small square with the cross on Rúa do Castrón d'Ouro
     fill([FONTE], 'concrete');
     fill([[2036, -683, 2054, -679, 2064.5, -675.5, 2075, -668, 2087.7, -656.6, 2097, -649, 2108, -640, 2110, -645, 2090.4, -665, 2091.6, -673.6, 2114, -670, 2124.8, -669, 2166, -665.8, 2166, -671, 2114, -676, 2095, -680, 2076, -683.5, 2050, -690, 2038, -692]], 'slab'); // square and pavement by the chapel of San Lázaro
+    for (const [k, p] of aprons(W)) fill([p], k);
     for (const a of W.areas) if (NAME[a.k] && a.k !== 'field' && a.k !== 'wood') fill(a.r, NAME[a.k]);
     const mid = r => { const n = Math.floor(r.p.length / 4) * 2; return oldTown(r.p[n], r.p[n + 1]); }, order = r => /path|track/.test(r.k) ? 0 : /footway|steps|cycleway/.test(r.k) ? 1 : 2;
     for (const r of W.roads) if (CAR.test(r.k) && !mid(r)) line(r.p, r.w + 4.6, /sett|cobble|paving/.test(r.s) ? 'slab' : 'paver');

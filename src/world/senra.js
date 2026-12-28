@@ -1,0 +1,36 @@
+// The house with the stepped gable at the west end of Rúa da Senra, from photographs of 2026 on Wikimedia Commons. Heights are measured on the
+// front view, whose scale comes from the width of the front on the map (11.5 m).
+import * as THREE from 'three/webgpu';
+import { Frame } from '../engine/geometry.js';
+import { CORNICE, scale } from './baroque.js';
+import { H, level } from './chapels.js';
+import { gallery, railing, random, sash, surround, wall } from './houses.js';
+const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = lin('#eceae4'), SHOP = lin('#25302d'), DARK = [.06, .07, .07, .7], ID = 193113685, TOP = 17.4;
+const SOUTH = [[-29.3, 403.1], [-17.8, 403.5]], WEST = [[-32.3, 398.5], [-29.3, 403.1]], EAST = [[-16.9, 400.9], [-21.4, 392.4]], CUT = [[-17.8, 403.5], [-16.9, 400.9]];
+// Half outline of the gable: distance from the middle, height.
+const GABLE = [[0, 20.65], [.9, 20.65], [.9, 20.25], [1.85, 20.25], [1.85, 19.85], [2.85, 19.85], [2.9, 19.5], [3.05, 19.15], [3.3, 18.9], [3.35, 18.85], [4.85, 18.85], [4.9, 18.4], [5.05, 18.1], [5.3, 17.9], [5.75, 17.85]];
+export function planSenra(W) { for (const b of W.buildings) if (b.id === ID) { b.y = Math.min(b.y, level(W, SOUTH)); b.h = level(W, SOUTH) + TOP - b.y; b.fit = b.done = 1; b.flush = i => i === 6 || i === 0; b.skip = s => (s.az + s.bz) / 2 > 396; } }
+export function gable(B, K, W, c) {
+  const y = level(W, SOUTH), R = random(ID), face = ([p, q]) => { const f = Frame.wall(B, ...p, ...q, y); f.length = Math.hypot(q[0] - p[0], q[1] - p[1]); return f; }; K.c = c;
+  const courses = (f, L, v0, v1, holes) => { for (let v = v0; v < v1 - .2; v += .47) { let u = 0; for (const h of [...holes.filter(h => h.v < v + .44 && h.v + h.h > v).sort((a, b) => a.u - b.u), { u: L + .1, w: 0 }]) { if (h.u - .1 > u) f.box('ashlar', u, v, 0, h.u - .1, v + .42, .045, c); u = h.u + h.w + .1; } } };
+  const cornice = (f, L) => { f.mould('trim', scale(CORNICE, .55, .55), 0, L, 15.45, c, true); f.box('trim', 0, 16, 0, L, 16.3, .38, c); f.box('trim', 0, 4.55, 0, L, 4.85, .1, c); f.box('trim', 0, 7.45, 0, L, 7.75, .1, c); };
+  { const f = face(SOUTH), L = f.length, m = L / 2, at = [-3.92, -1.96, 0, 1.96, 3.92].map(d => m + d), three = [1, 2, 3].map(i => at[i]);
+    const shops = at.map((u, i) => H(u, .7, [.95, .8, 2.1, .8, .95][i], 1.72)), lights = at.map((u, i) => H(u, i === 2 ? 2.7 : 2.78, [.95, .75, 1.8, .75, .95][i], i === 2 ? 1.15 : 1.05, i === 2 ? .3 : 0)), one = three.map(u => H(u, 5.45, .75, 1.55)), tall = three.map(u => H(u, 11.75, 1, 2.3)), attic = three.map(u => H(u, 16.35, .56, 1.4));
+    wall(f, 'ashlar', 0, L, -1.5, 4.7, [...shops, ...lights], c, { depth: .4 }); wall(f, 'ashlar', 0, L, 4.7, 7.6, one, c, { depth: .3 }); wall(f, 'ashlar', 0, L, 7.6, 15.6, tall, c, { depth: .3 }); wall(f, 'ashlar', 0, L, 15.6, 17.8, attic, c, { depth: .25 });
+    for (const h of [...shops, ...lights]) { f.rect('glass', h.u, h.v, h.u + h.w, h.v + h.h, -.3, DARK); for (const k of [0, 1]) f.box('paint', h.u + k * (h.w - .05), h.v, -.3, h.u + k * (h.w - .05) + .05, h.v + h.h, -.22, SHOP, ''); f.box('paint', h.u, h.v + h.h - .07, -.3, h.u + h.w, h.v + h.h, -.22, SHOP, ''); }
+    for (const h of shops) f.box('trim', h.u - .22, h.v + h.h, 0, h.u + h.w + .22, h.v + h.h + .24, .07, c); f.box('trim', 0, .3, 0, L, .62, .07, c); f.box('trim', m - 1.25, 4.0, 0, m + 1.25, 4.42, .12, c);
+    courses(f, L, 4.95, 7.4, one); cornice(f, L);
+    for (const h of one) sash(f, h, WHITE, R, { rows: 3 }); for (const h of attic) sash(f, h, WHITE, R, { rows: 4 }); for (const h of tall) { sash(f, h, WHITE, R, { rows: 4 }); railing(f, h.u - .32, h.u + h.w + .32, h.v, 0, .32, 1, WHITE); f.box('trim', h.u - .4, h.v - .12, 0, h.u + h.w + .4, h.v, .38, c, ''); f.box('trim', h.u - .02, h.v + h.h + .2, 0, h.u + h.w + .02, h.v + h.h + .6, .08, c); f.box('trim', h.u - .15, h.v + h.h + .75, 0, h.u + h.w + .15, h.v + h.h + .98, .1, c); }
+    gallery(f, m - 2.8, m + 2.8, 7.95, 11.55, WHITE, R, .6); f.box('ashlar', m - 2.9, 7.55, 0, m + 2.9, 7.82, .68, c, ''); if (K.fine) for (let i = 0; i < 5; i++) { const u = m - 2.24 + i * 1.12; for (const [v, r] of [[8.32, .27], [11.1, .2]]) for (let k = 0; k < 12; k++) { const p = a => [u + Math.cos(a) * r, v + Math.sin(a) * r, .63]; K.rod(f, p(k * Math.PI / 6), p((k + 1) * Math.PI / 6), .022, 'paint', 4); } }
+    // Ribs and hanging strips on both sides, carried through the cornice to the gable
+    for (const s of [-1, 1]) { for (const d of [3.45, 4.6]) { const u = m + s * d; f.box('ashlar', u - .17, 12.7, 0, u + .17, 18.7, .5, c, ''); for (const [v, w] of [[12.4, .38], [12.1, .26], [11.8, .14]]) f.box('ashlar', u - .17, v, 0, u + .17, v + .3, w, c, ''); } f.box('trim', m + s * 4.02 - .38, 14.25, 0, m + s * 4.02 + .38, 14.65, .1, c); for (const d of [-.3, 0, .3]) { const u = m + s * 4.02 + d, v = d ? 9.2 : 8.8; f.box('trim', u - .04, v, 0, u + .04, 11.2, .06, c); f.box('trim', u - .09, v - .18, 0, u + .09, v, .1, c); } f.box('trim', m + s * 4.02 - .38, 11.3, 0, m + s * 4.02 + .38, 11.65, .09, c); }
+    // Stepped gable with the wheel on top
+    for (let i = 1; i < GABLE.length; i++) { const [a, v] = GABLE[i - 1], [b, w] = GABLE[i]; if (b - a < .01) continue; const t = (v + w) / 2; for (const s of [-1, 1]) { const p = m + s * a, q = m + s * b; f.box('ashlar', Math.min(p, q), 17.8, -.5, Math.max(p, q), t, 0, c, ''); if (b - a > .4) f.box('trim', Math.min(p, q) - .05, t - .2, -.55, Math.max(p, q) + .05, t + .02, .12, c, ''); } }
+    f.box('ashlar', m - .3, 20.6, -.4, m + .3, 20.85, .05, c, ''); const w = [m, 21.25]; for (let k = 0; k < 16; k++) { const p = (k, r) => [w[0] + Math.cos(k * Math.PI / 8) * r, w[1] + Math.sin(k * Math.PI / 8) * r, -.18]; K.rod(f, p(k, .4), p(k + 1, .4), .09, 'ashlar', 6); if (k % 2 === 0) K.rod(f, p(k, .08), p(k, .38), .06, 'ashlar', 5); }
+  }
+  { const f = face(WEST), L = f.length, low = [.3, .7].map(k => H(L * k, .08, 1.25, 3.7, .35)), one = [.3, .7].map(k => H(L * k, 5.45, .8, 1.55)); wall(f, 'ashlar', 0, L, -1.5, 4.7, low, c, { depth: .4 }); wall(f, 'ashlar', 0, L, 4.7, 7.6, one, c, { depth: .3 }); wall(f, 'ashlar', 0, L, 7.6, TOP, [], c); courses(f, L, 4.95, 7.4, one); cornice(f, L);
+    for (const h of low) { f.rect('glass', h.u, h.v, h.u + h.w, h.v + h.h, -.3, DARK); f.box('paint', h.u, h.v + 2.4, -.3, h.u + h.w, h.v + 2.52, -.2, SHOP, ''); } for (const h of one) sash(f, h, WHITE, R, { rows: 3 });
+    for (const [a, b] of [[7.95, 11.75], [12, 15.35], [15.6, 17.45]]) gallery(f, .45, L - .35, a, b, WHITE, R, .8); f.box('ashlar', .35, 7.5, 0, L - .25, 7.8, .88, c, ''); }
+  for (const e of [CUT, EAST]) { const f = face(e), L = f.length, side = e === EAST, rows = [[1.1, 1.7], [5.45, 1.55], [8.9, 2.1], [12.1, 2.1], [16.35, .95]], us = side ? [.2, .5, .8].map(k => L * k) : [L / 2], hs = rows.flatMap(([v, h]) => us.map(u => H(u, v, .85, h))), cuts = [-1.5, 4.7, 7.6, 11.7, 15.6, TOP]; // openings of this side are only seen at an angle in the photographs
+    for (let i = 0; i < 5; i++) wall(f, 'ashlar', 0, L, cuts[i], cuts[i + 1], hs.filter(h => h.v > cuts[i] && h.v < cuts[i + 1]), c, { depth: .25 }); cornice(f, L); for (const h of hs) { sash(f, h, WHITE, R, { rows: 3 }); if (h.v > 8 && h.v < 13 && !side) railing(f, h.u - .3, h.u + h.w + .3, h.v, 0, .4, 1, WHITE); } }
+}

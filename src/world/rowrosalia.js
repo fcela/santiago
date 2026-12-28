@@ -1,4 +1,4 @@
-// Row beside the church of Pilar, the crossing with Avenida de Rosalía de Castro and Rúa Nova de Abaixo, from street pictures of 2019 to 2024 on Mapillary.
+// Row beside the church of Pilar, the crossing with Avenida de Rosalía de Castro and Rúa Nova de Abaixo, from street pictures of 2019 to 2026 on Mapillary.
 import { Frame } from '../engine/geometry.js';
 import { planTerrace, terrace } from './terrace.js';
 const GAL = '#ebebe6', DARK = '#26292b', WHITE = '#dedcd5', BEIGE = '#c1b08f', SAND = '#c9b48f', GREEN = '#24503c', STONE = '#a2977f';
@@ -10,6 +10,8 @@ const tan = (n, y) => ({ g: 5, gc: '#8f887c', U: times(6, `w${n}:1.5`), f: GAL, 
 // White metal panels and blue ones between the windows, with glass balconies at the ends
 const metal = n => ({ g: 4.4, gc: '#6f675d', j: .5, U: times(7, `w${n}:1.4`), f: GAL, e: [[0, 1, 0, 6, '#d5d8da', 0, .3, 'fine', .05], ...every(n, .22 / n, (a, b, i) => [a + .4 / n, b + .4 / n, 0, 6, i % 2 ? '#7fa3c8' : '#5f86b0', .3, .84, 'fine', .03])] });
 const old = (G, U, o = {}) => ({ g: 3.9, gm: 'plaster', G, U, t: 's', f: GAL, ...o });
+// White window bands with panels below, storey over storey
+const grid = n => ({ g: 4.6, gc: '#c9c1ae', j: .7, U: times(5, `w${n}:2.9`), f: GAL, e: every(n, .72 / n, (a, b) => [a, b, 0, 4, '#e2e1dc', .03, .29, 'fine', .07]) });
 const T = {
   // Low white row with a glazed gallery along the top floor
   544327808: [-238.5, 480.2, 0, WHITE, old('S.2:1.5#2e2a26 D.5:1.1#3d3630 S.8:1.5#2e2a26', ['b1:1.2', 'r3:1.1', '0'], { y: [[.01, .99, 2, 2, GAL, .7]], w: [[.05, .4, 2.7, '#cfc8b6', 1]] })],
@@ -56,9 +58,32 @@ const T = {
   544118085: [
     [-379.4, 553.4, 0, '#e2e0d9', { g: 4.6, gm: 'ashlar', gc: STONE, G: 'S.2:1.4#d9d9d4 d.5:1.3#26292b S.8:1.6#26292b', U: ['wbw:1.15', 'wbw:1.15'], f: GREEN, t: 's', e: [[0, .09, 0, 1, STONE, 0, 1, 'ashlar', .1], [.91, 1, 0, 1, STONE, 0, 1, 'ashlar', .1], [.09, .91, 0, 0, STONE, 0, .035, 'ashlar', .12]], n: [[.1, .32, 3.2, 3.8, '#dfe3e6']] }],
     [-380.5, 542.7, 0, '#e2e0d9', { g: 4.6, gm: 'ashlar', gc: STONE, G: 'd.08:1.3#26292b A.22:2.4#2b2a28 A.38:2.4#2b2a28 A.54:2.4#2b2a28 A.7:2.4#2b2a28 D.88:1.3#24503c', U: ['bwbwbw:1.15', 'bwbwbw:1.15'], f: GREEN, t: 's', e: [[0, .05, 0, 1, STONE, 0, 1, 'ashlar', .1], [.95, 1, 0, 1, STONE, 0, 1, 'ashlar', .1], [.05, .95, 0, 0, STONE, 0, .035, 'ashlar', .12]] }]],
+  // Corner with white panelled window bands on every side
   544118086: [
-    [-354.5, 545.7, 0, '#a19a8d', { g: 4.6, gc: '#8d867a', G: 'S.5:3.6#3a4246', j: .8, U: times(5, '0'), y: [[.05, .95, 0, 4, GAL, .3]], n: [[.05, .95, 3.5, 4.1, '#2f5a50']] }], [-359, 546.1, 0, '#a19a8d', { g: 4.6, gc: '#8d867a', G: 'S.5:3#3a4246', j: .8, U: times(5, 'w1:1.7'), f: GAL, e: [[.15, .85, 0, 4, '#dcdcd7', .05, .28, 'fine', .06]] }],
-    [-369.6, 532.2, 0, '#a19a8d', { g: 4.6, gc: '#8d867a', G: shops(10, 2.2, '#3a4246', 5), j: .8, U: times(5, 'w10:1.7'), f: GAL, y: [[.02, .12, 0, 4, GAL, .3], [.44, .56, 0, 4, GAL, .3], [.88, .98, 0, 4, GAL, .3]] }]],
+    [-354.5, 545.7, 0, '#b5a78f', { ...grid(2), G: 'S.5:3.6#2f5f96', n: [[.05, .95, 3.4, 4.1, '#26406a']] }], [-359, 546.1, 0, '#b5a78f', { ...grid(1), G: 'S.5:3#2f5f96', n: [[.05, .95, 3.4, 4.1, '#26406a']] }],
+    [-369.6, 532.2, 0, '#b5a78f', { ...grid(6), U: times(5, 'qqwwwwww:2.9'), G: shops(8, 2.8, '#2f5f96', 3), n: [[.55, .98, 3.4, 4.1, '#26406a']] }]],
+  // Old houses on the north side of the avenue, from the crossing uphill
+  544118089: [-349.4, 543.3, 0, '#dcd9d0', { g: 3.9, gm: 'ashlar', gc: '#8b8170', G: 'S.28:2#26292b D.76:1.1#2b2a28', U: ['b2:1.2', '0', '0'], t: 's', f: GAL, y: [[.02, .98, 1, 2, '#d5dadc', .5]], w: [[.05, .6, 2.8, '#2b2d30', .9]] }],
+  544118088: [-343.5, 540.5, 0, WHITE, { g: 3.7, G: 'D.12:1#26292b D.45:1.3#2f4a3c D.85:1.1#26292b', U: ['b2:1.15', '0', '0'], t: 's', f: GAL, y: [[.02, .98, 1, 2, GAL, .7]], p: [.5, '#3a4a40', 'plaster'] }],
+  544118087: [-338.3, 538, 0, '#d9d6cd', { g: 3.7, gm: 'ashlar', gc: '#8b8170', G: 'S.35:1.6#26292b D.8:.9#26292b', U: ['b1:1.1', 'w2:1'], t: 's', f: GAL }],
+  544327820: [-333.1, 535.3, 0, '#d6d2c8', { g: 3.7, gm: 'ashlar', gc: '#8b8170', G: 'S.25:1.8#26292b D.55:1.1#26292b S.82:1.6#26292b', U: ['w3:1', 'w3:1', 'w3:1'], f: '#33383a' }],
+  544327819: [-326, 531.4, 0, '#c2af8c', { g: 4, gc: '#8f8778', G: 'S.2:2.4#26292b D.5:1.2#26292b S.8:2.4#26292b', U: times(4, '0'), j: .4, y: [[.04, .48, 0, 3, GAL, .15], [.52, .96, 0, 3, GAL, .15]] }],
+  544327816: [-317.9, 526.9, 0, '#d5d3cd', { g: 3.6, gc: '#6f6a63', G: 'S.2:2.2#26292b D.42:1.2#26292b S.75:3.2#1f2c4a', U: ['w4:1.8', 'w4:1.9', 'w4:1.9', 'w4:1.9'], f: GAL, j: .7, n: [[.55, .97, 2.9, 3.5, '#2a3a66']], e: [[0, 1, 1, 3, '#e6e5e0', 0, .3, 'fine', .06], [0, 1, 0, 0, '#dedcd5', 0, .28, 'fine', .04]] }],
+  544327815: [-310.9, 523, 0, WHITE, { g: 3.3, G: 'D.18:1.1#2c302e L.5:1.1#2c302e D.82:1.1#2c302e', U: ['b3:1.05'], t: '#5b5348', f: GAL }],
+  544327814: [-305.9, 520.3, 0, '#8a7d68', { g: 3.3, m: 'ashlar', G: 'D.3:1.1#2f4a3c W.72:1#2f4a3c', U: ['b2:1.05'], t: 's', f: GREEN }],
+  544327813: [-299.4, 516.2, 0, WHITE, { g: 3.6, G: 'S.2:1.6#8f9694 D.5:1.1#8f9694 S.8:1.6#8f9694', U: ['w4:1.05', 'w4:1.05'], t: 's', f: '#4f8272', p: [.6, '#7f93a6', 'plaster'] }],
+  // Grey blocks set below the avenue: tall white windows and glazed bays over arches
+  220618717: [[-386.5, 558.6, 0, '#a5a19a', { g: 3.4, G: 'S.3:2.4#8a4a3a S.75:1.6#4b5558', U: times(4, 'w3:1.5'), f: '#eef0ef' }], [-397.7, 552.4, 0, '#a5a19a', { g: 3.4, G: '', U: times(4, '0') }]],
+  16827005: [[-411.6, 578.8, 0, '#9d9992', { g: 3.4, gc: '#817d76', G: every(13, 0, a => a).map(u => `A${u.toFixed(3).slice(1)}:2.4#2f3234`).join(' '), U: times(4, 'wwwwwwwwwwwwwwwwww:1.25'), f: '#eef0ef', y: [[.12, .19, 0, 3, '#e4e7e7', .6], [.36, .43, 0, 3, '#e4e7e7', .6], [.6, .67, 0, 3, '#e4e7e7', .6], [.84, .91, 0, 3, '#e4e7e7', .6]] }], [-405.7, 555.4, 0, '#9d9992', { g: 3.4, G: '', U: times(4, 'w6:1.2'), f: '#eef0ef' }]],
+  6390766: [-442.7, 605.3, 0, '#9d9992', { g: 3.4, gc: '#817d76', G: every(14, 0, a => a).map(u => `A${u.toFixed(3).slice(1)}:2.4#2f3234`).join(' '), U: times(4, 'wwwwwwwwwwwwwwwwwwww:1.25'), f: '#eef0ef', y: [[.1, .17, 0, 3, '#e4e7e7', .6], [.32, .39, 0, 3, '#e4e7e7', .6], [.56, .63, 0, 3, '#e4e7e7', .6], [.8, .87, 0, 3, '#e4e7e7', .6]] }],
+  // South side, downhill
+  1088453981: [[-391.6, 584.6, 0, '#b1aea7', { g: 4.4, gc: '#4f4a45', G: 'S.2:2.6#26292b D.48:1.3#26292b S.78:2.8#26292b', j: .9, U: times(7, 'w4:1.5'), f: '#3a4044', n: [[.05, .5, 3.4, 4.1, '#d5b32f']] }], [-386.4, 580.7, 0, '#b1aea7', { g: 4.4, gc: '#4f4a45', G: 'S.5:2.8#2f7a52', j: .9, U: times(7, 'w1:1.6'), f: '#3a4044' }]],
+  1088453979: [-399.6, 591.3, 0, '#8d7a62', { g: 4.4, gc: '#6a5f52', G: 'S.15:2.6#26292b D.38:1.2#26292b S.62:2.6#7a5a2a S.88:2#26292b', j: .7, U: times(7, 'w5:1.4'), f: GAL, w: [[.48, .76, 2.8, '#7a2a2a', 1]], n: [[.02, .3, 3.4, 4, '#2d4f96']], e: [[0, 1, 0, 6, '#7d6c57', 0, .03, 'fine', .03]] }],
+  1088453976: [-408.4, 598.8, 0, '#8d7a62', { g: 4.4, gc: '#5a5148', G: 'S.2:2.8#26292b D.48:1.2#26292b O.78:3.4#2b2724', j: .7, U: times(7, 'w5:1.4'), f: GAL, n: [[.05, .35, 3.3, 4.1, '#3a3532']], e: [[0, 1, 0, 6, '#7d6c57', 0, .03, 'fine', .03]] }],
+  1088453975: [-419.2, 608.1, 0, '#8f959c', { g: 4.4, gc: '#5a554f', G: 'O.12:3#2b2724 O.34:3#2b2724 D.5:1.3#26292b S.68:2.8#26292b S.88:2.6#26292b', j: 1, U: times(8, 'w6:2.4'), f: GAL, n: [[.1, .4, 3.3, 4, '#dfe3e6']], e: [[0, 1, 0, 7, '#9aa0a7', 0, .3, 'fine', .05]] }],
+  1088453974: [-430.3, 616, 0, '#a08f6d', { g: 4.4, gc: '#6a645b', G: 'S.2:2.4#26292b D.5:1.2#6fae3a S.8:2.4#26292b', j: .8, U: times(8, 'wqw:1.8'), f: GAL, n: [[.05, .25, 3.2, 4.1, '#3f6a4a']] }],
+  1088453972: [-440.3, 626.3, 0, '#e0e0de', { g: 4.4, gc: '#8a8379', G: 'S.12:3#8fc02a S.32:2.8#8fc02a D.5:1.3#26292b S.67:2.8#26292b S.87:3#26292b', j: .7, U: times(7, 'w7:1.4'), f: '#3a4044', w: [[.02, .2, 2.9, '#c9b26a', .9]], n: [[.74, .98, 3.4, 4, '#c0552f']] }],
+  1088453970: [-449.9, 633.4, 0, '#d9cfb4', { g: 4.4, G: 'S.5:2.6#26292b', j: .6, U: times(3, 'w1:1.4'), f: GAL }],
 };
 export const planRowRosalia = W => planTerrace(W, T);
 export const rowRosalia = (B, K, W, c) => {

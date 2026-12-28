@@ -27,7 +27,7 @@ const facing = (B, pts, n) => { const [a, b, c] = pts, u = b.map((x, i) => x - a
 const plane = (B, m, pts, n, c) => { const q = facing(B, pts, n), d = p => [Math.hypot(p[0] - q[0][0], p[2] - q[0][2]), p[1] - q[0][1]]; B.poly(m, q, q.map(d), c); };
 // Roof plane with the tile courses running down it: `a`-`b` is the eave, `c`-`d` the ridge above it
 const tiles = (B, a, b, c, d) => { const q = facing(B, d ? [a, b, c, d] : [a, b, c], [0, 1, 0]), e = b.map((x, i) => x - a[i]), l = Math.hypot(...e), t = e.map(x => x / l); B.poly('roof', q, q.map(p => { const r = p.map((x, i) => x - a[i]), u = r[0] * t[0] + r[1] * t[1] + r[2] * t[2]; return [u, Math.sqrt(Math.max(0, r[0] ** 2 + r[1] ** 2 + r[2] ** 2 - u * u))]; }), TILE); };
-const bell = (K, f, u, v, w, r) => { f.lathe('paint', [[r, 0], [r * .92, r * .15], [r * .66, r * .8], [r * .55, r * 1.35], [r * .3, r * 1.6], [0, r * 1.65]], u, v, w, 14, BRONZE); K.ball(f, u, v, w, r * .16, 6); f.box('wood', u - r * 1.5, v + r * 1.6, w - .09, u + r * 1.5, v + r * 1.95, w + .09, WOOD, ''); };
+export const bell = (K, f, u, v, w, r) => { f.lathe('paint', [[r, 0], [r * .92, r * .15], [r * .66, r * .8], [r * .55, r * 1.35], [r * .3, r * 1.6], [0, r * 1.65]], u, v, w, 14, BRONZE); K.ball(f, u, v, w, r * .16, 6); f.box('wood', u - r * 1.5, v + r * 1.6, w - .09, u + r * 1.5, v + r * 1.95, w + .09, WOOD, ''); };
 // Four equal faces around a centre: `each` draws one, from u = 0 to 2r, facing outwards
 const four = (g, r, each) => { for (let i = 0; i < 4; i++) { const q = g.turn(i * Math.PI / 2).shift(-r, 0, r); q.length = 2 * r; each(q, 2 * r, i); } };
 export function salome(B, K, W, c) {

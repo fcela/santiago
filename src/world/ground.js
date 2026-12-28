@@ -32,6 +32,7 @@ export class Ground {
     for (const r of W.roads) if (CAR.test(r.k) && !mid(r)) line(r.p, r.w + 4.6, /sett|cobble|paving/.test(r.s) ? 'slab' : 'paver');
     for (const r of W.roads) if (r.n === "Rúa do Castrón d'Ouro" && r.k === 'tertiary') r.s = 'sett'; // river cobbles between granite strips in the photographs
     // Paved from wall to wall: roadway, parking bays and pavements between the houses
+    for (const r of W.roads) if (r.n === 'Rúa dos Basquiños') line(r.p, 21, 'paver'); else if (r.n === 'Rúa do Espírito Santo') line(r.p, 26, 'slab'); // pavement up to the housefronts in the photographs
     for (const r of W.roads) if (WALLS.test(r.n)) line(r.p, 13, 'slab');
     for (const r of [...W.roads].sort((a, b) => order(a) - order(b))) {
       const old = mid(r); if (r.n === 'Rúa de San Pedro' || r.n === 'Rúa dos Concheiros') { line(r.p, r.n[7] === 'S' ? 20 : 21, 'slab'); line(r.p, r.n[7] === 'S' ? 4.6 : 6, r.n[7] === 'S' ? 'sett' : 'paver'); continue; }

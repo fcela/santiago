@@ -5,6 +5,8 @@
 // m windows with one balcony door in the middle, 0 for a house with a ground floor only, A in first place for a ground floor on stone arches. A number at the end gives the windows (and arches) counted across the front. A second set of storeys after / belongs to the other street fronts of a corner building. Frames: w white (default), g green, k dark, b dark blue, r brown; an e after the frame letter carries the plaster down to the street, a c stands the arches on round columns.
 // The photographs of Rúa dos Concheiros are from 2016; its roadway has been rebuilt since and follows the map instead.
 export const FRONTS = {
+  // San Marcos and the foot of Rúa do Gozo, seen at a distance in street pictures of 2015, 2025 and 2026
+  1119630770: 'p#dccfa5 w w 4', 1119630778: 'p#d9cdb0 w w 3', 1119630794: 'p#b5575a w w 3', 1112792355: 'p#b59ba0 0', 1112792354: 'p#ddd9ca www w 3',
   // Rúa de San Lázaro: set-back attic of the house with the arch and its neighbour; low houses behind O Tangueiro. From panoramas of 2026
   1270424722: 'p#d6bd85 ww w 3', 1270424723: 'p#a8736a ww w 2', 1234993359: 'p#cfc6a8 0', 1234993358: 'p#cfc6a8 w w 2',
   // Rúa das Fontiñas: block with a curved corner; Rúa da Fonte dos Concheiros 2A. From street pictures

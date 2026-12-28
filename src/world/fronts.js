@@ -5,6 +5,8 @@
 // m windows with one balcony door in the middle, 0 for a house with a ground floor only, A in first place for a ground floor on stone arches. A number at the end gives the windows (and arches) counted across the front. A second set of storeys after / belongs to the other street fronts of a corner building. Frames: w white (default), g green, k dark, b dark blue, r brown; an e after the frame letter carries the plaster down to the street, a c stands the arches on round columns.
 // The photographs of Rúa dos Concheiros are from 2016; its roadway has been rebuilt since and follows the map instead.
 export const FRONTS = {
+  // Avenida de Xoán Carlos I, south side; the other sides of the two buildings are assumed
+  544336869: '#b9bcb9 wwwww', 544336871: 's Bwg',
   // Rúa das Fontiñas, by house number, from photographs of shops in a business directory: nos. 82, 37 and 43 to 47 (upper storeys of the last two outside the photographs)
   1105831499: 'p ww k 6', 1105831512: 's#d0cbc2 bw', 187718993: 's#c6b9ad ww',
   // Rúa de San Pedro, north side, from east to west

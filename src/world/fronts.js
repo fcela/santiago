@@ -34,6 +34,10 @@ export const FRONTS = {
   193133634: 's 0 g', 193133623: 's wg g', 541432352: 's B', 537852588: 'p wwd', 39237178: 's b',
   // Casas Reais, Praza de Salvador Parga, Praza de Cervantes and Praza da Inmaculada, from the 1997 catalogue
   539822344: 'p bbb', 541432318: 's bb', 99091149: 's wB', 541432336: 's ww', 1255413613: 's bg', 99091169: 's rr', 99091151: 's mw', 99091159: 's wBw', 1255413608: 's rrg', 99091170: 's www', 1255413606: 'p ddg', 99091145: 'p rrB', 541432345: 'p dgg', 541432341: 's www', 1235070729: 's bbg', 193316518: 's bBw', 193316523: 's wBwg', 193316498: 's ww', 192521852: 's wwB', 192521871: 'p www', 193126880: 's ww', 1273133294: 's dd',
+  // Houses matched by the unit number of the 1997 catalogue on the city's map of protected buildings: old town, then San Pedro, then Rúa da Angustia
+  193133689: 's dBB', 1273133301: 's rBr', 193131588: 'p wrw', 193150714: 's Bww', 1272093964: 'p w', 541432337: 's dB', 193131578: 'p dd', 193126897: 'p ww', 539112492: 'p BBg', 711056555: 's dd', 1255413607: 'p ddg', 1255413605: 'p ddg', 541432344: 'p dgg', 192511335: 's w',
+  97404986: 's mmB', 539822349: 's dww', 1235861329: 's rrw', 1235861319: 's dgw', 1235861320: 's dgw', 97262909: 'p w', 97225193: 'p ddB', 97405045: 'p w', 1235846201: 'p ww', 1235846203: 's m', 1235846205: 's mm', 1235846206: 's mm', 1235846200: 'p w',
+  97230863: 'p d', 98642008: 'p dw', 98642015: 'p dw', 97225198: 'p d', 97225175: 'p wB', 97225210: 'p rw', 97225220: 'p mw', 97225170: 'p ww', 97225163: 'p ww',
   // Rúa dos Concheiros: blocks of flats have a colour instead of a material. West side, from north to south
   98959414: '#b9ad97 gggg', 98959374: '#a9c0d6 wwww', 98959424: '#d9d2b4 bbbb', 98959434: '#d3c08c wwww', 98959444: '#d9d2b4 bbbb', 98959430: '#c6a89d bbbb', 98959412: '#8d8177 bbbb', 98959468: '#dcdcd6 bbbb', 98959502: '#e2e2dc www', 98959329: 'p gg k', 98959487: 'p wgg', 98959378: '#e6e6e0 www', 98959426: '#e4e4de bbb', 98959408: '#dfe3ea bbbb', 98959385: '#3f3b38 gggg', 98959359: '#b8ab8c www', 98959395: '#dedcd4 wwwww', 98959404: '#74757a wwwww', 1418058: '#e0d9d2 www', 98959393: '#ddd6b8 bbbb',
   // East side

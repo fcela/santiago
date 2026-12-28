@@ -107,9 +107,10 @@ function roofline(B, b, W, H, M) {
 }
 // The street front that stands on arches: the one nearest to a street with arcades.
 const ARCADES = /^R\u00faa (do Vilar|Nova|do Franco)$/;
-const RAINA = new Set([193319765, 1234133314]), QUEEN = /^R\u00faa da Ra\u00ed\u00f1a$/; // two houses on the arches of Raíña
+const RAINA = new Set([193319765, 1234133317]), QUEEN = /^R\u00faa da Ra\u00ed\u00f1a$/; // two houses on the arches of Raíña
+const BETWEEN = new Set([193321776, 193321796, 193321787]), VILAR = /^R\u00faa do Vilar$/; // houses that reach from Vilar to Franco, with their arches on Vilar
 function arcaded(open, W, id) {
-  const street = RAINA.has(id) ? QUEEN : ARCADES;
+  const street = RAINA.has(id) ? QUEEN : BETWEEN.has(id) ? VILAR : ARCADES;
   let best = null, m = 9; for (const s of open) { if (s.len < 3) continue; const x = (s.ax + s.bx) / 2, z = (s.az + s.bz) / 2; for (const r of W.roads) if (street.test(r.n || '')) for (let i = 2; i < r.p.length; i += 2) { const ax = r.p[i - 2], az = r.p[i - 1], dx = r.p[i] - ax, dz = r.p[i + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d < m) { m = d; best = s; } } } return best;
 }
 // Makes the arcades walkable: removes the strip behind the arches from the obstacles, puts the piers back, and gives the strip its floor level.

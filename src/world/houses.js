@@ -81,7 +81,7 @@ export function farHouse(B, b, W) { // walls with painted windows, for distances
   top(B, b, R, h, () => 0);
 }
 function top(B, b, R, h, over) {
-  const c = tone(pick(R, C.roof), .9 + R() * .2, R()), ring = pairs(b.r[0]); if (b.roof) { roof(B, ring, b.roof, h, b.k === 'block' ? .36 : .44, ring.map((_, i) => over(i)), c); return; }
+  const c = tone(pick(R, C.roof), .9 + R() * .2, R()), ring = pairs(b.r[0]); if (b.roof) { roof(B, ring, b.roof, h, b.k === 'block' ? .36 : .44, ring.map((_, i) => b.flush?.(i) ? 0 : over(i)), c); return; }
   let tri; try { tri = THREE.ShapeUtils.triangulateShape(ring.map(p => new THREE.Vector2(...p)), b.r.slice(1).map(r => pairs(r).map(p => new THREE.Vector2(...p)))); } catch { return; } const P = b.r.flatMap(pairs), flat = tone(lin('#8b867c'), 1, 0); for (const t of tri) { const q = t.map(i => [P[i][0], h - (over(-1) ? .5 : 0), P[i][1]]), a = (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) - (q[2][0] - q[0][0]) * (q[1][2] - q[0][2]); if (a > 0) q.reverse(); B.poly(b.k === 'shed' || b.k === 'horreo' ? 'roof' : 'plaster', q, q.map(p => [p[0] * .7, p[2] * .7]), b.k === 'shed' ? c : flat, [0, 1, 0]); }
 }
 // Houses with a recorded front are no higher above the street than their storeys need.

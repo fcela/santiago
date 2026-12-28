@@ -1,6 +1,7 @@
 // The map data and questions about it: ground height, obstacles, place on the route.
 import * as THREE from 'three/webgpu';
 import { FRONTS, HOMES } from './fronts.js';
+import { cutPombal } from './pombal.js';
 const CELLS = 2; // obstacle cells per metre
 export class World {
   static async load() {
@@ -10,7 +11,7 @@ export class World {
   constructor(d, t, sky, city) {
     Object.assign(this, d); this.city = city; const T = this.terrain; this.heights = Float32Array.from(t, v => v / 100 + T.zero); this.sky = sky;
     this.width = this.bounds.x1 - this.bounds.x0; this.depth = this.bounds.z1 - this.bounds.z0;
-    this.solid = new Uint8Array(this.width * CELLS * this.depth * CELLS); this.floors = []; this.reroute(); this.lines(city.ways); this.use('main'); this.both = true;
+    this.solid = new Uint8Array(this.width * CELLS * this.depth * CELLS); this.floors = []; this.cuts = []; this.reroute(); this.lines(city.ways); this.use('main'); this.both = true;
     for (const b of d.buildings) { const t = FRONTS[b.id]; if (!t) continue; const [m, u, e = 'w', n] = t.split(' '), f = e[0], [up, side] = u.replace(/[0A]/, '').split('/'); b.look = { m, up, side, f, arcade: u[0] === 'A', home: HOMES.has(b.id), bays: +n || 0, even: e[1] === 'e' ? 1 : 0, round: e[1] === 'c' ? 1 : 0 }; if (b.k === 'block' || m[0] === '#') b.k = m[0] === '#' ? 'block' : 'house'; }
     // Eaves measured by the city; a front read from a photograph keeps room for its storeys
     for (const b of d.buildings) { const e = city.eaves[b.id]; if (!e) continue; const n = b.look?.up.length ?? 0; b.tall = b.h; if (!b.look) b.h = Math.max(2.6, e); else if (b.k === 'block') b.h = Math.max(e, 3 + n * 2.7); else b.eave = e; }
@@ -22,6 +23,7 @@ export class World {
     this.ways = new Map(); for (const r of d.roads) if (!/path|track/.test(r.k)) for (let i = 2; i < r.p.length; i += 2) { const s = [r.p[i - 2], r.p[i - 1], r.p[i], r.p[i + 1], r.w, r.k]; for (const k of this.cellsOf(s)) (this.ways.get(k) || this.ways.set(k, []).get(k)).push(s); }
     this.streets = new Map();
     for (const r of d.roads) if (r.n) for (let i = 2; i < r.p.length; i += 2) { const s = [r.p[i - 2], r.p[i - 1], r.p[i], r.p[i + 1], r.n]; for (const k of this.cellsOf(s)) (this.streets.get(k) || this.streets.set(k, []).get(k)).push(s); }
+    cutPombal(this);
   }
   // Moves the route off two walls it touches on the map: a house in San Lázaro and the side of the Arco do Pazo.
   reroute() {
@@ -38,8 +40,9 @@ export class World {
   // Metres along the line in use for metres along `main`, and back. Inside a stretch where the two differ the position is proportional.
   from(s, back = false) { if (this.line === 'main') return s; let a = 0, b = 0; for (const [m0, m1, o0, o1] of this.bends) { const [p, q, P, Q] = back ? [o0, o1, m0, m1] : [m0, m1, o0, o1]; if (s < p) break; if (s <= q) return P + (s - p) / (q - p) * (Q - P); a = q; b = Q; } return s - a + b; }
   *cellsOf([ax, az, bx, bz]) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 20) + 1, seen = new Set(); for (let i = 0; i <= n; i++) { const k = Math.floor((ax + (bx - ax) * i / n) / 40) + ',' + Math.floor((az + (bz - az) * i / n) / 40); if (!seen.has(k)) { seen.add(k); yield k; } } }
-  // Ground without raised floors, on the 5 m grid.
-  ground(x, z) {
+  // Ground without raised floors: the 5 m grid, corrected by the exact profile of each street in `cuts`: { b box, f (x, z, height) => height }.
+  ground(x, z) { let h = this.survey(x, z); for (const { b, f } of this.cuts) if (x > b[0] && x < b[2] && z > b[1] && z < b[3]) h = f(x, z, h); return h; }
+  survey(x, z) {
     const T = this.terrain, B = this.bounds, u = Math.max(0, Math.min(T.nx - 1.001, (x - B.x0) / T.step)), v = Math.max(0, Math.min(T.nz - 1.001, (z - B.z0) / T.step)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * T.nx + i, h = this.heights;
     return (h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + T.nx] * (1 - a) + h[k + T.nx + 1] * a) * b;
   }

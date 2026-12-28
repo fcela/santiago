@@ -2,6 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { Fn, abs, clamp, cos, dFdx, dFdy, dot, float, floor, fract, hash, length, max, min, mix, mod, mx_worley_noise_vec2, normalWorldGeometry, positionWorld, sin, smoothstep, step, texture, vec2, vec3, normalize, transformNormalToView } from 'three/tsl';
 import { rgb, tex, wet } from './materials.js';
+import { pavePombal } from './pombal.js';
 export const TILE = 120; const NEAR = 2, SIZE = 1024;
 const OLD = [[-250, -20], [-70, -300], [60, -420], [250, -330], [330, -260], [440, -165], [455, -60], [420, 60], [360, 210], [270, 300], [120, 380], [-40, 380], [-110, 250], [-170, 120]]; // the old town, paved from wall to wall
 export const oldTown = (x, z) => { let c = false; for (let i = 0, j = OLD.length - 1; i < OLD.length; j = i++) { const a = OLD[i], b = OLD[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -35,7 +36,7 @@ export class Ground {
     for (const r of W.roads) if (r.n === 'Rúa dos Basquiños') line(r.p, 21, 'paver'); else if (r.n === 'Rúa do Espírito Santo') line(r.p, 26, 'slab'); // pavement up to the housefronts in the photographs
     for (const r of W.roads) if (WALLS.test(r.n)) line(r.p, 13, 'slab');
     for (const r of [...W.roads].sort((a, b) => order(a) - order(b))) {
-      const old = mid(r); if (r.n === 'Rúa de San Pedro' || r.n === 'Rúa dos Concheiros') { line(r.p, r.n[7] === 'S' ? 20 : 21, 'slab'); line(r.p, r.n[7] === 'S' ? 4.6 : 6, r.n[7] === 'S' ? 'sett' : 'paver'); continue; }
+      const old = mid(r); if (r.n === 'Rúa do Pombal') { pavePombal(r, line); continue; } if (r.n === 'Rúa de San Pedro' || r.n === 'Rúa dos Concheiros') { line(r.p, r.n[7] === 'S' ? 20 : 21, 'slab'); line(r.p, r.n[7] === 'S' ? 4.6 : 6, r.n[7] === 'S' ? 'sett' : 'paver'); continue; }
       line(r.p, r.w, old && !CAR.test(r.k) ? surf(r.s, 'slab') === 'sett' ? 'sett' : 'slab' : surf(r.s, /path|track/.test(r.k) ? 'gravel' : /footway|pedestrian|steps/.test(r.k) ? 'paver' : 'asphalt'));
     }
     for (const a of W.areas) if (a.k === 'square') fill(a.r, /Obradoiro/.test(a.n) ? 'flag' : surf(a.s, oldTown(a.r[0][0], a.r[0][1]) ? 'slab' : 'paver'));
@@ -45,8 +46,9 @@ export class Ground {
   // Whether grass grows at a point (2 m map).
   green(x, z) { const i = Math.floor((x - this.W.bounds.x0) / 2), j = Math.floor((z - this.W.bounds.z0) / 2); return i >= 0 && j >= 0 && i < this.maskW && this.mask[j * this.maskW + i] > 0 && !this.W.blocked(x, z) && this.W.way(x, z) > .6; }
   geometry(a, b, step) {
-    const W = this.W, T = W.terrain, n = TILE / T.step / step, x0 = W.bounds.x0 + a * TILE, z0 = W.bounds.z0 + b * TILE, N = n + 1, P = [], Q = [], I = [], h = (i, j) => W.heights[Math.min(T.nz - 1, Math.max(0, j)) * T.nx + Math.min(T.nx - 1, Math.max(0, i))];
-    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const g = a * TILE / T.step + i * step, k = b * TILE / T.step + j * step; P.push(i * step * T.step, h(g, k), j * step * T.step); const v = new THREE.Vector3(h(g - 1, k) - h(g + 1, k), 2 * T.step, h(g, k - 1) - h(g, k + 1)).normalize(); Q.push(v.x, v.y, v.z); }
+    const W = this.W, T = W.terrain, x0 = W.bounds.x0 + a * TILE, z0 = W.bounds.z0 + b * TILE; let n = TILE / T.step / step, N = n + 1; const P = [], Q = [], I = [], h = (i, j) => W.heights[Math.min(T.nz - 1, Math.max(0, j)) * T.nx + Math.min(T.nx - 1, Math.max(0, i))];
+    if (step === 1 && W.cuts.some(({ b: q }) => q[0] < x0 + TILE && q[2] > x0 && q[1] < z0 + TILE && q[3] > z0)) { const e = T.step / 4; n *= 4; N = n + 1; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = x0 + i * e, z = z0 + j * e; P.push(i * e, W.ground(x, z), j * e); const v = new THREE.Vector3(W.ground(x - e, z) - W.ground(x + e, z), 2 * e, W.ground(x, z - e) - W.ground(x, z + e)).normalize(); Q.push(v.x, v.y, v.z); } } // a finer mesh where a street has an exact profile
+    else for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const g = a * TILE / T.step + i * step, k = b * TILE / T.step + j * step; P.push(i * step * T.step, h(g, k), j * step * T.step); const v = new THREE.Vector3(h(g - 1, k) - h(g + 1, k), 2 * T.step, h(g, k - 1) - h(g, k + 1)).normalize(); Q.push(v.x, v.y, v.z); }
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * N + i; I.push(k, k + N, k + 1, k + 1, k + N, k + N + 1); }
     const edge = []; for (let i = 0; i <= n; i++) edge.push(i); for (let j = 1; j <= n; j++) edge.push(j * N + n); for (let i = n - 1; i >= 0; i--) edge.push(n * N + i); for (let j = n - 1; j >= 0; j--) edge.push(j * N); const s = P.length / 3; for (const e of edge) { P.push(P[e * 3], P[e * 3 + 1] - 4, P[e * 3 + 2]); Q.push(Q[e * 3], Q[e * 3 + 1], Q[e * 3 + 2]); } for (let i = 0; i < edge.length - 1; i++) I.push(edge[i], edge[i + 1], s + i, edge[i + 1], s + i + 1, s + i);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Q, 3)); g.setIndex(I); g.translate(x0, 0, z0); g.computeBoundingSphere(); return g;

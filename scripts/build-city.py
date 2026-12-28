@@ -7,7 +7,7 @@
     unzip -n data/carto/Caminos_Santiago_trazados.zip -d data/raw/city   (rename its .shp and .dbf to cam.shp and cam.dbf)
     python3 scripts/build-city.py data/raw/city
 
-Keeps what stands within 60 m of the route, in metres from Praza do Obradoiro (x east, z south):
+Keeps what stands within 60 m of the route or in the old town, in metres from Praza do Obradoiro (x east, z south):
   eaves   measured height of the eaves above the base of each building of world.json, by OpenStreetMap number
   lamp, wall (lamps on house fronts), bollard, bin, pit (tree pits), round (sewer covers), cover (square covers): [x, z]
   bench   [x, z, angle, length]
@@ -94,6 +94,10 @@ for a, b in [q for line in (WORLD['route'], *(w[2] for w in WAYS)) for q in zip(
     for i in range(n + 1):
         cx, cz = int((a[0] + (b[0] - a[0]) * i / n) // CELL), int((a[1] + (b[1] - a[1]) * i / n) // CELL)
         cells.update((cx + u, cz + v) for u in range(-REACH, REACH + 1) for v in range(-REACH, REACH + 1))
+# The old town, the same outline as in src/world/ground.js
+OLD = [(-250, -20), (-70, -300), (60, -420), (250, -330), (330, -260), (440, -165), (455, -60), (420, 60), (360, 210), (270, 300), (120, 380), (-40, 380), (-110, 250), (-170, 120)]
+def in_old(x, z): return sum((a[1] > z) != (b[1] > z) and x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(OLD, OLD[1:] + OLD[:1])) % 2 == 1
+cells.update((u, v) for u in range(-13, 24) for v in range(-22, 20) if in_old((u + .5) * CELL, (v + .5) * CELL))
 near = lambda q: (int(q[0] // CELL), int(q[1] // CELL)) in cells
 
 # The reach of the route as a box in UTM metres, for passing over features far from it

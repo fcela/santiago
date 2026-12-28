@@ -45,6 +45,8 @@ export function makeMaterials(T, noise, W) {
     slate: mapped(T.slate, .4, c => c.mul(tint.rgb), 1, .4),
     paint: make({}, () => { const [c, r] = rained(tint.rgb.mul(N(uv().mul(.3)).r.mul(.16).add(.9)), float(.52), .5); return { color: c, rough: r }; }),
     wood: make({}, () => { const p = uv(), n = tex(T.wood.n, p.mul(vec2(1.4, .5))), g = tex(T.wood.c, p.mul(vec2(1.4, .5))).rgb.mul(6); const [c, r] = rained(tint.rgb.mul(clamp(g, .4, 1.6)), float(.66), .5); return { color: c, rough: r, normal: slope(n.x.mul(2).sub(1), n.y.mul(2).sub(1), .4) }; }),
+    // Clear glass seen from both sides; tint alpha is its opacity.
+    clear: make({ transparent: true, depthWrite: false }, () => ({ color: tint.rgb, rough: float(.06), alpha: tint.a })),
     iron: make({}, () => ({ color: tint.rgb, rough: float(.5), metal: float(.45) })),
     bars: make({}, () => ({ color: tint.rgb, rough: float(.5), metal: float(.45) })),
     // Railing or window grille from afar: u counts the bars, v is the height below the handrail, tint alpha half the height of the railing.

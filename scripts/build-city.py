@@ -4,6 +4,7 @@
     unzip -n data/carto/EdiPobCons.zip '*500.*' -d data/raw/city
     unzip -n data/carto/MobiUrbano.zip '*500.*' -d data/raw/city
     unzip -n data/carto/RedTransportes.zip '*500.*' -d data/raw/city
+    unzip -n data/carto/Caminos_Santiago_trazados.zip -d data/raw/city   (rename its .shp and .dbf to cam.shp and cam.dbf)
     python3 scripts/build-city.py data/raw/city
 
 Keeps what stands within 60 m of the route, in metres from Praza do Obradoiro (x east, z south):
@@ -12,14 +13,16 @@ Keeps what stands within 60 m of the route, in metres from Praza do Obradoiro (x
   bench   [x, z, angle, length]
   paint   lines painted on the roads: [x, z, x, z, ...]; the first point is repeated at the end of a closed shape
   zebra   the stripes of the zebra crossings, as closed shapes
+  ways    where the city's outline of the French Way leaves the route of world.json: [metres where it leaves, metres where it returns, [[x, z], ...]]
   chimney, skylight   by building: [x, z, height above the eaves, long side, short side, angle of the long side]
 """
-import collections, json, math, mmap, os, statistics, struct, sys
+import collections, heapq, json, math, mmap, os, statistics, struct, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1]
 WORLD = json.load(open(ROOT + '/public/world.json'))
 K = 111320 * math.cos(math.radians(42.8806))
 CELL, REACH = 20, 3
+LEAVES = [(1652, 2436), (3660, 4032)]  # metres along the route between which the city's outline takes other streets
 
 def lonlat(E, N):
     """ETRS89 / UTM zone 29N to degrees."""
@@ -35,13 +38,67 @@ def local(E, N):
     lon, lat = lonlat(E, N)
     return round((lon + 8.5456) * K, 2), round((42.8806 - lat) * 111100, 2)
 
+# The city's outline of the French Way, and the streets of the map followed inside it where it leaves the route
+def outline():
+    path = next(os.path.join(d, f) for d, _, fs in os.walk(SRC) for f in fs if f == 'cam.shp'); B = open(path, 'rb').read(); D = open(path[:-3] + 'dbf', 'rb').read()
+    head, size = struct.unpack('<HH', D[8:12]); p = 100; k = 0
+    while p < len(B):
+        n = struct.unpack('>i', B[p + 4:p + 8])[0] * 2; q = p + 8
+        if b'FRANCES' in D[head + k * size:head + (k + 1) * size]:
+            m, c = struct.unpack('<2i', B[q + 36:q + 44]); at = list(struct.unpack(f'<{m}i', B[q + 44:q + 44 + 4 * m])) + [c]; v = struct.unpack(f'<{2 * c}d', B[q + 44 + 4 * m:q + 44 + 4 * m + 16 * c]); pts = [local(v[i], v[i + 1]) for i in range(0, 2 * c, 2)]
+            return [pts[a:b] for a, b in zip(at, at[1:])]
+        p = q + n; k += 1
+EDGES = collections.defaultdict(list)  # sides of the outline by 10 m bands of z
+for r in outline():
+    for a, b in zip(r, r[1:]):
+        for v in range(int(min(a[1], b[1]) // 10), int(max(a[1], b[1]) // 10) + 1): EDGES[v].append((a, b))
+def within(x, z):
+    return sum((a[1] > z) != (b[1] > z) and x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0] for a, b in EDGES[int(z // 10)]) % 2 == 1
+def follow(leave, back_at):
+    start, end = at(leave), at(back_at); box = [min(start[0], end[0]) - 60, max(start[0], end[0]) + 60, min(start[1], end[1]) - 60, max(start[1], end[1]) + 260]; links = collections.defaultdict(list)
+    for r in WORLD['roads']:
+        p = r['p']
+        for i in range(2, len(p), 2):
+            a, b = (p[i - 2], p[i - 1]), (p[i], p[i + 1])
+            if not (box[0] < a[0] < box[1] and box[2] < a[1] < box[3]): continue
+            n = max(1, round(math.dist(a, b) / 8)); cost = sum(1 if within(a[0] + (b[0] - a[0]) * (t + .5) / n, a[1] + (b[1] - a[1]) * (t + .5) / n) else 5 for t in range(n)) / n * math.dist(a, b) + .01
+            links[a].append((b, cost)); links[b].append((a, cost))
+    names = list(links)
+    for i, a in enumerate(names):  # paths that end a few metres from another street
+        for b in names[i + 1:]:
+            if abs(a[0] - b[0]) < 12 and math.dist(a, b) < 12: links[a].append((b, math.dist(a, b) * 2 + 2)); links[b].append((a, math.dist(a, b) * 2 + 2))
+    on = [(q, n) for q in WORLD['route'] for n in names if abs(q[0] - n[0]) < .3 and abs(q[1] - n[1]) < .3]; (p, s), (q, e) = (min(on, key=lambda o: abs(o[0][2] - m)) for m in (leave, back_at)); best = {s: 0}; back = {}; todo = [(0, s)]
+    while todo:
+        c, n = heapq.heappop(todo)
+        if n == e: break
+        for m, w in links[n]:
+            if c + w < best.get(m, 9e9): best[m] = c + w; back[m] = n; heapq.heappush(todo, (c + w, m))
+    line = [e]
+    while line[-1] != s: line.append(back[line[-1]])
+    return [p[2], q[2], smooth(line[::-1])]
+def smooth(l):
+    """Drops corners that lie within 1.5 m of the straight line between their neighbours."""
+    if len(l) < 3: return l
+    a, b = l[0], l[-1]; L = math.dist(a, b) or 1; d, i = max((abs((q[0] - a[0]) * (b[1] - a[1]) - (q[1] - a[1]) * (b[0] - a[0])) / L, i) for i, q in enumerate(l[1:-1], 1))
+    return [a, b] if d < 1.5 else smooth(l[:i + 1])[:-1] + smooth(l[i:])
+def at(s):
+    for a, b in zip(WORLD['route'], WORLD['route'][1:]):
+        if b[2] >= s: t = (s - a[2]) / (b[2] - a[2]); return a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+WAYS = [follow(a, b) for a, b in LEAVES]
+
 cells = set()
-for a, b in zip(WORLD['route'], WORLD['route'][1:]):
+for a, b in [q for line in (WORLD['route'], *(w[2] for w in WAYS)) for q in zip(line, line[1:])]:
     n = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) // 10))
     for i in range(n + 1):
         cx, cz = int((a[0] + (b[0] - a[0]) * i / n) // CELL), int((a[1] + (b[1] - a[1]) * i / n) // CELL)
         cells.update((cx + u, cz + v) for u in range(-REACH, REACH + 1) for v in range(-REACH, REACH + 1))
 near = lambda q: (int(q[0] // CELL), int(q[1] // CELL)) in cells
+
+# The reach of the route as a box in UTM metres, for passing over features far from it
+O = [537000.0, 4747500.0]
+for _ in range(6): x, z = local(*O); O = [O[0] - x, O[1] + z]
+X0, X1, Z0, Z1 = (f(c[i] for c in cells) * CELL + d for i, f, d in ((0, min, -120), (0, max, 140), (1, min, -120), (1, max, 140)))
+def near_box(E0, N0, E1, N1): return E0 - O[0] < X1 and E1 - O[0] > X0 and O[1] - N1 < Z1 and O[1] - N0 > Z0
 
 def layer(name, wanted):
     """Features of a shapefile whose DESCRIPCIO is wanted: (description, points, heights)."""
@@ -56,7 +113,9 @@ def layer(name, wanted):
     p = 100; k = 0
     while p < len(B):
         size_b = struct.unpack('>i', B[p + 4:p + 8])[0] * 2; q = p + 8; t = struct.unpack('<i', B[q:q + 4])[0]
-        o = head + k * size + field[0]; what = D[o:o + field[1]].decode('utf8', 'ignore').strip(); p = q + size_b; k += 1
+        o = head + k * size + field[0]; p = q + size_b; k += 1
+        if t in (3, 5, 13, 15) and not near_box(*struct.unpack('<4d', B[q + 4:q + 36])): continue
+        what = D[o:o + field[1]].decode('utf8', 'ignore').strip()
         if what not in wanted: continue
         if t in (1, 11, 21):
             w = local(*struct.unpack('<2d', B[q + 4:q + 20]))
@@ -97,15 +156,17 @@ for what, pts, hs in layer('EdiPobCons_lin500', {'L. de fachada en edificio', 'L
             B = WORLD['buildings'][i]; y = (h + g) / 2 - B['y']
             if 2 < y < 45 and gap(B['r'][0], x, z) < .7: seen[i].append((y, L, x, z))
 route = WORLD['route']
-def off(x, z): return min(math.hypot(q[0] - x, q[1] - z) for q in dense)
-dense = [(a[0] + (b[0] - a[0]) * i / 20, a[1] + (b[1] - a[1]) * i / 20) for a, b in zip(route, route[1:]) for i in range(20)]
+def off(x, z): return min((math.hypot(q[0] - x, q[1] - z) for u in (-1, 0, 1) for v in (-1, 0, 1) for q in close.get((int(x // 80) + u, int(z // 80) + v), ())), default=99)
+dense = [(a[0] + (b[0] - a[0]) * i / 20, a[1] + (b[1] - a[1]) * i / 20) for line in (route, *(w[2] for w in WAYS)) for a, b in zip(line, line[1:]) for i in range(20)]
+close = collections.defaultdict(list)
+for q in dense: close[int(q[0] // 80), int(q[1] // 80)].append(q)
 eaves = {}
 for i, s in seen.items():
     s = [(y, L, off(x, z)) for y, L, x, z in s]; m = min(q[2] for q in s); s = sorted(q for q in s if q[2] < m + 3); half = sum(q[1] for q in s) / 2; run = 0
     for y, L, _ in s:
         run += L
         if run >= half: eaves[WORLD['buildings'][i]['id']] = round(y, 1); break
-out['eaves'] = eaves
+out['eaves'] = eaves; out['ways'] = WAYS
 
 # Road markings
 for what, pts, _ in layer('RedTransporte_lin500', {'Señaliz. Horizo. de tráfico', 'Paso Cebra', 'Pintura de vial longitudinal', 'Línea de aparcamiento'}):

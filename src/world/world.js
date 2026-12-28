@@ -10,7 +10,7 @@ export class World {
   constructor(d, t, sky, city) {
     Object.assign(this, d); this.city = city; const T = this.terrain; this.heights = Float32Array.from(t, v => v / 100 + T.zero); this.sky = sky;
     this.width = this.bounds.x1 - this.bounds.x0; this.depth = this.bounds.z1 - this.bounds.z0;
-    this.solid = new Uint8Array(this.width * CELLS * this.depth * CELLS); this.floors = []; this.reroute(); this.length = this.route.at(-1)[2];
+    this.solid = new Uint8Array(this.width * CELLS * this.depth * CELLS); this.floors = []; this.reroute(); this.lines(city.ways); this.use('main'); this.both = true;
     for (const b of d.buildings) { const t = FRONTS[b.id]; if (!t) continue; const [m, u, f = 'w'] = t.split(' '), [up, side] = u.replace('0', '').split('/'); b.look = { m, up, side, f }; if (b.k === 'block' || m[0] === '#') b.k = m[0] === '#' ? 'block' : 'house'; }
     // Eaves measured by the city; a front read from a photograph keeps room for its storeys
     for (const b of d.buildings) { const e = city.eaves[b.id]; if (!e) continue; const n = b.look?.up.length ?? 0; b.tall = b.h; if (!b.look) b.h = Math.max(2.6, e); else if (b.k === 'block') b.h = Math.max(e, 3 + n * 2.7); else b.eave = e; }
@@ -27,6 +27,15 @@ export class World {
     let R = this.route.map(p => p.slice()); for (const [x, z, X, Z] of [[2005.3, -696.9, 2005.3, -698.4], [2001, -698, 2001, -699.4], [1998, -696.2, 1998, -698.6]]) { const p = R.reduce((a, b) => Math.hypot(b[0] - x, b[1] - z) < Math.hypot(a[0] - x, a[1] - z) ? b : a); p[0] = X; p[1] = Z; }
     const i = R.findIndex(p => p[2] > 4880), j = R.findIndex(p => p[2] > 4911); R = [...R.slice(0, i), [50, -44, 0], [47.7, -43.6, 0], [24.3, -38.2, 0], ...R.slice(j)]; for (let k = 1; k < R.length; k++) R[k][2] = R[k - 1][2] + Math.hypot(R[k][0] - R[k - 1][0], R[k][1] - R[k - 1][1]); this.route = R;
   }
+  // Two lines to walk: `main`, the French Way of OpenStreetMap, and `official`, which takes the streets of the city's outline in two stretches.
+  lines(ways) {
+    const M = this.route, near = q => M.reduce((a, p, i) => Math.hypot(p[0] - q[0], p[1] - q[1]) < Math.hypot(M[a][0] - q[0], M[a][1] - q[1]) ? i : a, 0); let R = [], from = 0; this.bends = [];
+    for (const [, , l] of ways) { const i = near(l[0]), j = near(l.at(-1)); R.push(...M.slice(from, i)); const a = R.length; R.push(...l.map(p => [p[0], p[1], 0])); this.bends.push([M[i][2], M[j][2], a, R.length - 1]); from = j + 1; } R.push(...M.slice(from)); R = R.map(p => p.slice()); for (let k = 0; k < R.length; k++) R[k][2] = k ? R[k - 1][2] + Math.hypot(R[k][0] - R[k - 1][0], R[k][1] - R[k - 1][1]) : 0;
+    for (const b of this.bends) { b[2] = R[b[2]][2]; b[3] = R[b[3]][2]; } this.routes = { main: M, official: R };
+  }
+  use(k) { this.line = k; this.route = this.routes[k]; this.length = this.route.at(-1)[2]; }
+  // Metres along the line in use for metres along `main`, and back. Inside a stretch where the two differ the position is proportional.
+  from(s, back = false) { if (this.line === 'main') return s; let a = 0, b = 0; for (const [m0, m1, o0, o1] of this.bends) { const [p, q, P, Q] = back ? [o0, o1, m0, m1] : [m0, m1, o0, o1]; if (s < p) break; if (s <= q) return P + (s - p) / (q - p) * (Q - P); a = q; b = Q; } return s - a + b; }
   *cellsOf([ax, az, bx, bz]) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 20) + 1, seen = new Set(); for (let i = 0; i <= n; i++) { const k = Math.floor((ax + (bx - ax) * i / n) / 40) + ',' + Math.floor((az + (bz - az) * i / n) / 40); if (!seen.has(k)) { seen.add(k); yield k; } } }
   // Ground without raised floors, on the 5 m grid.
   ground(x, z) {
@@ -47,7 +56,9 @@ export class World {
   }
   disc(x, z, r, v = 1) { for (let a = -r; a <= r; a += .4) for (let b = -r; b <= r; b += .4) if (a * a + b * b <= r * r) { const c = this.cell(x + a, z + b); if (c >= 0) this.solid[c] = v; } }
   // Nearest point of the route: { d distance to it, s metres walked, x, z, dir heading towards the cathedral }.
+  // While the scenery is being built both lines count.
   onRoute(x, z) {
+    if (this.both) { this.both = false; const now = this.line, a = this.onRoute(x, z); this.use(now === 'main' ? 'official' : 'main'); const b = this.onRoute(x, z); this.use(now); this.both = true; return b.d < a.d ? b : a; }
     let best = { d: 1e9 }; const R = this.route;
     for (let i = 1; i < R.length; i++) { const [ax, az, s] = R[i - 1], [bx, bz, e] = R[i], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d < best.d) best = { d, s: s + (e - s) * t, x: ax + dx * t, z: az + dz * t, dir: Math.atan2(dx, dz) }; }
     return best;

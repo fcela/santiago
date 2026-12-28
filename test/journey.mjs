@@ -1,18 +1,19 @@
 // Rides the whole route with each way of travelling, collecting every stamp, up to the certificate. Needs `npm run dev` (or BASE=<url>).
-// Usage: node test/journey.mjs [folder for screenshots]. PART=foot, bike, horse or menus runs one part; without it all four run, two at a time.
+// Usage: node test/journey.mjs [folder for screenshots]. PART=foot, bike, horse, official (the other line, by bicycle) or menus runs one part; without it all five run, two at a time.
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
-const PARTS = ['foot', 'bike', 'horse', 'menus'], part = process.env.PART;
+const PARTS = ['foot', 'bike', 'horse', 'official', 'menus'], part = process.env.PART;
 if (!part) {
   const run = PART => new Promise(done => { let text = ''; const c = spawn(process.execPath, process.argv.slice(1), { env: { ...process.env, PART } }); for (const o of [c.stdout, c.stderr]) o.on('data', d => text += d); c.on('close', code => { console.log(`-- ${PART}\n${text.trim()}`); done(code); }); });
-  const left = ['foot', 'menus', 'bike', 'horse'], codes = [], lane = async () => { while (left.length) codes.push(await run(left.shift())); }; await Promise.all([lane(), lane()]); // two at a time: more copies of the game overload the graphics card
+  const left = ['foot', 'menus', 'bike', 'horse', 'official'], codes = [], lane = async () => { while (left.length) codes.push(await run(left.shift())); }; await Promise.all([lane(), lane()]); // two at a time: more copies of the game overload the graphics card
   const bad = codes.filter(c => c !== 0).length; console.log(bad ? `${bad} parts failed` : 'all passed'); process.exit(bad ? 1 : 0);
 }
 const out = process.argv[2], base = process.env.BASE || 'http://localhost:5210/', b = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-webgpu'] }); let bad = 0; const check = (ok, t) => { console.log((ok ? 'ok   ' : 'FAIL ') + t); if (!ok) bad++; };
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } }), errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text().slice(0, 300))); const shot = async n => out && p.screenshot({ path: `${out}/${n}.jpg`, type: 'jpeg', quality: 88 });
 await p.goto(base); await p.waitForSelector('body[data-ready],body[data-error]', { state: 'attached', timeout: 30000 }); check(!(await p.evaluate(() => document.body.dataset.error)), 'the game loads');
-for (const way of PARTS.slice(0, 3).filter(w => w === part)) {
-  await p.click(`#ways [data-v=${way}]`); await p.click('#starts [data-v="0"]'); await p.click('#start');
+for (const way of PARTS.slice(0, 4).filter(w => w === part)) {
+  if (way === 'official') await p.click('#lines [data-v=official]');
+  await p.click(`#ways [data-v=${way === 'official' ? 'bike' : way}]`); await p.click('#starts [data-v="0"]'); await p.click('#start');
   const r = await p.evaluate(() => { // physics only, 30 steps a second, steering towards a point ahead on the route
     const G = game.game, t = G.t, W = G.W; game.hold = true; let steps = 0, stuck = 0, worst = 0, far = 0, where = 0, mark = 0, still = 0; const seen = [];
     while (G.s < W.length - 60 && steps < 90000) { const a = W.at(Math.min(W.length, G.s + 3.5 + Math.abs(t.v) * .5)); let d = Math.atan2(a.x - t.x, a.z - t.z) - t.dir; d = Math.atan2(Math.sin(d), Math.cos(d)); t.step(1 / 30, { go: Math.abs(d) > .6 && t.v > 4 ? -1 : Math.abs(d) > 1 ? .4 : 1, turn: Math.max(-1, Math.min(1, d * 2.5)), fast: steps % 900 < 300 }); G.clock += 1 / 30; const q = W.onRoute(t.x, t.z); G.s = q.s; if (q.d > far) { far = q.d; where = Math.round(q.s); } G.stopsSeen = 0; game.ui.asked = null; G.play(0, q); if (G.near && /Stamp/.test(G.near.text)) { seen.push(G.near.text); G.near.do(); } if (q.s < mark + .5) { still++; worst = Math.max(worst, still); if (still > 240) { stuck++; const n = W.at(q.s + 4); t.place(n.x, n.z, n.dir); mark = 0; still = 0; seen.push('stuck at ' + Math.round(q.s)); } } else { mark = q.s; still = 0; } steps++; }

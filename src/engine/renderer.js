@@ -2,7 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { pass, mrt, output, normalView, velocity, vec2, vec3, vec4, float, mix, clamp, dot, smoothstep, length, screenUV, uniform, packNormalToRGB, unpackRGBToNormal, sample, positionWorld, cameraPosition, exp, normalize, max, pow, hash, renderOutput, fog, metalness, roughness, viewportSafeUV } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
-import { traa } from 'three/addons/tsl/display/TRAANode.js';
+import { traa } from './steady.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { sharpen } from 'three/addons/tsl/display/SharpenNode.js';
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
@@ -16,7 +16,7 @@ export const MOODS = {
   rain: { name: 'Galician rain', sky: 'rain', el: 42, az: 205, sun: '#dfe7ee', power: .55, env: 1.15, ex: 1, fog: '#9aa4ab', density: .0026, lamps: .5, wet: 1, back: .9 },
 };
 export class Stage {
-  constructor() { this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, .1, 6500); this.skies = {}; this.level = LEVELS.high; }
+  constructor() { this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, .2, 6500); this.skies = {}; this.level = LEVELS.high; }
   async init(holder, level = 'high') {
     this.level = LEVELS[level] || LEVELS.high; const r = this.renderer = new THREE.WebGPURenderer({ antialias: false, powerPreference: 'high-performance' }); await r.init(); r.shadowMap.enabled = true; r.toneMapping = THREE.AgXToneMapping; holder.append(r.domElement); this.resize();
     addEventListener('resize', () => this.resize());

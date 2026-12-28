@@ -7,6 +7,7 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 ## In the game
 
 - Follow the yellow arrows. Ten places on the route stamp the credencial (`E`); fountains restore stamina.
+- Two lines to follow, chosen on the start screen: the French Way as OpenStreetMap has it, along the main road of San Lázaro and Rúa dos Concheiros, and the city's official line, which takes Avenida de Fernando de Casas Novoa and Rúa da Angustia instead.
 - Greet other pilgrims (`F`), change the view (`V`), open the credencial (`C`), return to the route (`R`). `Esc` lists all keys.
 - `H`, or the button "Keys and help", lists all the keys.
 - `T` turns on turbo: three times the speed, without tiring.

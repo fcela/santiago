@@ -1,16 +1,20 @@
-// Places that stamp the credencial. `s` is the distance along the route in metres; names follow the map data.
+// Places that stamp the credencial. `s` is the distance along the main line in metres; `alt` replaces the text on the official line; names follow the map data.
 export const STOPS = [
   { s: 142, name: 'Ermida de San Marcos', place: 'Monte do Gozo', icon: 'hill', text: 'From this hill pilgrims saw the towers of the cathedral for the first time. “Gozo” means joy.' },
   { s: 1502, name: 'O Templario Peregrino', place: 'Rúa das Casas do Vento', icon: 'cross', text: 'A statue of a templar pilgrim stands where the Camino enters the city.' },
-  { s: 2302, name: 'Cruceiro de San Lázaro', place: 'San Lázaro', icon: 'cruceiro', text: 'A cruceiro is a stone cross set up beside a road. Galicia has thousands of them.' },
-  { s: 2385, name: 'Capela de San Lázaro', place: 'San Lázaro', icon: 'chapel', text: 'In the Middle Ages a hospital for people with leprosy stood here, outside the walls.' },
-  { s: 3690, name: 'Rúa dos Concheiros', place: 'Os Concheiros', icon: 'shell', text: 'Named after the concheiros, who sold scallop shells to arriving pilgrims.' },
+  { s: 2302, name: 'Cruceiro de San Lázaro', place: 'San Lázaro', icon: 'cruceiro', text: 'A cruceiro is a stone cross set up beside a road. Galicia has thousands of them.', alt: { name: 'Avenida de Fernando de Casas Novoa', icon: 'gate', text: 'Named after the architect of the Obradoiro façade, finished in the middle of the eighteenth century.' } },
+  { s: 2385, name: 'Capela de San Lázaro', place: 'San Lázaro', icon: 'chapel', text: 'In the Middle Ages a hospital for people with leprosy stood here, outside the walls.', alt: { name: 'San Lázaro', text: 'In the Middle Ages a hospital for people with leprosy stood in San Lázaro, outside the walls. Its chapel is beside the main road.' } },
+  { s: 3690, name: 'Rúa dos Concheiros', place: 'Os Concheiros', icon: 'shell', text: 'Named after the concheiros, who sold scallop shells to arriving pilgrims.', alt: { name: 'Rúa do Home Santo', icon: 'gate', text: 'The official line climbs away from Os Concheiros here, towards Rúa da Angustia.' } },
   { s: 4027, name: 'Cruceiro de San Pedro', place: 'Rúa de San Pedro', icon: 'cruceiro', text: 'From here the street runs straight towards the old town and its towers.' },
   { s: 4236, name: 'Igrexa de San Pedro', place: 'Rúa de San Pedro', icon: 'chapel', text: 'The parish church that gives its name to the street of the pilgrims.' },
   { s: 4463, name: 'Porta do Camiño', place: 'Old town', icon: 'gate', text: 'The French Way entered the walled city through this gate. The gate is gone; the name remains.' },
   { s: 4537, name: 'Santa María do Camiño', place: 'Rúa das Casas Reais', icon: 'chapel', text: 'The first church inside the walls on the French Way.' },
   { s: 4679, name: 'Praza de Cervantes', place: 'Old town', icon: 'fountain', text: 'Once the market square of the city. The bust of Cervantes stands on the fountain.' },
 ];
+for (const s of STOPS) s.own = { name: s.name, icon: s.icon, text: s.text };
+// Puts the stamps on the line in use.
+export function lay(W) { for (const s of STOPS) { Object.assign(s, s.own, W.line === 'official' ? s.alt : null); s.m = W.from(s.s); s.at = W.at(s.m); } }
+export const LINES = [['main', 'San Lázaro and Os Concheiros', 'the main road, past the chapel'], ['official', 'The city’s official line', 'Casas Novoa and Rúa da Angustia']];
 export const STARTS = [
   { s: 6, name: 'Monte do Gozo', note: '5.0 km · the whole way' }, { s: 2255, name: 'San Lázaro', note: '2.7 km · from the edge of the city' }, { s: 3640, name: 'Os Concheiros', note: '1.3 km · the street of the shell sellers' }, { s: 4440, name: 'Porta do Camiño', note: '500 m · the old town' }, { s: 4925, name: 'Praza do Obradoiro', note: 'The square · explore freely' },
 ];

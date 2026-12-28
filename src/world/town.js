@@ -1,13 +1,13 @@
 // Fronts of the old town, from photographs of 2026 on Wikimedia Commons: the house with a stepped parapet and blue joinery on
-// Travesa da Universidade, no. 7 of Rúa da Trindade, the Casa da Troia museum, the café front at the mouth of Rúa de Entremuros, and the doorway of the Mestre Mateo art school on Rúa da Virxe da Cerca.
+// Travesa da Universidade, no. 7 of Rúa da Trindade, the Casa da Troia museum, the side of no. 3 on Rúa do Franco, Casa Camilo on Rúa da Raíña, the café front at the mouth of Rúa de Entremuros, and the doorway of the Mestre Mateo art school on Rúa da Virxe da Cerca.
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { CORNICE, scale } from './baroque.js';
 import { H, arc, coping, flatter, level, on } from './chapels.js';
 import { door, railing, random, sash, surround, wall } from './houses.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, STUCCO = lin('#cdc8ba'), BLUE = lin('#24427e'), WHITE = lin('#e4e2dc'), TRIM = lin('#8f919c'), DOOR = lin('#1f4a2a'), GREEN = lin('#4f6f66'), GLASS = [.12, .15, .17, .7], IRON = lin('#1a1b1d'), BASE = lin('#858a97'), both = [-1, 1];
-const HOUSE = 193310678, SEVEN = 586412562, SCHOOL = 98005707, CAFE = 192521867, MUSEUM = 193126887, EAVE = 10.5;
-const SOUTH = [[283.5, 162], [289.9, 161.3]], WEST = [[282.9, 156.3], [283.5, 162]], NARROW = [[-80.4, 109.2], [-80.5, 105.8]], TROIA = [[184.3, -96], [179.2, -103.9]], MOUTH = [[411.1, -154.1], [421.5, -155.3]], FRONT = [[422, -37.4], [437.8, -89.2]];
+const HOUSE = 193310678, SEVEN = 586412562, SCHOOL = 98005707, CAFE = 192521867, CAMILO = 193319743, ARCHES = 193319765, MUSEUM = 193126887, EAVE = 10.5;
+const SOUTH = [[283.5, 162], [289.9, 161.3]], WEST = [[282.9, 156.3], [283.5, 162]], NARROW = [[-80.4, 109.2], [-80.5, 105.8]], TROIA = [[184.3, -96], [179.2, -103.9]], SQUARE = [[50.5, 185.1], [49.4, 191.4]], FRANCO = [[46.1, 155.3], [45.4, 162.6]], MOUTH = [[411.1, -154.1], [421.5, -155.3]], FRONT = [[422, -37.4], [437.8, -89.2]];
 export function planTown(W) {
   // Nothing stands in front of the school's steps in the photograph
   const clear = p => Math.hypot(p[0] - 432.4, p[1] + 62.7) > 4.6; W.trees = W.trees.filter(clear); W.city.bench = W.city.bench.filter(clear);
@@ -16,6 +16,8 @@ export function planTown(W) {
     if (b.id === SEVEN) { b.h = level(W, NARROW) + 5.3 - b.y; b.fit = 1; b.skip = on(NARROW); b.flush = i => i === 2; }
     if (b.id === SCHOOL) b.look = { m: 'x#c6c7c6', up: 'www', f: 'g', plain: 1 };
     if (b.id === MUSEUM) { b.h = level(W, TROIA) + 10.7 - b.y; b.fit = 1; b.skip = on(TROIA); }
+    if (b.id === CAMILO) { b.h = level(W, SQUARE) + 8.7 - b.y; b.fit = 1; b.skip = on(SQUARE); }
+    if (b.id === ARCHES) b.skip = on(FRANCO);
     if (b.id === CAFE) b.skip = on(MOUTH);
   }
 }
@@ -47,6 +49,23 @@ export function troia(B, K, W, c) {
   // Bronze plaque beside the door and the hanging sign
   f.box('metal', .62, 3.75, 0, 1.12, 4.75, .07, [.035, .06, .05, .3]); K.relief(f, .68, 3.85, 1.06, 4.6, .08, 5); K.rod(f, [3.55, 5.5, 0], [3.55, 5.5, .9], .015, 'iron', 4); f.box('iron', 3.54, 4.7, .3, 3.56, 5.45, .85, IRON, '');
   const a = f.shift(0, 0, -1.6), w = H(5.05, 11.35, 1, 1); wall(a, 'ashlar', 3.2, 6.9, 10.3, 12.7, [w], c); sash(a, w, C, R, { rows: 2 }); for (const u of [3.2, 6.86]) a.box('ashlar', u, 10.3, -3, u + .04, 12.7, 0, c, ''); a.box('trim', 2.95, 12.7, -3.2, 7.15, 12.85, .35, c, ''); a.box('roof', 2.95, 12.85, -3.2, 7.15, 12.95, .35, lin('#b0674a'), ''); railing(a, 3.4, 6.7, 11.2, .1, .5, .7);
+}
+// Rúa do Franco side of a house that also has an arcade on Rúa da Raíña: two tall arches with railings, tall windows, and a gallery on top
+export function franco(B, K, W, c) {
+  const b = W.buildings.find(q => q.id === ARCHES), y = level(W, FRANCO), f = Frame.wall(B, ...FRANCO[0], ...FRANCO[1], y).shift(0, 0, .04), L = f.length, T = b.y + b.h - y, R = random(ARCHES), up = 5, top = Math.max(7.9, T - 2.75);
+  const arches = [{ ...H(2.05, .05, 2, 3.95), arch: 1 }, { ...H(5.2, .05, 2.5, 4.3), arch: 1.25 }], two = [up, ...(top > 10.6 ? [8.1] : [])].flatMap(v => [2.05, 5.2].map(u => H(u, v, 1.15, 2.1)));
+  wall(f, 'plaster', 0, L, -1.5, T, [...arches, ...two], WHITE, { depth: .6 });
+  for (const h of arches) { const m = h.u + h.w / 2, s = h.v + h.h - h.arch; f.rect('glass', h.u, h.v, h.u + h.w, h.v + h.h, -.58, [.1, .1, .1, .9]); arc(K, f, m, s, h.w / 2 + .17, .05, .17, 16); f.box('trim', h.u - .5, s - .2, -.3, h.u + .03, s, .1, c); f.box('trim', h.u + h.w - .03, s - .2, -.3, h.u + h.w + .5, s, .1, c); for (const u of [h.u - .42, h.u + h.w]) f.box('ashlar', u, -1.5, 0, u + .42, s - .2, .05, c); for (let i = 0; i <= 12; i++) K.rod(f, [h.u + h.w * i / 12, h.v, -.12], [h.u + h.w * i / 12, 1, -.12], .01, 'iron', 4); f.box('iron', h.u, 1, -.14, h.u + h.w, 1.04, -.1, IRON, ''); }
+  for (const h of two) { sash(f, h, WHITE, R, { rows: 3, solid: .55 }); surround(f, h, c, .16, .04, false); }
+  f.box('trim', 0, top - .2, 0, L, top, .55, c, ''); f.box('paint', .1, top, 0, L - .1, top + .75, .45, WHITE, ''); f.box('glass', .14, top + .75, 0, L - .14, T - .2, .4, GLASS, ''); f.box('paint', .05, T - .25, 0, L - .05, T, .5, WHITE, ''); for (let i = 0; i <= 14; i++) { const u = .1 + (L - .2) * i / 14, k = i % 2 ? .025 : .045; f.box('paint', u - k, top, .35, u + k, T - .2, .47, WHITE, ''); } for (const v of [.35, .7]) f.box('paint', .1, top + .75 + (T - top - .95) * v, .36, L - .1, top + .79 + (T - top - .95) * v, .455, WHITE, '');
+}
+// Casa Camilo: awning over the door and the menu case, two windows in stone panels, and a balcony across three openings that starts at the first door
+export function camilo(B, K, W, c) {
+  const f = Frame.wall(B, ...SQUARE[0], ...SQUARE[1], level(W, SQUARE)).shift(0, 0, .04), L = f.length, R = random(CAMILO), C = lin('#6a3a24'), gate = H(2.95, .08, 1.15, 2.55), one = [2.8, 4.6].map(u => H(u, 4.55, 1, 1.2)), two = [H(1.2, 7.1, .85, 1.1), H(2.8, 6.42, .95, 1.8), H(4.6, 6.42, .95, 1.8)];
+  wall(f, 'plaster', 0, L, -1.5, 8.6, [gate, ...one, ...two], WHITE, { depth: .25 }); for (const h of [...one, ...two]) { sash(f, h, C, R, { rows: 3, solid: h.v === 6.42 ? .5 : 0 }); surround(f, h, c, .2, .04, false); } for (const h of one) f.box('trim', h.u - .2, h.v - .75, 0, h.u + h.w + .2, h.v, .04, c); f.box('trim', two[0].u - .2, 6.3, 0, two[0].u + 1.05, 7.1, .04, c);
+  door(f, gate, C, R); surround(f, gate, c, .18, .04, false); f.box('paint', 4, 1, 0, 5.05, 2.65, .1, C); f.rect('glass', 4.1, 1.1, 4.95, 2.4, .105, GLASS); for (const [a, b] of [[0, gate.u - .18], [gate.u + gate.w + .18, L]]) f.box('plaster', a, -1.5, 0, b, .6, .03, lin('#4b5058'));
+  f.box('trim', 1.4, 6.18, 0, L, 6.34, .75, c, ''); for (const u of [1.8, 5.75]) f.box('trim', u - .13, 5.88, 0, u + .13, 6.18, .5, c, ''); railing(f, 1.45, L - .05, 6.34, .02, .7, .98);
+  const awn = lin('#d8d3c2'); f.B.quad('paint', f.p(.1, 3.05, .95), f.p(L - .1, 3.05, .95), f.p(L - .1, 3.4, .04), f.p(.1, 3.4, .04), 0, 0, 1, 1, awn); f.box('paint', .1, 2.8, .93, L - .1, 3.05, .96, awn, ''); f.box('paint', 3.45, 3.75, 0, 4, 5, .05, lin('#5d1f24'));
 }
 // Narrow front of the café beside the mouth of Rúa de Entremuros: one window to a floor above the bar
 export function bicoca(B, K, W, c) {

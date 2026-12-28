@@ -9,8 +9,10 @@ const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b,
 // Corners on the map, north to south, then the corner block and the tower with its platform.
 const FRONT = [[31.06, 30.85], [35.76, 71.0]], BLOCK = [[47.07, 69.59], [34.18, 71.06], [35.47, 83.85], [48.37, 82.4]], PLATFORM = [[47.36, 72.51], [47.08, 69.64], [37.17, 70.82], [37.52, 73.69]], TOWER = [[47.39, 72.57], [42.47, 73.15], [43.09, 79.18], [48.01, 78.6]];
 export const CLOISTER = new Set([793961336, 793961356, 793961354, 793961337, 793961338, 793961353]), DROP = new Set([793961337, 793961338, 793961353]);
+// Wall between the north front and the chapel of A Corticela, east to west.
+const AZABACHE = [[114.39, -34.13], [104.49, -32.95]];
 // Walls of the mapped outlines that are drawn here.
-const EDGES = [[[30.7, 27.71], [32.09, 39.91]], [[32.09, 39.91], [36.5, 77.67]], [[36.5, 77.67], [53.46, 75.77]], ...BLOCK.map((p, i) => [p, BLOCK[(i + 1) % 4]])], close = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < .4;
+const EDGES = [[[30.7, 27.71], [32.09, 39.91]], [[32.09, 39.91], [36.5, 77.67]], [[36.5, 77.67], [53.46, 75.77]], AZABACHE, ...BLOCK.map((p, i) => [p, BLOCK[(i + 1) % 4]])], close = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < .4;
 export const drawn = (a, b) => EDGES.some(e => close(a, e[0]) && close(b, e[1]));
 const FLOOR = 12.6, EAVE = 16;
 function post(K, f, u, w, v0 = FLOOR + .85, v1 = EAVE - .6) { const c = K.c; f.box('trim', u - .17, v0, w - .17, u + .17, v0 + .1, w + .17, c, ''); f.lathe('trim', [[.15, .1], [.15, .16], [.125, .22], [.115, v1 - v0 - .3], [.14, v1 - v0 - .22]], u, v0, w, K.fine ? 12 : 5, c); f.box('trim', u - .24, v1 - .22, w - .15, u + .24, v1 - .08, w + .15, c, ''); f.box('trim', u - .2, v1 - .08, w - .18, u + .2, v1, w + .18, c, ''); if (K.fine) for (const s of [-1, 1]) K.rod(f, [u + s * .22, v1 - .19, w - .16], [u + s * .22, v1 - .19, w + .16], .07, 'trim', 7); }
@@ -57,4 +59,11 @@ function tower(B, K, y0) {
     g.mould('trim', scale(CORNICE, .55), -.15, l + .15, 25, c, true); for (let k = 0; k <= n; k++) K.pilaster(g, k ? k < n ? .55 + s * k : l - .3 : .3, 25.6, 29, 0, .17, .12); g.mould('trim', scale(CORNICE, .95), -.3, l + .3, 29.5, c, true); K.balustrade(g, .3, l - .3, 30.3, .15, 1.15); g.box('trim', -.35, 30.3, -.35, .3, 31.6, .35, c, ''); g.lathe('carved', [[.12, 0], [.2, .12], [.08, .25], [.24, .5], [.2, .8], [.06, 1.05], [.05, 1.25], [0, 1.4]], 0, 31.6, 0, 9, c); });
   const m = [0, 1].map(k => TOWER.reduce((s, p) => s + p[k], 0) / 4), at = t => TOWER.map(p => m.map((q, k) => q + (p[k] - q) * t)), N = 11; loop(at(.74), (g, l) => { g.rect('fine', 0, 30, l, 32.5, 0, c); }); for (let i = 0; i < N; i++) { const t = .8 - .7 * i / N, v = 32.5 + i * .66; loop(at(t), (g, l) => { g.box('trim', 0, v, -.3, l, v + .16, .04, c, ''); }); flat(at(t), v + .15); loop(at(t - .1), (g, l) => g.rect('fine', 0, v + .1, l, v + .66, 0, c)); }
   const F = new Frame(B, [m[0], y0, m[1]], [1, 0, 0], [0, 0, 1]), v = 32.5 + N * .66; flat(at(.12), v + .1); for (const [x, z] of [[-.25, -.25], [.25, -.25], [.25, .25], [-.25, .25]]) K.rod(F, [x, v, z], [0, v + 1.1, 0], .03, 'iron', 4);
+}
+// The wall beside the north front: door with pilasters and an archbishop's shield above it, two barred windows, and a balustrade with tall pinnacles.
+export function corticela(B, K, W, y0) {
+  const c = K.c, R = random(323), g = (() => { let m = 1e9; for (let i = 0; i <= 6; i++) { const t = i / 6; m = Math.min(m, W.ground(114.39 - 9.9 * t - .15, -35.4 + 1.18 * t)); } return m; })(), f = Frame.wall(B, ...AZABACHE[0], ...AZABACHE[1], g), L = f.length, H = y0 + 15 - g, k = H / 8.2, gate = { u: 7.75, v: 0, w: 1.3, h: 2.6 * k }, one = { u: 1.45, v: 3.8 * k, w: .8, h: 1.2 * k }, two = { u: 4.1, v: 3.2 * k, w: 1, h: 1.9 * k };
+  wall(f, 'ashlar', 0, L, -2, H, [gate, one, two], c, { depth: .5 }); door(f, gate, lin('#1c1d1f'), R); for (const h of [one, two]) { f.rect('glass', h.u, h.v, h.u + h.w, h.v + h.h, -.36, DARK); grid(K, f, h); surround(f, h, c, .16, .06); }
+  surround(f, gate, c, .2, .1, false); for (const u of [gate.u - .42, gate.u + 1.72]) { K.pilaster(f, u, 0, 3.3 * k, 0, .2, .16); K.pilaster(f, u, 3.6 * k, 6.6 * k, 0, .18, .1); } f.mould('trim', scale(CORNICE, .4), gate.u - .7, gate.u + 2, 3.25 * k, c, true); f.box('trim', gate.u - .05, 3.75 * k, 0, gate.u + 1.35, 6.3 * k, .07, c); K.relief(f, gate.u + .2, 4 * k, gate.u + 1.1, 5.7 * k, .08, 77);
+  f.mould('trim', scale(CORNICE, .7), 0, L, H - .55, c, true); K.balustrade(f, .3, L - .3, H + .05, .1, 1.05); for (let i = 0; i < 4; i++) K.pinnacle(f, .35 + (L - .7) * i / 3, H + .05, .1, 3, .28);
 }

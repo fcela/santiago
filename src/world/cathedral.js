@@ -5,13 +5,13 @@ import { Builder, Frame } from '../engine/geometry.js';
 import { Carver, CORNICE, scale } from './baroque.js';
 import { C, door, pairs, random, sash, wall } from './houses.js';
 import { east } from './quintana.js';
-import { CLOISTER, DROP, cloister, drawn } from './cloister.js';
+import { CLOISTER, DROP, cloister, corticela, drawn } from './cloister.js';
 import { freeze } from './city.js';
 const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b, 0]; }, IRON = lin('#1b1d1c'), GREEN = lin('#2e4a3c'), BRONZE = lin('#5c5236'), LEAD = lin('#59574c');
 export const FRONT = { x: 35.95, z: 7.5, t: [.1203, 0, .9927], n: [-.9927, 0, .1203] }, TERRACE = 9; // middle of the west front; u runs north to south
 export const toFront = (x, z) => { const a = x - FRONT.x, b = z - FRONT.z; return [a * FRONT.t[0] + b * FRONT.t[2], a * FRONT.n[0] + b * FRONT.n[2]]; };
 // Mapped parts whose street sides are drawn from photographs, in this file or in quintana.js.
-export const SEEN = new Set([793961326, 793961328, 793961324, 793961325, 793961334, 793961355, 793961357, 793961280, 793961281, 793961288, 793961329, 793961330, 793961333, ...CLOISTER]);
+export const SEEN = new Set([793961326, 793961328, 793961324, 793961325, 793961334, 793961355, 793961357, 793961280, 793961281, 793961288, 793961329, 793961330, 793961333, 793961276, 793961277, 793961307, 793961308, 793961323, ...CLOISTER]);
 export const MINE = new Set([793961278, 793961279, 637168822, 637168825, 793961331, 793961332, 794277863, 794277864, 794277865, 794277870, 794277871, 794277872, 793961282, 793961283, 793961327, 794277866]);
 // Height of the stairs and terrace above the square, or null.
 export function stairs(u, w) { const a = Math.abs(u); if (w > 0 && w <= 10 && a < 14.8) return TERRACE; if (w > 10 && w <= 13.3) { if (a < 3.5) return TERRACE; if (a < 13) return TERRACE - (a - 3.5) / 9.5 * 4.8; if (a < 16.4) return 4.2; } if (w > 13.3 && w < 16.6) { if (a > 5.5 && a < 13.4) return (a - 5.5) / 7.9 * 4.2; if (a >= 13.4 && a < 16.4) return 4.2; } return null; }
@@ -88,7 +88,7 @@ const theRest = (B, W, S, y0, fine) => rest(B, W, new Carver(B, S, fine), S, y0,
 // Nave, transepts, chapels, cloister, dome and clock tower on their mapped outlines.
 function rest(B, W, K, S, y0, fine, known) {
   const base = new Frame(B, [0, 0, 0], [1, 0, 0], [0, 0, 1]), TILE = [1, .95, .88, .3];
-  for (const c of W.cathedral) {
+  for (const m of W.cathedral) { const c = LOWER[m.id] ? { ...m, ...LOWER[m.id] } : m;
     if (MINE.has(c.id) || DROP.has(c.id) || SEEN.has(c.id) !== known) continue; const r = pairs(c.r).map(p => { const [u, w] = toFront(...p); if (w < -2.6 || Math.abs(u) > 14) return p; const k = -2.6 - w; return [p[0] + FRONT.n[0] * k, p[1] + FRONT.n[2] * k]; }), h = Math.max(c.m + 2, c.h - c.rh), y = y0 + h, lo = y0 + (c.m || -2), cx = r.reduce((s, p) => s + p[0], 0) / r.length, cz = r.reduce((s, p) => s + p[1], 0) / r.length; let long = 0, ld = [1, 0];
     for (let i = 0; i < r.length; i++) { const a = r[(i + 1) % r.length], b = r[i], f = Frame.wall(B, a[0], a[1], b[0], b[1], lo), L = f.length, H = y - lo; if (L > long) { long = L; ld = [f.t[0], f.t[2]]; } if (L < .3 || W.replaced?.(a, b) || drawn(a, b)) continue; const n = H > 7 && L > 5 ? Math.floor(L / 5.2) : 0, hs = []; for (let k = 0; k < n; k++) hs.push({ u: L * (k + .5) / n - .6, v: H * .55, w: 1.2, h: Math.min(3.4, H * .3), arch: .6 }); wall(f, 'ashlar', 0, L, 0, H, hs, S, { depth: .5 }); for (const o of hs) { f.rect('glass', o.u, o.v, o.u + o.w, o.v + o.h, -.45, [1, 1, 1, .9]); arch(f, K, o.u + .6, o.v + o.h - .6, .62, .24, .14); } if (n && fine) for (let k = 0; k <= n; k++) f.box('trim', Math.max(0, L * k / n - .45), 0, 0, Math.min(L, L * k / n + .45), H - .5, .3, S); f.mould('trim', scale(CORNICE, .7), 0, L, H - .55, S, true); if (c.rs === 'flat' && L > 2.5 && c.h > 8) { K.balustrade(f, .3, L - .3, H, .1, 1.05); if (L > 4) for (let k = 0; k <= Math.floor(L / 5); k++) K.pinnacle(f, L * k / Math.max(1, Math.floor(L / 5)), H, .1, 2, .24); } }
     const P = r.map(p => [p[0], y, p[1]]); if (c.rs === 'pyramidal') for (let i = 0; i < P.length; i++) { const a = P[(i + 1) % P.length], b = P[i], L = Math.hypot(a[0] - b[0], a[2] - b[2]); B.poly(c.tiles ? 'roof' : 'fine', [a, b, [cx, y + Math.max(1.5, c.rh), cz]], [[0, 0], [L, 0], [L / 2, 4]], c.tiles ? TILE : S); }
@@ -103,7 +103,7 @@ function rest(B, W, K, S, y0, fine, known) {
     K.band(c, 8, D, 37.3, scale(CORNICE, 1.05, 1)); K.prism(c, 8, 1, 0, 0, '', () => {}); for (let i = 0; i < 8; i++) { const f = c.turn(i * Math.PI / 4), s = (D + .55) * Math.tan(Math.PI / 8); B.poly('fine', [f.p(-s, 38.1, D + .55), f.p(s, 38.1, D + .55), f.p(0, 38.2, 0)], [[0, 0], [2 * s, 0], [s, 5]], S); }
     const n = fine ? 48 : 16, shell = Array.from({ length: 13 }, (_, i) => { const a = i / 12 * 1.34; return [4.75 * Math.cos(a), 38.9 + 5.5 * Math.sin(a)]; }); c.lathe('ashlar', [[4.95, 38.1], [4.95, 38.7], [4.75, 38.9], ...shell.slice(1)], 0, 0, 0, n, S); for (let i = 0; i < 8; i++) { const f = c.turn((i + .5) * Math.PI / 4), P = shell.map(([r, v]) => [0, v, r + .02]); for (let k = 1; k < P.length; k++) K.rod(f, P[k - 1], P[k], .17, 'trim', 6); }
     const g = c.turn(Math.PI / 8); g.lathe('trim', [[1.75, 44], [1.75, 44.4], [1.45, 44.5]], 0, 0, 0, 16, S); K.prism(g, 8, 1.2, 0, 0, '', (f, L) => { const h = { u: L / 2 - .26, v: 45, w: .52, h: 2.5, arch: .26 }; wall(f, 'fine', 0, L, 44.4, 48.2, [h], S, { depth: .2 }); f.rect('glass', h.u, h.v, h.u + .52, h.v + 2.5, -.18, [1, 1, 1, .9]); f.box('trim', -.14, 44.4, -.1, .14, 48, .22, S, ''); K.ball(f, 0, 45.1, .4, .3, 8, 1.3); }); K.band(g, 8, 1.25, 48, scale(CORNICE, .6)); g.lathe('carved', [[1.5, 48.5], [1.42, 49], [1.2, 49.6], [.8, 50.2], [.35, 50.6], [.3, 50.9], [.42, 51.1], [.2, 51.5], [.14, 52.4], [.24, 52.6], [.1, 52.8]], 0, 0, 0, fine ? 20 : 8, S); g.lathe('metal', ball(.36), 0, 53.1, 0, 12, LEAD); K.cross(c, 0, 53.4, 0, 2.2, IRON); }
-  cloister(B, K, W, y0);
+  cloister(B, K, W, y0); corticela(B, K, W, y0);
   // Glazed cap on the round chapel north of the nave
   { const c = base.shift(79.3, y0 + 30.4, -18); c.lathe('iron', [[1.7, 0], [1.7, .35]], 0, 0, 0, 12, IRON); c.lathe('glass', [[1.6, .35], [1, .9], [0, 1.15]], 0, 0, 0, 12, [1, 1, 1, .9]); }
   // Berenguela, the clock tower
@@ -114,5 +114,7 @@ function rest(B, W, K, S, y0, fine, known) {
 }
 const cor2 = scale(CORNICE, 1.25, 1.5);
 // Roofs that fall one way: [outline corners at the eave, height there, height at the top], in metres above the square.
+// The photographs show the roofs of A Corticela below the balustrade beside them, lower than on the map.
+const LOWER = { 793961277: { h: 15.6, rh: 1.6 }, 793961276: { h: 15, rh: 1.3 }, 793961308: { h: 13.4, rh: 1.4 }, 793961307: { h: 13, rh: 1.4 } };
 const LEAN = { 793961333: { eave: [[39.37, 28.99], [87.06, 23.55]], low: 21.2, high: 24.6 }, 793961336: { eave: [[30.7, 27.71], [32.09, 39.91]], low: 16, high: 21 } };
 function lean(B, r, { eave: [a, b], low, high }, y0, c) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], d = p => Math.abs((p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1]), D = Math.max(...r.map(d)), u = p => ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L, q = r.map(p => [p[0], y0 + low + (high - low) * d(p) / D, p[1]]); if (THREE.ShapeUtils.area(r.map(p => new THREE.Vector2(...p))) > 0) q.reverse(), r = r.slice().reverse(); B.poly('roof', q, r.map(p => [u(p), d(p) * Math.hypot(1, (high - low) / D)]), c); for (let i = 0; i < r.length; i++) { const j = (i + 1) % r.length, w = (p, v) => [p[0], y0 + v, p[1]]; if (d(r[i]) < .5 && d(r[j]) < .5) continue; const P = [w(r[j], low - .2), w(r[i], low - .2), q[i], q[j]]; for (const o of [P, P.slice().reverse()]) B.quad('ashlar', ...o, 0, 0, 5, 3, c.map((x, k) => k < 3 ? x * .6 : x)); } }

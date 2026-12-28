@@ -1,6 +1,6 @@
 // All surfaces. UVs of walls are metres: u along the wall, v up. `tint` holds a colour and a seed (alpha).
 import * as THREE from 'three/webgpu';
-import { Fn, abs, attribute, cameraPosition, clamp, cos, cross, dFdx, dFdy, dot, faceDirection, float, floor, fract, hash, length, max, min, mix, mod, normalLocal, normalize, normalView, positionLocal, normalWorldGeometry, positionView, positionWorld, pow, select, sin, smoothstep, step, texture, transformNormalToView, uniform, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
+import { Fn, abs, attribute, bool, fwidth, screenSize, cameraPosition, clamp, cos, cross, dFdx, dFdy, dot, faceDirection, float, floor, fract, hash, length, max, min, mix, mod, normalLocal, normalize, normalView, positionLocal, normalWorldGeometry, positionView, positionWorld, pow, select, sin, smoothstep, step, texture, transformNormalToView, uniform, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
 export const wet = uniform(0), lamps = uniform(0), clock = uniform(0), sunward = uniform(new THREE.Vector3(0, 1, 0)); // rain on surfaces, light in windows, seconds, direction of the sun
 export const tex = (s, p) => texture(s.map, p).depth(s.layer); // one surface of a texture array
 export const rgb = h => { const c = new THREE.Color(h); return vec3(c.r, c.g, c.b); };
@@ -31,6 +31,10 @@ export function makeMaterials(T, noise, W) {
     return { color: col, rough: r, normal: slope(su.add(n.x), sv.add(n.y).add(q.seed.sub(.5).mul(.05)), opt.k ?? 1), ao: openSky.mul(mix(float(1), float(.55), joint)) };
   });
   const mapped = (S, scale, f = c => c, k = 1, aged = .7) => make({}, () => { const p = uv().mul(scale), c = tex(S.c, p).rgb, n = tex(S.n, p); const [col, r] = rained(age(f(c), aged), n.b); return { color: col, rough: r, normal: slope(n.x.mul(2).sub(1), n.y.mul(2).sub(1), k) }; });
+  // Bars thinner than a pixel would come and go as the camera moves. From the distance where that begins, flat stand-ins show the share of each pixel that the bars cover.
+  const pixel = length(positionView).mul(1.1086).div(screenSize.y), thin = .016; // metres per pixel; bars are 1.6 cm wide
+  const lines = (x, w, h) => { const F = q => { const i = floor(q.add(.5)); return i.mul(h * 2).add(clamp(q.add(.5).sub(i).sub(.5 - h), 0, h * 2)); }; return F(x.add(w.mul(.5))).sub(F(x.sub(w.mul(.5)))).div(w); }; // bars at every whole number, h to each side
+  const band = (x, w, a, b) => clamp(min(x.add(w.mul(.5)), b).sub(max(x.sub(w.mul(.5)), a)).div(w), 0, 1), either = (a, b) => a.oneMinus().mul(b.oneMinus()).oneMinus(), wide = x => max(fwidth(x).mul(1.2), 1e-4);
   const M = {
     ashlar: stone(.42, .82), fine: stone(.36, 1.1, { gap: .003, edge: .006, spread: .2, rough: .3 }), trim: stone(3.2, 1.35, { gap: .003, edge: .006, spread: .16, rough: .34 }), carved: stone(9, 9, { gap: .0005, edge: .001, spread: .1, rough: .55, age: 1.1 }),
     rubble: mapped(T.rubble, .42, c => c.mul(tint.rgb).mul(3.1), 1),
@@ -42,9 +46,16 @@ export function makeMaterials(T, noise, W) {
     paint: make({}, () => { const [c, r] = rained(tint.rgb.mul(N(uv().mul(.3)).r.mul(.16).add(.9)), float(.52), .5); return { color: c, rough: r }; }),
     wood: make({}, () => { const p = uv(), n = tex(T.wood.n, p.mul(vec2(1.4, .5))), g = tex(T.wood.c, p.mul(vec2(1.4, .5))).rgb.mul(6); const [c, r] = rained(tint.rgb.mul(clamp(g, .4, 1.6)), float(.66), .5); return { color: c, rough: r, normal: slope(n.x.mul(2).sub(1), n.y.mul(2).sub(1), .4) }; }),
     iron: make({}, () => ({ color: tint.rgb, rough: float(.5), metal: float(.45) })),
+    bars: make({}, () => ({ color: tint.rgb, rough: float(.5), metal: float(.45) })),
+    // Railing or window grille from afar: u counts the bars, v is the height below the handrail, tint alpha half the height of the railing.
+    grille: make({ transparent: true, depthWrite: false }, () => { const p = uv(), wx = wide(p.x), wy = wide(p.y), h = tint.a.mul(2), rails = band(p.y, wy, float(-.018), float(.018)).add(band(p.y, wy, h.negate().add(.042), h.negate().add(.078))).mul(step(.02, h)); return { color: tint.rgb, rough: float(.5), metal: float(.45), alpha: either(lines(p.x, wx, .077), clamp(rails, 0, 1)) }; }),
+    // Window from afar, one quad for each leaf: uv from casement() in houses.js, tint the colour of the frame and the seed of the pane.
+    casement: make({}, () => { const p = uv(), cu = floor(p.x.div(4)), cv = floor(p.y.div(16)), u = p.x.sub(cu.mul(4)).sub(1), v = p.y.sub(cv.mul(16)).sub(1), wx = wide(p.x), wy = wide(p.y), tv = floor(cv.div(10)), rows = cv.sub(tv.mul(10)), a = cu.div(100), b = tv.div(100), s = tint.a;
+      const side = band(u, wx, float(-1), a).add(band(u, wx, a.oneMinus(), float(2))), ends = band(v, wy, float(-1), b).add(band(v, wy, rows.sub(b), rows.add(1))), k = either(clamp(side.add(ends), 0, 1), lines(v, wy, .03)), drawn = step(hash(s.mul(255).add(77)), .5), on = step(hash(s.mul(255).add(13)), .42), room = mix(rgb('#14130f'), mix(rgb('#8d887c'), rgb('#d8d3c6'), .5).mul(.42), drawn.mul(.75));
+      return { color: mix(room, tint.rgb.mul(.95), k), rough: mix(float(.045), float(.52), k), ao: mix(mix(openSky, float(1), .55), openSky, k), glow: rgb('#ffb45e').mul(.85).mul(on).mul(lamps).mul(1.7).mul(k.oneMinus()) }; }),
     metal: make({}, () => ({ color: tint.rgb, rough: float(.28), metal: float(.9) })),
     // Panes: dark rooms with curtains behind a reflecting surface; some are lit in the evening.
-    glass: make({}, () => { const p = uv(), s = tint.a, room = mix(rgb('#0b0d10'), rgb('#1d1a16'), N(p.mul(.2).add(s.mul(9))).r), fold = sin(p.x.mul(46).add(s.mul(30))).mul(.5).add(.5), cloth = mix(rgb('#8d887c'), rgb('#d8d3c6'), fold).mul(.42), drawn = step(hash(s.mul(255).add(77)), .5), c = mix(room, cloth, drawn.mul(.75)), on = step(hash(s.mul(255).add(13)), .42); return { color: c, rough: float(.045), metal: float(0), normal: slope(N(p.mul(.33).add(s)).r.sub(.5).mul(.05), N(p.mul(.33).add(s)).g.sub(.5).mul(.05), 1), glow: rgb('#ffb45e').mul(mix(float(.5), float(1.2), fold)).mul(on).mul(lamps).mul(1.7), ao: mix(openSky, float(1), .55) }; }),
+    glass: make({}, () => { const p = uv(), s = tint.a, room = mix(rgb('#0b0d10'), rgb('#1d1a16'), N(p.mul(.2).add(s.mul(9))).r), fold = sin(p.x.mul(46).add(s.mul(30))).mul(smoothstep(.07, .02, fwidth(p.x))).mul(.5).add(.5), cloth = mix(rgb('#8d887c'), rgb('#d8d3c6'), fold).mul(.42), drawn = step(hash(s.mul(255).add(77)), .5), c = mix(room, cloth, drawn.mul(.75)), on = step(hash(s.mul(255).add(13)), .42); return { color: c, rough: float(.045), metal: float(0), normal: slope(N(p.mul(.33).add(s)).r.sub(.5).mul(.05), N(p.mul(.33).add(s)).g.sub(.5).mul(.05), 1), glow: rgb('#ffb45e').mul(mix(float(.5), float(1.2), fold)).mul(on).mul(lamps).mul(1.7), ao: mix(openSky, float(1), .55) }; }),
     // Dark panes without curtains: cars, offices and modern shops.
     pane: make({}, () => { const p = uv(), n = N(p.mul(.21)); return { color: mix(rgb('#0c0f12'), rgb('#20262a'), n.r), rough: float(.05), metal: float(0), normal: slope(n.r.sub(.5).mul(.03), n.g.sub(.5).mul(.03), 1), ao: mix(openSky, float(1), .55) }; }),
     // Shop windows: shelves and goods behind the pane, shifted with the viewing direction.
@@ -53,6 +64,7 @@ export function makeMaterials(T, noise, W) {
     far: make({}, () => { const p = uv(), a = p.div(vec2(2.35, 3.05)), i = floor(a), f = fract(a), inX = step(.29, f.x).mul(step(f.x, .71)), inY = step(.24, f.y).mul(step(f.y, .8)), w = inX.mul(inY).mul(step(.5, tint.a)), s = hash(i.x.mul(31.7).add(i.y.mul(7.3)).add(3000)), fade = smoothstep(.25, .9, length(vec2(length(dFdx(a)), length(dFdy(a))))), k = mix(w, step(.5, tint.a).mul(.22), fade), frame = step(.25, f.x).mul(step(f.x, .75)).mul(step(.2, f.y)).mul(step(f.y, .84)).sub(inX.mul(inY)).mul(step(.5, tint.a)).mul(float(1).sub(fade)); let c = age(tint.rgb.mul(N(p.mul(.06)).r.mul(.24).add(.86)), .6); c = mix(c, c.mul(.72), frame); c = mix(c, vec3(.035, .042, .05), k); return { color: c, rough: mix(float(.9), float(.12), k), glow: rgb('#ffb45e').mul(w).mul(step(s, .3)).mul(lamps).mul(float(1).sub(fade)) }; }),
   };
   M.far.castShadowPositionNode = positionLocal.sub(normalLocal.mul(.4)); // stands behind the recessed windows of the detailed model
-  for (const [k, m] of Object.entries(M)) m.name = k; for (const k of ['roof', 'paint', 'iron', 'wood']) M[k].side = THREE.DoubleSide;
+  M.casement.maskNode = pixel.greaterThan(.028); M.bars.maskNode = pixel.lessThanEqual(thin); M.grille.maskNode = pixel.greaterThan(thin); M.bars.maskShadowNode = bool(true); M.casement.userData.shadow = M.grille.userData.shadow = false;
+  for (const [k, m] of Object.entries(M)) m.name = k; for (const k of ['roof', 'paint', 'iron', 'wood', 'bars', 'grille']) M[k].side = THREE.DoubleSide;
   return Object.assign(M, { shared: { N, tint, openSky, groundAt, slope, rained, age, make, courses, grad, T, skyTex, hTex } });
 }

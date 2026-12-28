@@ -1,7 +1,7 @@
-// TRAANode.js of three.js 0.188 (MIT licence, three.js authors) with three changes: where the depth is unchanged part of the history is kept as it is, the history is kept through a wider range of colours while
+// TRAANode.js of three.js 0.188 (MIT licence, three.js authors) with four changes: the history is read with a Catmull-Rom curve, where the depth is unchanged part of the history is kept as it is, the history is kept through a wider range of colours while
 // the picture moves little, and moving pictures take less from the newest frame. Window bars and railings thinner than a pixel flicker less.
 import { HalfFloatType, Vector2, RenderTarget, RendererUtils, QuadMesh, NodeMaterial, Node, NodeUpdateType, Matrix4 } from 'three/webgpu';
-import { float, Fn, max, texture, uniform, uv, convertToTexture, passTexture, velocity, ivec2, mix, context, OnBeforeRenderPipeline, OnAfterRenderPipeline, safeHalfFloat } from 'three/tsl';
+import { float, Fn, max, texture, uniform, uv, convertToTexture, passTexture, velocity, ivec2, mix, context, OnBeforeRenderPipeline, OnAfterRenderPipeline, safeHalfFloat, vec2, vec4 } from 'three/tsl';
 import { clipAABB, flickerReduction, sampleCurrentDepth } from 'three/addons/tsl/utils/TAAUtils.js';
 import { haltonSequence } from 'three/addons/math/Halton.js';
 import { Reprojection } from 'three/addons/utils/Reprojection.js';
@@ -466,6 +466,19 @@ class TRAANode extends Node {
 
 		const historyNode = this._historyTextureNode;
 
+		// Reads the previous picture between its pixels with a Catmull-Rom curve (nine bilinear reads), which blurs less than a bilinear read.
+		const sharpHistory = ( uvAt, size ) => {
+
+			const at = uvAt.mul( size ), mid = at.sub( 0.5 ).floor().add( 0.5 ).toVar(), f = at.sub( mid ).toVar();
+			const w0 = f.mul( f.mul( f.mul( - 0.5 ).add( 1 ) ).sub( 0.5 ) ), w1 = f.mul( f ).mul( f.mul( 1.5 ).sub( 2.5 ) ).add( 1 );
+			const w2 = f.mul( f.mul( f.mul( - 1.5 ).add( 2 ) ).add( 0.5 ) ), w3 = f.mul( f ).mul( f.mul( 0.5 ).sub( 0.5 ) ), w12 = w1.add( w2 ).toVar();
+			const P = [ mid.sub( 1 ).div( size ).toVar(), mid.add( w2.div( w12 ) ).div( size ).toVar(), mid.add( 2 ).div( size ).toVar() ], K = [ w0.toVar(), w12, w3.toVar() ];
+			let sum = vec4( 0 );
+			for ( let i = 0; i < 3; i ++ ) for ( let j = 0; j < 3; j ++ ) sum = sum.add( safeHalfFloat( historyNode.sample( vec2( P[ i ].x, P[ j ].y ) ) ).mul( K[ i ].x.mul( K[ j ].y ) ) );
+			return sum.max( 0 );
+
+		};
+
 		const resolve = Fn( () => {
 
 			const uvNode = uv();
@@ -494,7 +507,7 @@ class TRAANode extends Node {
 			// sample the current and previous colors, sanitized since a NaN or infinite value would never leave the history
 
 			const currentColor = safeHalfFloat( this.beautyNode.sample( uvNode ) );
-			const historyColor = safeHalfFloat( historyNode.sample( historyUV ) );
+			const historyColor = sharpHistory( historyUV, vec2( textureSize ) ).toVar();
 
 			// increase the weight towards the current frame under motion
 

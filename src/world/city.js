@@ -20,7 +20,7 @@ export class City {
   // Distance from a point to the square of a chunk.
   gap(c, x, z) { return Math.hypot(Math.max(0, Math.abs(c.x - x) - SIZE / 2), Math.max(0, Math.abs(c.z - z) - SIZE / 2)); }
   update(x, z, budget = 4) {
-    const t = performance.now(); if (t > (this.next || 0)) { this.next = t + 300; this.detail(x, z); for (const c of this.chunks.values()) if (c.near) { const close = this.gap(c, x, z) < 42; if (close !== c.close) { c.close = close; for (const m of c.near.children) if (/trim|iron|paint|roof/.test(m.name)) m.layers[close ? 'enable' : 'disable'](1); } } }
+    const t = performance.now(); if (t > (this.next || 0)) { this.next = t + 300; this.detail(x, z); for (const c of this.chunks.values()) if (c.near) { const close = this.gap(c, x, z) < 42; if (close !== c.close) { c.close = close; for (const m of c.near.children) if (/trim|iron|bars|paint|roof/.test(m.name)) m.layers[close ? 'enable' : 'disable'](1); } } }
     if (!this.job) { let best = null, bd = this.reach; for (const c of this.chunks.values()) { const d = this.gap(c, x, z); if (c.near && d > this.reach + 60) { this.group.remove(c.near); c.near.traverse(o => o.geometry?.dispose()); c.near = null; c.close = undefined; c.far.traverse(o => o.layers.enable(0)); } if (!c.near && d < bd) { bd = d; best = c; } } if (best) this.job = { c: best, B: new Builder(best.x, best.y, best.z), i: 0 }; }
     const J = this.job; if (!J) return false;
     while (J.i < J.c.list.length) { const b = J.c.list[J.i++]; try { house(J.B, b, this.W); } catch (e) { console.warn('building', b.id, e.message); } if (performance.now() - t > budget) return true; }

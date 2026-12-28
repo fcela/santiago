@@ -51,6 +51,7 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 - Rúa do Pombal (`src/world/pombal.js`) follows a photograph on Wikimedia Commons taken after the works of 2025: roadway, pavement, and the stone wall with a hedge below the Alameda. The ground there uses an exact cross-section of the street instead of the 5 m survey grid.
 - The retaining wall between Rúa da Virxe da Cerca and Rúa de Tras San Fiz de Solovio (`src/world/ensinanza.js`) follows a photograph on Wikimedia Commons; the two streets have their own levels.
 - Ruela das Fontiñas (`src/world/fontinas.js`): the back front of the bar and the granite gate follow two photographs on Wikimedia Commons.
+- Praza de Cervantes (`src/world/cervantes.js`): six fronts on the north and west sides follow seven photographs on Wikimedia Commons.
 - The north and east sides of the Faculty of Geography and History (`flanks` in `src/world/faculty.js`) follow photographs from the square of San Fiz and from Rúa da Ensinanza on Wikimedia Commons.
 - The five houses on the north side of Rúa das Orfas opposite the college follow a photograph on Flickr taken along the street; the number of bays of the two tall gallery houses is an estimate.
 - Porta Faxeira follows photographs on Wikimedia Commons (`src/world/faxeira.js` for the white corner house with its gallery, balcony and awnings; storeys and materials of the seven houses round it in `src/world/fronts.js`). The sides that the photographs do not show are estimates.

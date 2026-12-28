@@ -54,7 +54,7 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 - Praza de Cervantes (`src/world/cervantes.js`): six fronts on the north and west sides follow seven photographs on Wikimedia Commons.
 - Rúa da Fonte de San Miguel (`src/world/sanmiguel.js`): two houses follow frontal photographs on Wikimedia Commons.
 - Avenida de Xoán Carlos I (`src/world/carlos.js`): two fronts of the south side follow a photograph on Wikimedia Commons.
-- Some fronts of Rúa das Fontiñas were checked against photographs of shops in the business directory [Páxinas Galegas](https://www.paxinasgalegas.es/); the photographs are not included.
+- Some fronts of Rúa das Fontiñas and Rúa de San Lázaro, and the restaurant at Rúa da Ponte de San Lázaro 10 (`src/world/tangueiro.js`), were checked against photographs of shops in the business directory [Páxinas Galegas](https://www.paxinasgalegas.es/); the photographs are not included.
 - The north and east sides of the Faculty of Geography and History (`flanks` in `src/world/faculty.js`) follow photographs from the square of San Fiz and from Rúa da Ensinanza on Wikimedia Commons.
 - The five houses on the north side of Rúa das Orfas opposite the college follow a photograph on Flickr taken along the street; the number of bays of the two tall gallery houses is an estimate.
 - Porta Faxeira follows photographs on Wikimedia Commons (`src/world/faxeira.js` for the white corner house with its gallery, balcony and awnings; storeys and materials of the seven houses round it in `src/world/fronts.js`). The sides that the photographs do not show are estimates.

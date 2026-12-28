@@ -114,7 +114,7 @@ function arcaded(open, W, id) {
 }
 // Makes the arcades walkable: removes the strip behind the arches from the obstacles, puts the piers back, and gives the strip its floor level.
 // `b.cut` lists the stretches of side wall that the passage goes through, so that it runs from house to house.
-const DEEP = 2.7, PIER = .31, RISE = 4.1, bays = L => Math.max(1, Math.round(L / 3.1)), same = (x, z, u, v) => Math.hypot(x - u, z - v) < .06;
+const DEEP = 2.7, PIER = .31, RISE = 4.1, bays = (L, look) => look?.bays || Math.max(1, Math.round(L / 3.1)), same = (x, z, u, v) => Math.hypot(x - u, z - v) < .06;
 export function openArcades(W) {
   const L = W.buildings.filter(b => b.look?.arcade), level = new Map(), key = (x, z) => Math.floor(x * 2) + ',' + Math.floor(z * 2), piers = [];
   // Whether a side is free is read from the obstacles, so every neighbour has to be asked before they change
@@ -124,14 +124,14 @@ export function openArcades(W) {
     b.cut = new Map(); b.ends = [1, 1];
     for (const e of [0, 1]) { let x = e ? s.bx : s.ax, z = e ? s.bz : s.az, left = DEEP; for (let k = 0; k < 4 && left > .05; k++) { const n = b.sides.find(q => q !== s && !q.open && (e ? same(q.ax, q.az, x, z) : same(q.bx, q.bz, x, z))); if (!n) break; b.ends[e] = 0; const d = Math.min(left, n.len); b.cut.set(n, [e ? 0 : n.len - d, e ? d : n.len, y + RISE]); left -= d; x = e ? n.bx : n.ax; z = e ? n.bz : n.az; } }
     for (let u = b.ends[0] ? .3 : 0; u <= s.len - (b.ends[1] ? .3 : 0); u += .2) for (let w = 0; w <= DEEP - .2; w += .2) { const [x, z] = at(u, w), c = W.cell(x, z); if (c >= 0) { W.solid[c] = 0; level.set(key(x, z), y + .015); } }
-    const n = bays(s.len); for (let i = 0; i <= n; i++) for (const du of [-.2, 0, .2]) for (const w of [.1, .4]) piers.push(at(Math.min(s.len, Math.max(0, s.len * i / n + du)), w));
+    const n = bays(s.len, b.look); for (let i = 0; i <= n; i++) for (const du of [-.2, 0, .2]) for (const w of [.1, .4]) piers.push(at(Math.min(s.len, Math.max(0, s.len * i / n + du)), w));
   }
   for (const [x, z] of piers) { const c = W.cell(x, z); if (c >= 0) W.solid[c] = 1; }
   W.floors.push((x, z) => level.get(key(x, z)) ?? null);
 }
 // Ground floor open to the street through round arches on square piers, with the shops 2.7 m behind under a timber ceiling.
-function arcade(f, L, G, M, R, dark, wood, ends = [1, 1]) {
-  const n = bays(L), s = L / n, w = s - PIER * 2, r = Math.min(w / 2, 1.45), D = DEEP, deep = M.g.map((x, i) => i < 3 ? x * .75 : x), hs = Array.from({ length: n }, (_, i) => ({ u: s * i + .31, v: 0, w, h: Math.min(G - .32, 2.15 + r), arch: Math.min(r, w / 2) }));
+function arcade(f, L, G, M, R, dark, wood, ends = [1, 1], look) {
+  const n = bays(L, look), s = L / n, w = s - PIER * 2, r = Math.min(w / 2, 1.45), D = DEEP, deep = M.g.map((x, i) => i < 3 ? x * .75 : x), hs = Array.from({ length: n }, (_, i) => ({ u: s * i + .31, v: 0, w, h: Math.min(G - .32, 2.15 + r), arch: Math.min(r, w / 2) }));
   wall(f, 'ashlar', 0, L, 0, G, hs, M.g, { depth: .62 }); for (let i = 0; i <= n; i++) { const u = s * i, a = Math.max(0, u - .36), b = Math.min(L, u + .36), v = hs[0].h - hs[0].arch; f.box('trim', a, v - .16, -.02, b, v, .06, M.g); f.box('trim', a, 0, 0, b, .3, .06, M.g); }
   const q = f.shift(0, 0, -D), B = f.B; const back = hs.map((h, i) => { const m = h.u + w / 2, k = Math.min(w - .5, 2.1); return i % 2 || n === 1 ? { u: m - k / 2, v: .04, w: k, h: 2.65, shop: 1 } : { u: m - .6, v: .04, w: 1.2, h: 2.55 }; }); wall(q, 'ashlar', 0, L, -.4, G, back, deep); B.quad('wood', f.p(0, G - .12, -D), f.p(L, G - .12, -D), f.p(L, G - .12, -.6), f.p(0, G - .12, -.6), 0, 0, L, D, wood); for (let u = .3; u < L; u += .8) f.box('wood', u, G - .3, -D, u + .14, G - .12, -.6, wood, ''); B.quad('slabs', f.p(0, .015, 0), f.p(L, .015, 0), f.p(L, .015, -D), f.p(0, .015, -D), 0, 0, L, D, [deep[0], deep[1], deep[2], 0]);
   for (const u of [0, L]) { const P = [f.p(u, -.7, 0), f.p(u, -.7, -D), f.p(u, .015, -D), f.p(u, .015, 0)]; B.quad('slabs', ...P, 0, 0, D, .7, deep); B.quad('slabs', ...P.reverse(), 0, 0, D, .7, deep); } // steps between houses
@@ -149,9 +149,9 @@ export function house(B, b, W) {
     const cut = b.cut?.get(s); if (cut) { const c = tone(M.c, .8, .3), v = Math.min(top, cut[2] - hi); f.rect('plaster', 0, v, L, top, 0, c); if (cut[0] > .02) f.rect('plaster', 0, 0, cut[0], v, 0, c); if (cut[1] < L - .02) f.rect('plaster', cut[1], 0, L, v, 0, c); continue; }
     if (!active || top < 2.3) { f.rect(s.open ? M.m : 'plaster', 0, 0, L, top, 0, s.open ? M.c : tone(M.c, .8, .3)); continue; }
     if (church) { const n = Math.floor(L / 6.5), hs = []; if (top > 6) for (let i = 0; i < n; i++) hs.push({ u: L * (i + .5) / n - .55, v: top * .48, w: 1.1, h: Math.min(3, top * .32), arch: .55 }); if (isFront) { const d = { u: L / 2 - 1, v: 0, w: 2, h: Math.min(3.6, top * .5), arch: 1 }; for (let i = hs.length - 1; i >= 0; i--) if (Math.abs(hs[i].u + .55 - L / 2) < 1.8 && hs[i].v < d.h + .4) hs.splice(i, 1); wall(f, M.m, 0, L, 0, top * .47, [d], M.c); door(f, d, wood, R); wall(f, M.m, 0, L, top * .47, top, hs, M.c); } else wall(f, M.m, 0, L, 0, top, hs, M.c); for (const h of hs) { sash(f, h, tone(C.iron, 2), R, { m: 'iron', bar: .03, back: .2, leaves: 3, rows: 6 }); surround(f, h, M.s, .2, .05); } f.mould('trim', EAVE, -.02, L + .02, top, M.s); for (const u of [0, L]) f.box('trim', Math.max(0, u - .55), 0, 0, Math.min(L, u + .55), top - .3, .09, M.s); continue; }
-    const g = Math.min(ground - (hi - b.y) * .5, top), G = floors === 1 ? top : Math.max(2.3, Math.min(ground, top - (floors - 1) * each)), bay = modern ? 2.9 : look?.plain ? 3.6 : look ? 1.95 : 2.35 + (b.id % 7) * .07, n = Math.max(1, Math.round((L - .3) / bay)), step = L / n, holes = [], parts = []; const publicSide = s.street < 9;
+    const g = Math.min(ground - (hi - b.y) * .5, top), G = floors === 1 ? top : Math.max(2.3, Math.min(ground, top - (floors - 1) * each)), bay = modern ? 2.9 : look?.plain ? 3.6 : look ? 1.95 : 2.35 + (b.id % 7) * .07, n = isFront && look?.bays || Math.max(1, Math.round((L - .3) / bay)), step = L / n, holes = [], parts = []; const publicSide = s.street < 9;
     // ---- ground floor
-    if (isFront && b.arch) arcade(f, L, G, M, R, dark, wood, b.ends); else {
+    if (isFront && b.arch) arcade(f, L, G, M, R, dark, wood, b.ends, look); else {
     for (let i = 0; i < n; i++) { const m = step * (i + .5), r = R(), wide = Math.min(step - .5, 2.5); let kind = !publicSide ? (r < .55 ? 'w' : '') : modern ? (r < .72 ? 's' : 'g') : r < (historic(b) ? .4 : .08) ? 's' : r < .62 ? 'd' : 'w'; if (isFront && i === n >> 1 && kind !== 'd') kind = 'd'; if (look?.plain) kind = isFront && i === n >> 1 ? 'd' : 'w'; else if (look && !modern && publicSide) kind = (i + b.id) % 2 && wide >= 1.1 ? 's' : 'd'; if (kind === 's' && wide < 1.1) kind = 'd';
       const h = kind === 's' ? { u: m - wide / 2, v: .04, w: wide, h: Math.min(2.7, G - .5) } : kind === 'g' ? { u: m - wide / 2, v: .04, w: wide, h: Math.min(2.4, G - .5) } : kind === 'd' ? { u: m - .58, v: .06, w: 1.16, h: Math.min(2.55, G - .4) } : kind === 'w' ? { u: m - .48, v: 1.05, w: .96, h: Math.min(1.25, G - 1.4) } : null; if (h && h.h > .5 && h.u > .1 && h.u + h.w < L - .1) { h.kind = kind; holes.push(h); } }
     wall(f, M.base, 0, L, 0, G, holes, M.g, { reveal: M.base === 'plaster' ? 'plaster' : 'trim' });

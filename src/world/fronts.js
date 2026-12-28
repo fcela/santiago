@@ -2,7 +2,7 @@
 // Material: p white plaster, p#rrggbb coloured plaster, s granite, s#rrggbb coloured stone, x rubble stone, #rrggbb the plaster of a block of flats.
 // Storeys, one letter for each above the ground floor: w windows, d tall doors without a balcony, r tall doors behind
 // a flush rail, b a balcony for each door, B one long balcony, g glazed gallery,
-// m windows with one balcony door in the middle, 0 for a house with a ground floor only, A in first place for a ground floor on stone arches. A second set of storeys after / belongs to the other street fronts of a corner building. Frames: w white (default), g green, k dark.
+// m windows with one balcony door in the middle, 0 for a house with a ground floor only, A in first place for a ground floor on stone arches. A number at the end gives the windows (and arches) counted across the front. A second set of storeys after / belongs to the other street fronts of a corner building. Frames: w white (default), g green, k dark.
 // The photographs of Rúa dos Concheiros are from 2016; its roadway has been rebuilt since and follows the map instead.
 export const FRONTS = {
   // Rúa de San Pedro, north side, from east to west
@@ -57,7 +57,7 @@ export const FRONTS = {
   1162794641: 's dd', 1162794642: 'p w', 1162794643: 'p w', 1162794644: 'p w', 1162794645: 'p w', 1162794646: 'p w', 1162794648: 'p dB', 1162794649: 'p dB', 1162794650: 'x rB', 1162794651: 's dd', 1162794652: 'x ww', 1162794653: 'p rg', 543776202: 'p ww', 543776201: 'x b', 543776200: 's w',
   543776192: 's rr', 543776193: 's rr', 543776199: 'p rr', 543776196: 'p ww', 543776194: 'p w', 543776195: 'p rB', 543776191: 's mB', 201205497: 'p wB', 543776189: 's ww', 543776190: 's wB', 543776188: 's r', 543776187: 'p wB',
   // Rúa Nova, Travesa do Franco, A Conga, Xelmírez
-  193334535: 'x rr', 193334575: 'p www', 193334566: 's Awd', 193334567: 's Arr', 1256124430: 's Arr', 193321783: 'p Add', 193321789: 'p ArrB', 193321784: 'p ArrB', 193319769: 'p bg', 193319750: 's dg', 193319723: 'p rg', 193115451: 's b', 193115447: 's wBw', 193141453: 's dg', 193141459: 's dgg',
+  193334535: 'x rr', 193334575: 'p www', 193334566: 's Amw g 3', 193334567: 's Arr', 1256124430: 's Arr', 193321783: 'p Add', 193321789: 'p ArrB', 193321784: 'p ArrB', 193319769: 'p bg', 193319750: 's dg', 193319723: 'p rg', 193115451: 's b', 193115447: 's wBw', 193141453: 's dg', 193141459: 's dgg',
   193141462: 's bgg', 193141438: 's dgg',
   // Rúa da Troia, Abril Ares, San Xoán
   193124509: 's wgg', 193124508: 's bm', 193124502: 'p ddg', 193124505: 'p ww', 193124503: 's dd', 193124506: 'p ww', 193124500: 's dd', 193126885: 'p ww', 193126870: 'p bbg', 1273133298: 'p wm', 193126887: 'p wmw', 193131590: 's wdg', 193131585: 's dd', 193131580: 's ddB', 193126891: 'p dd',

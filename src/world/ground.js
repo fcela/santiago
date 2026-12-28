@@ -6,7 +6,7 @@ export const TILE = 120; const NEAR = 2, SIZE = 1024;
 const OLD = [[-250, -20], [-70, -300], [60, -420], [250, -330], [330, -260], [440, -165], [455, -60], [420, 60], [360, 210], [270, 300], [120, 380], [-40, 380], [-110, 250], [-170, 120]]; // the old town, paved from wall to wall
 export const oldTown = (x, z) => { let c = false; for (let i = 0, j = OLD.length - 1; i < OLD.length; j = i++) { const a = OLD[i], b = OLD[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 const CAR = /trunk|primary|secondary|tertiary|residential|unclassified|busway/;
-const WALLS = /^(R\u00faa (do Medio|da Carricova|do Campo do Forno|dos Lagartos|de Belvís|da Cruz de San Pedro|dos Loureiros|do Hospitaliño|do Espírito Santo)|Costa Vella|Travesa de San Pedro)$/;
+const WALLS = /^(R\u00faa (do Medio|do Castrón d'Ouro|da Carricova|do Campo do Forno|dos Lagartos|de Belvís|da Cruz de San Pedro|dos Loureiros|do Hospitaliño|do Espírito Santo)|Costa Vella|Travesa de San Pedro)$/;
 export class Ground {
   constructor(scene, W, M, noise) {
     this.W = W; this.group = new THREE.Group(); scene.add(this.group); this.jobs = this.plan(); this.tiles = new Map(); this.pool = []; this.queue = [];
@@ -29,6 +29,7 @@ export class Ground {
     for (const a of W.areas) if (NAME[a.k] && a.k !== 'field' && a.k !== 'wood') fill(a.r, NAME[a.k]);
     const mid = r => { const n = Math.floor(r.p.length / 4) * 2; return oldTown(r.p[n], r.p[n + 1]); }, order = r => /path|track/.test(r.k) ? 0 : /footway|steps|cycleway/.test(r.k) ? 1 : 2;
     for (const r of W.roads) if (CAR.test(r.k) && !mid(r)) line(r.p, r.w + 4.6, /sett|cobble|paving/.test(r.s) ? 'slab' : 'paver');
+    for (const r of W.roads) if (r.n === "Rúa do Castrón d'Ouro" && r.k === 'tertiary') r.s = 'sett'; // river cobbles between granite strips in the photographs
     // Paved from wall to wall: roadway, parking bays and pavements between the houses
     for (const r of W.roads) if (WALLS.test(r.n)) line(r.p, 13, 'slab');
     for (const r of [...W.roads].sort((a, b) => order(a) - order(b))) {

@@ -5,14 +5,15 @@ import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { CORNICE, scale } from './baroque.js';
 import { H, arc, coping, flatter, level, on, under } from './chapels.js';
-import { door, random, sash, surround, wall } from './houses.js';
+import { door, gallery, random, sash, surround, wall } from './houses.js';
 import { bell } from './parishes.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, FRAME = lin('#e6e4de'), GREEN = lin('#16302b'), MOSS = lin('#6f6d4c'), SIGN = lin('#b99f80'), DARK = [.04, .045, .05, .9], IRON = lin('#1a1b1d'), both = [-1, 1];
-const CHURCH = 465786169, COLLEGE = 17407141, FRONT = [[188.2, 287.4], [178.4, 289.3]], RETURN = [[178.4, 289.3], [178.7, 290.8]], STRIP = [[178.7, 290.8], [176.2, 291.2]], STREET = [[176.4, 292.2], [146.2, 311]], T = 12.3, E = 10.2;
+const CHURCH = 465786169, COLLEGE = 17407141, GLASS = 539870352, PILLARS = [[197.3, 281.5], [188.2, 287.4]], CORNER = [199.6, 275.6], FRONT = [[188.2, 287.4], [178.4, 289.3]], RETURN = [[178.4, 289.3], [178.7, 290.8]], STRIP = [[178.7, 290.8], [176.2, 291.2]], STREET = [[176.4, 292.2], [146.2, 311]], T = 12.3, E = 10.2;
 export function planOrfas(W) {
   W.trees = W.trees.filter(t => Math.hypot(t[0] - 196, t[1] - 281) > 2); // no tree stands before the church in the photographs
   for (const b of W.buildings) {
     if (b.id === CHURCH) { b.h = level(W, FRONT) + T - b.y; b.k = 'old'; b.look = { m: 's', up: 'w', f: 'w', plain: 1 }; b.fit = b.done = 1; flatter(b, 1.8); const e = [FRONT, RETURN, STRIP].map(on); b.skip = s => e.some(q => q(s)); b.flush = i => i > 1 && i < 7; }
+    if (b.id === GLASS) { b.fit = b.done = 1; b.h = level(W, PILLARS) + 15.6 - b.y; b.skip = on(PILLARS); }
     if (b.id === COLLEGE) { b.h = level(W, STREET) + E - b.y; b.k = 'old'; b.look = { m: 's', up: 'ww', f: 'w', plain: 1 }; b.fit = b.done = 1; flatter(b, 2.2); b.skip = on(STREET); }
   }
 }
@@ -62,4 +63,17 @@ export function college(B, K, W, c) {
   f.box('trim', m - 1.12, 7.35, 0, m + 1.12, 7.6, .28, c); for (const u of [-.95, -.32, .32, .95]) f.box('trim', m + u - .1, 7.45, 0, m + u + .1, 7.66, .45, c, ''); f.box('trim', m - 1.3, 7.66, 0, m + 1.3, 7.84, .62, c, ''); f.box('trim', m - 1.28, 7.84, 0, m + 1.28, 7.87, .58, MOSS, '');
   for (const s of both) { const n = 8, p = i => [m + s * (1.22 - .5 * (1 - Math.cos(Math.PI * .6 * i / n)) * .9), 7.87 + .42 * Math.sin(Math.PI * .6 * i / n)]; for (let i = 0; i < n; i++) K.rod(f, [...p(i), .3], [...p(i + 1), .3], .1, 'trim', 6); K.volute(f, m + s * .78, 8, .15, .13, s, .3); }
   const N = 18, O = Array.from({ length: N }, (_, i) => [m + Math.cos(Math.PI * 2 * i / N) * .52, 8.26 + Math.sin(Math.PI * 2 * i / N) * .34]); f.B.poly('trim', O.map(p => f.p(...p, .3)), O, c, f.n); O.forEach((p, i) => { K.rod(f, [...p, .27], [...O[(i + 1) % N], .27], .055, 'carved', 6); if (K.fine) K.ball(f, m + (p[0] - m) * 1.16, 8.26 + (p[1] - 8.26) * 1.2, .24, .07, 6); });
+}
+// Tall house with three glazed galleries over shops between stone pillars with leafy capitals
+export function pillars(B, K, W, c) {
+  const y = level(W, PILLARS), f = Frame.wall(B, ...PILLARS[0], ...PILLARS[1], y).shift(0, 0, .04), L = Math.hypot(PILLARS[1][0] - PILLARS[0][0], PILLARS[1][1] - PILLARS[0][1]), n = 5, s = L / n, R = random(GLASS), G = 5.1, T = 15.6, SHOP = lin('#23272a'), WHITE = lin('#e8e6e0'); K.c = c;
+  const holes = Array.from({ length: n }, (_, i) => H(s * (i + .5), i % 2 ? .1 : .75, s - .56, i % 2 ? 4.45 : 3.8)); wall(f, 'ashlar', 0, L, -1.5, G, holes, c, { depth: .45 });
+  holes.forEach((h, i) => { f.rect('glass', h.u, h.v, h.u + h.w, 4.6, -.36, DARK); f.box('paint', h.u, 3.02, -.36, h.u + h.w, 3.5, -.12, SHOP, ''); f.box('paint', h.u, 3.5, -.36, h.u + h.w, 3.56, -.06, SHOP, ''); for (const u of [h.u, h.u + h.w - .07]) f.box('paint', u, h.v, -.36, u + .07, 4.6, -.24, SHOP, ''); if (i % 2) for (let k = 1; k < 10; k++) f.box('iron', h.u + h.w * k / 10 - .01, .1, -.2, h.u + h.w * k / 10 + .01, 3, -.18, IRON, ''); });
+  for (let i = 0; i <= n; i++) { const u = Math.min(L - .24, Math.max(.24, s * i)); f.box('trim', u - .27, -.4, 0, u + .27, .7, .16, c); f.box('trim', u - .19, .7, 0, u + .19, 4.1, .1, c); f.box('trim', u - .24, 3, 0, u + .24, 3.12, .15, c); f.box('trim', u - .2, 4.1, 0, u + .2, 4.62, .14, c); if (K.fine) for (const q of both) { K.volute(f, u + q * .2, 4.36, .06, .11, q, .2); K.ball(f, u + q * .11, 4.24, .16, .08, 6, 1.4); } f.box('trim', u - .33, 4.62, 0, u + .33, 4.74, .3, c); }
+  f.mould('trim', scale(CORNICE, .6, .45), 0, L, 4.74, c, true); wall(f, 'ashlar', 0, L, G, T, [], c); const k = (T - G - .5) / 3; for (let i = 0; i < 3; i++) gallery(f, .12, L - .12, G + .05 + k * i, G + k * (i + 1), WHITE, R, .62);
+}
+// Scallop shell carved on the corner where Rúa das Orfas begins
+export function shell(B, K, W, c) {
+  const y = W.ground(...CORNER.map((v, i) => v + [-1.2, .5][i])), d = [.385 * .3, .92 * .3], f = Frame.wall(B, CORNER[0] - d[0], CORNER[1] - d[1], CORNER[0] + d[0], CORNER[1] + d[1], y).shift(.3, 0, 0); K.c = c;
+  f.box('trim', -.2, 2.35, -.1, .2, 3.05, .06, c); arc(K, f, 0, 2.62, .27, .1, .05, 12); for (let i = 0; i < 9; i++) { const a = Math.PI * (i + .5) / 9; K.rod(f, [0, 2.48, .1], [Math.cos(a) * .24, 2.62 + Math.sin(a) * .25, .13], .028, 'carved', 6); } for (const s of both) K.volute(f, s * .14, 2.34, .05, .09, -s, .12);
 }

@@ -14,6 +14,7 @@ export class World {
     for (const b of d.buildings) { const t = FRONTS[b.id]; if (!t) continue; const [m, u, f = 'w'] = t.split(' '), [up, side] = u.replace('0', '').split('/'); b.look = { m, up, side, f }; if (b.k === 'block' || m[0] === '#') b.k = m[0] === '#' ? 'block' : 'house'; }
     // Eaves measured by the city; a front read from a photograph keeps room for its storeys
     for (const b of d.buildings) { const e = city.eaves[b.id]; if (!e) continue; const n = b.look?.up.length ?? 0; b.tall = b.h; if (!b.look) b.h = Math.max(2.6, e); else if (b.k === 'block') b.h = Math.max(e, 3 + n * 2.7); else b.eave = e; }
+    d.barriers.push(...city.mure.map(([h, ...p]) => ({ k: 'wall', h, p })), ...city.rail.map(([h, ...p]) => ({ k: 'fence', h, p })));
     // A tree in every surveyed tree pit that has none nearby
     for (const [x, z] of city.pit) if (!d.trees.some(t => Math.abs(t[0] - x) < 4 && Math.abs(t[1] - z) < 4)) d.trees.push([x, z, 5, 0]);
     for (const b of d.buildings) if (b.k !== 'canopy') this.fill(b.r[0], 1);

@@ -33,7 +33,7 @@ export class Stage {
     if (this.level.ao) { this.ao = ao(depth, normal, this.camera); this.ao.resolutionScale = .5; this.ao.radius.value = .9; this.ao.thickness.value = 1.4; this.ao.samples.value = 12; this.ao.scale.value = 1.15; const a = this.ao.getTextureNode().sample(screenUV).r, lum = dot(color.rgb, vec3(.3, .6, .1)); c = vec4(color.rgb.mul(mix(a, float(1), clamp(lum.mul(.32), 0, .62))), 1); }
     const steady = traa(c, depth, scene.getTextureNode('velocity'), this.camera), glow = bloom(steady, .2, .75, 1.35), G = this.grade; let o = steady.rgb.add(glow.rgb);
     const q = screenUV.sub(.5), l = dot(o, vec3(.2126, .7152, .0722)); o = mix(vec3(l), o, G.sat); o = o.mul(mix(vec3(1), vec3(1.035, 1, .955), G.warm)); o = o.mul(float(1).sub(dot(q, q).mul(G.vignette).mul(1.5))); o = mix(o, vec3(1, .97, .9).mul(3), G.flash);
-    p.outputColorTransform = false; p.outputNode = sharpen(renderOutput(vec4(max(o, vec3(0)), 1)), .35);
+    p.outputColorTransform = false; p.outputNode = sharpen(renderOutput(vec4(max(o, vec3(0)), 1)), .8, true);
   }
   setLevel(k) { this.quality = k; this.level = LEVELS[k]; const s = this.sun.shadow; this.csm.maxFar = this.level.far; if (this.csm.camera) this.csm.updateFrustums(); s.needsUpdate = true; this.post.dispose?.(); this.pipeline(); this.resize(); }
   resize() { const r = this.renderer; r.setPixelRatio(Math.min(devicePixelRatio, this.level.ratio)); r.setSize(innerWidth, innerHeight); this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); if (this.csm?.camera) this.csm.updateFrustums(); }

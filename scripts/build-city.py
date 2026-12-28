@@ -13,10 +13,12 @@ Keeps what stands within 60 m of the route, in metres from Praza do Obradoiro (x
   bench   [x, z, angle, length]
   paint   lines painted on the roads: [x, z, x, z, ...]; the first point is repeated at the end of a closed shape
   zebra   the stripes of the zebra crossings, as closed shapes
+  steps   flights of outdoor steps, from the lowest: the front edge of each step as [x, z, x, z, height above the lowest]
+  mure, rail   garden walls and railings that OpenStreetMap lacks: [height, x, z, x, z, ...]
   ways    where the city's outline of the French Way leaves the route of world.json: [metres where it leaves, metres where it returns, [[x, z], ...]]
   chimney, skylight   by building: [x, z, height above the eaves, long side, short side, angle of the long side]
 """
-import collections, heapq, json, math, mmap, os, statistics, struct, sys
+import array, collections, heapq, json, math, mmap, os, statistics, struct, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1]
 WORLD = json.load(open(ROOT + '/public/world.json'))
@@ -173,13 +175,72 @@ for what, pts, _ in layer('RedTransporte_lin500', {'Señaliz. Horizo. de tráfic
     line = [q for i, q in enumerate(pts) if not i or math.dist(q, pts[i - 1]) > .02]
     if len(line) > 1: out['zebra' if what == 'Paso Cebra' and len(line) > 3 else 'paint'].append([round(v, 2) for q in line for v in q])
 
-# Chimneys and skylights, on the building under them
 def inside(r, x, z):
     k = False
     for i in range(0, len(r), 2):
         ax, az, bx, bz = r[i - 2], r[i - 1], r[i], r[i + 1]
         if (az > z) != (bz > z) and x < (bx - ax) * (z - az) / (bz - az) + ax: k = not k
     return k
+
+# Flights of steps: each front edge is joined to the next one up, a tread away and parallel to it
+def beside(q, w):
+    """Distance from a point to the segment w."""
+    dx, dz = w[2] - w[0], w[3] - w[1]; t = max(0, min(1, ((q[0] - w[0]) * dx + (q[1] - w[1]) * dz) / (dx * dx + dz * dz or 1))); return math.hypot(w[0] + dx * t - q[0], w[1] + dz * t - q[1])
+class Near:
+    """Segments by cell of 8 m."""
+    def __init__(self): self.g = collections.defaultdict(list)
+    def add(self, w, tag=None):
+        n = int(math.dist(w[:2], w[2:4]) // 4) + 1
+        for k in {(int((w[0] + (w[2] - w[0]) * i / n) // 8), int((w[1] + (w[3] - w[1]) * i / n) // 8)) for i in range(n + 1)}: self.g[k].append((w, tag))
+    def gap(self, q): return min((beside(q, w) for u in (-1, 0, 1) for v in (-1, 0, 1) for w, _ in self.g.get((int(q[0] // 8) + u, int(q[1] // 8) + v), ())), default=9)
+walked, outlines, mapped = Near(), Near(), Near()
+for line in (route, *(w[2] for w in WAYS)):
+    for a, b in zip(line, line[1:]): walked.add([a[0], a[1], b[0], b[1]])
+for b in WORLD['buildings']:
+    for r in b['r']:
+        for i in range(0, len(r), 2): outlines.add([r[i - 2], r[i - 1], r[i], r[i + 1]])
+for b in WORLD['barriers']:
+    for i in range(2, len(b['p']), 2): mapped.add(b['p'][i - 2:i + 2])
+indoors = lambda q: any(inside(WORLD['buildings'][i]['r'][0], *q) for i in grid.get((int(q[0] // CELL), int(q[1] // CELL)), ()))
+edges = []
+for what, pts, hs in layer('EdiPobCons_lin500', {'Peldaño de escaleras'}):
+    a, b = pts[0], pts[-1]; m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    if math.dist(a, b) > .7 and hs and m[0] > 185 and walked.gap(m) > 1.6 and not indoors(m): edges.append((a, b, m, sum(hs) / len(hs)))
+up = {}; below = set(); at_cell = collections.defaultdict(list)
+for i, e in enumerate(edges): at_cell[int(e[2][0]), int(e[2][1])].append(i)
+for i, (a, b, m, h) in enumerate(edges):
+    best = None; L = math.dist(a, b)
+    for u in range(-2, 3):
+        for v in range(-2, 3):
+            for j in at_cell.get((int(m[0]) + u, int(m[1]) + v), ()):
+                c, d, n, k = edges[j]; D = math.dist(m, n)
+                if j != i and .04 < k - h < .28 and .15 < D < .9 and abs((b[0] - a[0]) * (d[0] - c[0]) + (b[1] - a[1]) * (d[1] - c[1])) > .92 * L * math.dist(c, d) and (best is None or D < best[0]): best = (D, j)
+    if best and best[1] not in below: up[i] = best[1]; below.add(best[1])
+for i in range(len(edges)):
+    if i in below or i not in up: continue
+    chain = [i]
+    while chain[-1] in up and len(chain) < 80: chain.append(up[chain[-1]])
+    if len(chain) >= 3: out['steps'].append([[*edges[j][0], *edges[j][1], round(edges[j][3] - edges[i][3], 2)] for j in chain])
+
+# Garden walls and railings with no wall of OpenStreetMap beside them, away from house fronts
+T = WORLD['terrain']; ground = array.array('h', open(ROOT + '/public/terrain.bin', 'rb').read())
+def level(x, z): return ground[round((z - WORLD['bounds']['z0']) / T['step']) * T['nx'] + round((x - WORLD['bounds']['x0']) / T['step'])] / 100 + T['zero']
+for what, pts, hs in layer('EdiPobCons_lin500', {'Muro', 'Barandilla', 'Línea de balaustrada (superf)'}):
+    run = []; wall = what == 'Muro'; fine = []; tops = []
+    for (a, h), (b, g) in zip(zip(pts, hs), list(zip(pts, hs))[1:]):  # pieces of at most 3 m
+        n = max(1, math.ceil(math.dist(a, b) / 3))
+        for i in range(n): fine.append((round(a[0] + (b[0] - a[0]) * i / n, 2), round(a[1] + (b[1] - a[1]) * i / n, 2))); tops.append(h + (g - h) * i / n)
+    pts, hs = fine + [pts[-1]], tops + [hs[-1]]
+    for (a, h), (b, g) in zip(zip(pts, hs), list(zip(pts, hs))[1:]):
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        free = m[0] > 185 and min(walked.gap(q) for q in (a, m, b)) > 1.8 and outlines.gap(m) > .8 and mapped.gap(m) > (2 if wall else 1) and not indoors(m)
+        if free: run += [] if run else [*a]; run += [*b]
+        if run and (not free or b is pts[-1]):
+            tall = statistics.median(hs) - statistics.median(level(run[i], run[i + 1]) for i in range(0, len(run), 2))
+            if sum(math.dist(run[i - 2:i], run[i:i + 2]) for i in range(2, len(run), 2)) > 1.5 and (not wall or .3 < tall < 4): out['mure' if wall else 'rail'].append([round(min(2.4, tall), 1) if wall else 1, *run])
+            run = []
+
+# Chimneys and skylights, on the building under them
 roofs = {'chimney': collections.defaultdict(list), 'skylight': collections.defaultdict(list)}
 def on_roof(kind, x, z, y, long, short, angle):
     for i in grid.get((int(x // CELL), int(z // CELL)), ()):

@@ -3,7 +3,7 @@
 // x, z: middle of the street front on the map; h: eave above the street; wall: its colour. g: height of the ground floor; G: its openings from left to right,
 // "type.position:width#colour" with the position as a share of the front; gc: its colour if it differs. Types: G garage, M metal gate with a grille above,
 // R roller shutter, D door, d glazed door, W window, B window with bars, S shop window, O dark opening. U: one entry for each floor above, "type count:width"; types: w window, r tall window behind a rail,
-// b tall window with a balcony, 0 none. t: colour of the painted bands round the openings, "s" for granite; f: colour of the joinery; p: [height, colour] of the base.
+// b tall window with a balcony, 0 none; several letters give the bays one by one, as in "wbw". t: colour of the painted bands round the openings, "s" for granite; f: colour of the joinery; p: [height, colour] of the base.
 // y: glazed galleries [from, to, first floor, last floor, colour], from and to as shares of the front; j: metres the upper floors stand out; a: other strips of colour or stone [u0, u1, v0, v1, colour, material].
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
@@ -32,7 +32,7 @@ function house(B, K, W, c, id, e, top, color, o) {
   // Floors above
   const U = o.U || [], F = o.j ? f.shift(0, 0, o.j) : f, k = U.length, S = k ? (H - g) / k : 0, holes = [], hung = o.y || [], hid = (u, i) => hung.some(([a, b, p, q]) => u > a * L - .3 && u < b * L + .3 && i >= p && i <= q);
   if (o.j) { f.box('trim', 0, g - .12, -.1, L, g, o.j, c, ''); for (const u of [0, L - .04]) f.box(mat, u, g, 0, u + .04, H, o.j, wc, ''); }
-  U.forEach((s, i) => { const [, t, m, w] = /^([a-z0])(\d*)(?::([\d.]+))?$/.exec(s), N = +m || 0, wide = +(w || 1), v = g + i * S; for (let q = 0; q < N; q++) { const u = (o.at?.[i]?.[q] ?? (q + .5) / N) * L; if (!hid(u, i)) holes.push({ t, u: u - wide / 2, w: wide, v: v + (t === 'w' ? Math.min(.95, S * .33) : .12), h: t === 'w' ? Math.min(1.35, S * .52) : Math.min(2.15, S * .8) }); } });
+  U.forEach((s, i) => { const [, ts, m, w] = /^([a-z0]+)(\d*)(?::([\d.]+))?$/.exec(s), N = ts.length > 1 ? ts.length : +m || 0, wide = +(w || 1), v = g + i * S; for (let q = 0; q < N; q++) { const t = ts[q] || ts[0], u = (o.at?.[i]?.[q] ?? (q + .5) / N) * L; if (!hid(u, i)) holes.push({ t, u: u - wide / 2, w: wide, v: v + (t === 'w' ? Math.min(.95, S * .33) : .12), h: t === 'w' ? Math.min(1.35, S * .52) : Math.min(2.15, S * .8) }); } });
   wall(F, mat, 0, L, g, H, holes, wc, { depth: .16, ...(band ? { reveal: 'plaster', rc: band } : {}) });
   for (const h of holes) { bands(F, h, .14, h.t === 'w'); sash(F, h, fc, R, { rows: h.t === 'w' ? 2 : 3, back: .12 }); if (h.t === 'r') railing(F, h.u + .01, h.u + h.w - .01, h.v + .03, -.03, .05, .95, IRON, .13); if (h.t === 'b') { const p = band || c, q = band ? 'plaster' : 'trim'; F.box(q, h.u - .3, h.v - .14, 0, h.u + h.w + .3, h.v, .5, p, ''); railing(F, h.u - .27, h.u + h.w + .27, h.v, .02, .46, .92, IRON, .12); } }
   for (const [a, b, p, q, col, deep] of hung) for (let i = p; i <= q; i++) gallery(F, a * L + .03, b * L - .03, g + i * S + (i === p ? .1 : 0), g + (i + 1) * S - .08, lin(col || PAINT), R, deep ?? .45);

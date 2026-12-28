@@ -6,7 +6,7 @@ import { H, flatter, level, on, plane } from './chapels.js';
 import { door, gallery, railing, random, sash, surround, wall } from './houses.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = lin('#e6e5e0'), PLASTER = lin('#e4e2dc'), CREAM = lin('#cfc8b4'), WOOD = lin('#4a2f22'), DARK = [.05, .06, .065, .85];
 const ID = 193113668, WEST = [[-33.8, 353.5], [-31.9, 358.4]], SOUTH = [[-31.9, 358.4], [-23.2, 357.5]], ANGLE = [[-23.2, 357.5], [-18.4, 354.9]], EAVE = 11.9;
-const STEP = { 485422545: 3.75, 193113666: 2.8, 193113659: 3.2, 619252385: 3.3 }; // width of a window bay on the west side, where it differs from the usual one
+const STEP = { 99091147: 3.7, 485422545: 3.75, 193113666: 2.8, 193113659: 3.2, 619252385: 3.3 }; // width of a window bay on the west side, where it differs from the usual one
 export function planFaxeira(W) { for (const b of W.buildings) if (STEP[b.id] && b.look) b.look.step = STEP[b.id]; else if (b.id === ID) { b.h = level(W, SOUTH) + EAVE - b.y; b.fit = b.done = 1; b.look = { m: 'p#e4e2dc', up: 'www', f: 'w' }; flatter(b, 1.5); const e = [WEST, SOUTH, ANGLE].map(on); b.skip = s => e.some(q => q(s)); } }
 // Ruela de Entrecercas behind the houses: a high rendered garden wall, a house end without windows, and white backs with granite frames
 const BLIND = 193115456, LANE = [[-26.4, 337.4], [-23.3, 342.8], [-20.4, 346.9], [-17.6, 350.4]], GREY = lin('#9f9c93');

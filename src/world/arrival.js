@@ -9,6 +9,7 @@ const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b,
 const FOREST = 17195420, ONE = 97262909, EAVE = 8.8, RIDGE = 11.7, LOWER = 5.35, GABLE = 7;
 const WEST = [[2150.34, -701.09], [2158.87, -700.16]], MIDDLE = [[2158.96, -701.13], [2173.09, -699.34]], EAST = [[2172.92, -698.3], [2180.98, -697.27]], END = [[632.33, -73.58], [632.54, -69.12]], SIDE = [[640.21, -75.28], [632.33, -73.58]];
 export function planArrival(W) {
+  W.trees = W.trees.filter(t => Math.hypot(t[0] - 631, t[1] + 73) > 1); // no tree stands before the gabled corner house in its photograph
   for (const b of W.buildings) {
     if (b.id === FOREST) { b.h = EAVE; b.fit = 1; flatter(b, 2.7); b.look = { m: 'p#e4e2dc', up: 'w', f: 'w', plain: 1, even: 1 }; const e = [WEST, MIDDLE, EAST].map(on); b.skip = s => e.some(q => q(s)); b.flush = i => [2, 4, 6].includes(i); }
     if (b.id === ONE) { b.h = LOWER; b.fit = 1; b.look = { m: 'p#e4e2dc', up: 'w', f: 'w', home: 1, plain: 1, even: 1 }; const e = [END, SIDE].map(on); b.skip = s => e.some(q => q(s)); b.flush = i => i === 2 || i === 0; const v = b.roof.v; [632.43, -71.35, GABLE - LOWER, 640.77, -71.37, GABLE - LOWER].forEach((q, i) => { v[12 + i] = q; }); b.roof.p = [[0, 5, 4, 3], [2, 4, 5, 1]]; }

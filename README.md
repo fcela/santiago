@@ -25,8 +25,28 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 - The front of the chapel of San Lázaro, about 25 house fronts around it and the lane lines of its main road follow photographs from 2016.
 - Street lamps, wall lanterns, bollards, benches, litter bins, tree pits and manhole covers within 60 m of the route stand where the 1:500 base map of the Concello de Santiago de Compostela has them, and about 1,300 buildings have their eaves at the height measured there. The chimneys and skylights of those buildings, and the lane lines, arrows, parking bays and zebra crossings of the roads, come from the same map; chimney heights are adjusted to the slope of the roof in the game. Outdoor steps, and garden walls and railings missing from OpenStreetMap, are there too; their heights are fitted to the ground of the game. The designs of the lamps, benches and bins are generic. `scripts/build-city.py` makes `public/city.json` from the map archives, which are not in the repository.
 - The house fronts of Rúa de San Pedro, of most of the wide part of Rúa dos Concheiros, of Acibechería, and of most of Casas Reais and Praza de Cervantes (material or colour, storeys, galleries, balconies and frame colour) were read from street photographs, for part of Concheiros from the front photographs of the Spanish Cadastre (Dirección General del Catastro), and for the upper part of San Pedro, Praza de Salvador Parga and part of Casas Reais, Cervantes and Inmaculada from the building catalogue and street elevations of the city's 1997 plan for the historic centre (Plan Especial PE-1, Concello de Santiago de Compostela, published by the Xunta de Galicia in [SIOTUGA](https://siotuga.xunta.gal/siotuga/)). They are listed in `src/world/fronts.js`. Their ground floors, shops and signs are invented.
+- Most of the other house fronts of the old town were read from the drawings and photographs of the same 1997 catalogue. `src/world/fronts.js` lists about 800 fronts in all, from every source. Casa do Deán, Casa da Balconada, Casa da Parra and its neighbour, Santa María Salomé, San Miguel dos Agros and the Casa Gótica were drawn from photographs, most of them also from those elevations (`src/world/manors.js`, `src/world/parra.js`, `src/world/parishes.js`, `src/world/gotica.js`).
 - All other buildings have a mapped outline, but their windows, colours and shops are estimates. These are the grey blocks.
 - Many street lamps, the waymarks and the two bronze pilgrims of Monte do Gozo are placed by rule, not from a survey.
+
+## Sources and credits
+
+Official data used in the game:
+
+- **Concello de Santiago de Compostela**, 1:500 base map, 2023 edition, from the city's [Xeoportal](https://xeoportal.santiagodecompostela.gal/xeoportal/) (CC BY 4.0). From its layers of buildings, street furniture and transport come the positions of lamps, bollards, benches, bins, chimneys, skylights, steps, walls, railings and road markings, and the heights of the eaves; its layer of the Ways of St James gives the official line of the French Way. The game holds a reduced version, `public/city.json`.
+- **Instituto Geográfico Nacional**, terrain and surface elevation models (CC BY 4.0 scne.es): the ground, and the heights of buildings and trees.
+
+Official documents consulted for the look of the buildings, not included in the game:
+
+- **Plan Especial de Protección e Rehabilitación da Cidade Histórica (PE-1)**, Concello de Santiago de Compostela, 1997: its building catalogue, with a photograph and an elevation of each house, and its street elevations, published by the **Xunta de Galicia** in [SIOTUGA](https://siotuga.xunta.gal/siotuga/).
+- **Dirección General del Catastro**: front photographs of part of Rúa dos Concheiros.
+
+Other sources:
+
+- **OpenStreetMap** contributors (ODbL 1.0): streets, building outlines and everything else on the map.
+- Photographers of **Wikimedia Commons**, **Panoramax** and **Mapillary**, whose pictures were used to check the buildings. No photograph is included in the game.
+
+Licences of data, models and textures: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Development
 
@@ -35,5 +55,3 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 - `src/engine`: renderer, geometry builder, textures. `src/world`: ground, buildings, cathedral, palaces, plants, street furniture. `src/actors`: people, horse, bicycle. `src/game`: movement, camera, interface, sound.
 - `scripts/fetch-data.mjs` downloads the map and elevation data to `data/raw`, `scripts/build-world.mjs` and `scripts/build-skyvis.mjs` turn it into the files in `public`. `scripts/fetch-textures.py` and `scripts/bake` prepare textures, figures and trees.
 - `node test/shot.mjs <folder> name:day:@4300` takes a screenshot 4,300 m along the route.
-
-Licences of data and models: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

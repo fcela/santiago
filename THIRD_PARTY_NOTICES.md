@@ -11,7 +11,7 @@ The MIT licence in `LICENSE` covers this project's own code. The items below kee
 | Microsoft Rocketbox avatars, horse and animations | `public/actors/` | MIT, text below. Textures converted, animations resampled; the horse gets a finer mesh, hair, eyes and saddlebags in `src/actors/coat.js`. |
 | ez-tree by Daniel Greenheck | `public/trees/` | MIT, text below. Generated models and leaf images. |
 | three.js | bundled in the build; `src/engine/steady.js` is a modified copy of its `TRAANode.js` | MIT, text below. |
-| Photographs used as reference, not included: [Wikimedia Commons](https://commons.wikimedia.org) and [Panoramax](https://panoramax.fr) contributors | proportions in `src/world/cathedral.js` and `src/world/palaces.js` | Measurements and colours were read from the photographs. No photograph or part of one is distributed. |
+| Photographs used as reference, not included: [Wikimedia Commons](https://commons.wikimedia.org), [Panoramax](https://panoramax.fr) and [Mapillary](https://www.mapillary.com) contributors | proportions and colours of the buildings in `src/world` | Measurements and colours were read from the photographs. No photograph or part of one is distributed. |
 | Documents used as reference, not included: Plan Especial de Protección e Rehabilitación da Cidade Histórica (PE-1), Concello de Santiago de Compostela, from SIOTUGA, Xunta de Galicia; front photographs of the Dirección General del Catastro | house fronts in `src/world/fronts.js` | [SIOTUGA](https://siotuga.xunta.gal/siotuga/avisolegal): reuse allowed with the source cited. |
 
 ## Microsoft Rocketbox

@@ -12,6 +12,7 @@ import { froitoso, planFroitoso } from './froitoso.js';
 import { balconada, dean, planManors, pomas } from './manors.js';
 import { parra, parra2, planParra } from './parra.js';
 import { miguel, planParishes, salome } from './parishes.js';
+import { gotica, planGotica } from './gotica.js';
 import { freeze } from './city.js';
 const lin = (h, a = .45) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = lin('#dcdad2'), GREEN = lin('#23402f'), IRON = lin('#17181a'), BLUE = lin('#3f5866'), DARK = [.03, .03, .03, .9];
 const HALL = 193316501, ANIMAS = 43776955, PINARIO = 2601597, BIEITO = 39253497, CAMINO = 96981828, FONDEVILA = 541432340, LAZARO = 158258820, ANGUSTIA = 96960102, REAIS = 99091169, PAZO = [537852585, 794409643, 794409641], near = (x, z, p) => Math.hypot(x - p[0], z - p[1]) < .6;
@@ -20,7 +21,7 @@ const TOWERS = [[[133.39, -92.82], [141.86, -94.22], [140.59, -102.58], [132.12,
 const FONTE = [249.5, -59.5];
 const base = (W, [a, b]) => { let m = 1e9; for (let i = 0; i <= 8; i++) { const x = a[0] + (b[0] - a[0]) * i / 8, z = a[1] + (b[1] - a[1]) * i / 8, l = Math.hypot(b[0] - a[0], b[1] - a[1]); m = Math.min(m, W.ground(x - (b[1] - a[1]) / l * 1.5, z + (b[0] - a[0]) / l * 1.5)); } return m; };
 export function plan(W) {
-  planColleges(W); planFonseca(W); planFroitoso(W); planManors(W); planParra(W); planParishes(W);
+  planColleges(W); planFonseca(W); planFroitoso(W); planManors(W); planParra(W); planParishes(W); planGotica(W);
   const is = e => s => near(s.ax, s.az, e[0]) && near(s.bx, s.bz, e[1]);
   for (const b of W.buildings) {
     if (b.id === HALL) { b.h = base(W, EDGE.hall) + 15.4 - b.y; b.skip = is(EDGE.hall); b.look = { m: 's', up: 'www', f: 'w', plain: 1 }; b.fit = 1; }
@@ -38,7 +39,7 @@ export function plan(W) {
   }
 }
 export function landmarks(scene, W, M) {
-  const out = []; for (const [part, x, z, stone] of [[hall, 247, -69, '#a3987f'], [animas, 306, -111, '#8d887c'], [reais, 368, -137, '#8f8676'], [lazaro, 2091, -670, '#8a7d66'], [angustia, 810, -188, '#8f8672'], [fondevila, 326, -112, '#8b7e67'], [camino, 372, -114, '#a08e6e'], [bieito, 288, -50, '#938a76'], [pinario, 107, -96, '#9a8c74'], [north, 93, -31, '#94866e'], [fountain, ...FONTE, '#8f8672'], [mezonzo, 782.8, -192, '#97907f'], [xerome, 6, 60, '#958a76'], [fonseca, 30, 130, '#a89a80'], [froitoso, -88, -10, '#8f8775'], [dean, 116, 102, '#a09783'], [pomas, 177, 139, '#a08f72'], [parra, 163, -32, '#a19580'], [parra2, 149, -29, '#9c8a6e'], [balconada, 179, 121, '#a08c6e'], [salome, 160, 236, '#a39272'], [miguel, 208, -166, '#948a74']]) { const B = new Builder(x, W.ground(x, z), z); part(B, new Carver(B, lin(stone), true), W, lin(stone)); const g = B.build(M); scene.add(g); freeze(g); out.push({ g, x, z, on: null }); }
+  const out = []; for (const [part, x, z, stone] of [[hall, 247, -69, '#a3987f'], [animas, 306, -111, '#8d887c'], [reais, 368, -137, '#8f8676'], [lazaro, 2091, -670, '#8a7d66'], [angustia, 810, -188, '#8f8672'], [fondevila, 326, -112, '#8b7e67'], [camino, 372, -114, '#a08e6e'], [bieito, 288, -50, '#938a76'], [pinario, 107, -96, '#9a8c74'], [north, 93, -31, '#94866e'], [fountain, ...FONTE, '#8f8672'], [mezonzo, 782.8, -192, '#97907f'], [xerome, 6, 60, '#958a76'], [fonseca, 30, 130, '#a89a80'], [froitoso, -88, -10, '#8f8775'], [dean, 116, 102, '#a09783'], [pomas, 177, 139, '#a08f72'], [parra, 163, -32, '#a19580'], [parra2, 149, -29, '#9c8a6e'], [balconada, 179, 121, '#a08c6e'], [gotica, 226, -167, '#9c8f74'], [salome, 160, 236, '#a39272'], [miguel, 208, -166, '#948a74']]) { const B = new Builder(x, W.ground(x, z), z); part(B, new Carver(B, lin(stone), true), W, lin(stone)); const g = B.build(M); scene.add(g); freeze(g); out.push({ g, x, z, on: null }); }
   return { parts: out, update(x, z) { for (const o of out) { const d = Math.hypot(o.x - x, o.z - z), v = d < 420, c = d < 90; if (v !== o.g.visible) o.g.visible = v; if (c !== o.on) { o.on = c; for (const m of o.g.children) m.layers[c ? 'enable' : 'disable'](1); } } } };
 }
 const front = (B, W, e, w = 0) => { const f = Frame.wall(B, ...e[0], ...e[1], base(W, e)); if (!w) return f; const g = f.shift(0, 0, w); g.length = f.length; return g; };

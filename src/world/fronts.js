@@ -89,4 +89,6 @@ export const FRONTS = {
   193120295: 'p rr w 2', 1273133297: 'p dd w 4', 193120294: 'p wdd w 3', 1234643636: 'p ww w 3', 539527176: 'p bbb/www w 2', 193327473: 's wm w 3', 193327493: 'p bbg w 4', 193327467: 'p bb w 3', 193327487: 'p wwB w 3', 193327482: 's dwg w 2', 193327469: 'p rr w 3', 193327463: 's wwg w 3', 193124507: 's wwmg w 3', 193124504: 's wm w 3', 193131583: 'p ddg w 3', 193131591: 'p wmmg w 3', 193131582: 'p rrg w 2', 193131584: 's ww w 2', 193131586: 'p ww w 2', 193131576: 's www w 3', 193131581: 's wBw w 3', 1273133300: 's wdg w 3', 193316556: 'p ww w 2', 193316552: 'p www w 3', 626039038: 'p ddB w 2', 539112480: 's rrg w 3', 539112475: 's wmw w 3', 193117484: 's www w 2', 193117481: 's dgg w 2', 193117483: 's wmg w 3', 193117489: 's rg w 2', 193117494: 's dBw w 3', 504893055: 's w',
   // Aller Ulloa, Rúa do Medio, Home Santo and Avenida de Lugo, from open street photographs
   539822348: 's dBg', 98005702: 's wgg', 97404863: 'p ww', 189605707: '#e4e4df wwww', 189605746: '#5d6167 wwwww', 99016199: '#9ea3a2 wwww',
+  // Museum buildings behind the Casa Gótica, from photographs
+  1234643631: 'p www w 2', 1234643630: 'p wwww w 5',
 };

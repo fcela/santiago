@@ -9,16 +9,16 @@ const ID = 2600248, A = [263.55, 174.3], Z = [268.45, 226.95], TOP = 20, STEP = 
 const H = (u, v0, v1, w, arch) => ({ u: u - w / 2, v: v0, w, h: v1 - v0, arch }), level = W => W.ground(259.4, 202) + .04;
 export function planFaculty(W) {
   const f = Frame.wall(null, ...A, ...Z, 0), L = f.length, m = L / 2, y = level(W), at = (x, z) => [(x - A[0]) * f.t[0] + (z - A[1]) * f.t[2], (x - A[0]) * f.n[0] + (z - A[1]) * f.n[2]];
-  for (const b of W.buildings) if (b.id === ID) { b.h = y + TOP - b.y; b.look = { m: 's', up: 'ww', f: 'k', plain: 1 }; b.fit = b.done = 1; const on = (x, z) => { const [u, w] = at(x, z); return u > -.8 && u < L + .8 && Math.abs(w) < 1.7; }; b.skip = s => on(s.ax, s.az) && on(s.bx, s.bz); }
+  for (const b of W.buildings) if (b.id === ID) { b.h = y + TOP - b.y; b.look = { m: 's#a59b84', up: 'ww', f: 'k', plain: 1 }; b.fit = b.done = 1; const on = (x, z) => { const [u, w] = at(x, z); return u > -.8 && u < L + .8 && Math.abs(w) < 1.7; }; b.skip = s => on(s.ax, s.az) && on(s.bx, s.bz); }
   // The steps and the floor of the portico can be walked on; column bases and the pedestals beside the steps are solid
   W.floors.push((x, z) => { const [u, w] = at(x, z); return Math.abs(u - m) < 4.3 && w > 0 && w < 2.3 + FLIGHT ? y + STEP * Math.min(1, Math.ceil((2.3 + FLIGHT - w) / FLIGHT * N) / N) : null; });
   for (let u = m - 7.4; u < m + 7.4; u += .25) for (let w = 0; w < 2.3 + FLIGHT; w += .25) { const p = f.p(u, 0, w), c = W.cell(p[0], p[2]), d = Math.abs(u - m); if (c >= 0) W.solid[c] = w < .1 || (w < 2.2 && (d > 4.4 || (d > 1.8 && d < 3.5 && w > .3))) || (w >= 2.2 && w < 5.3 && d > 4.3 && d < 6.2) ? 1 : 0; }
 }
-const dentils = (f, u0, u1, v, w, c) => { const n = Math.round((u1 - u0) / .26); for (let i = 0; i < n; i++) f.box('trim', u0 + (u1 - u0) * (i + .2) / n, v, w, u0 + (u1 - u0) * (i + .8) / n, v + .17, w + .13, c); };
+export const dentils = (f, u0, u1, v, w, c) => { const n = Math.round((u1 - u0) / .26); for (let i = 0; i < n; i++) f.box('trim', u0 + (u1 - u0) * (i + .2) / n, v, w, u0 + (u1 - u0) * (i + .8) / n, v + .17, w + .13, c); };
 const cornice = (f, u0, u1, v, w, c) => { f.box('trim', u0, v, 0, u1, v + .22, w + .06, c); f.box('trim', u0, v + .22, 0, u1, v + .3, w + .1, c); f.box('trim', u0, v + 1.05, 0, u1, v + 1.25, w + .08, c); dentils(f, u0, u1, v + 1.25, w + .08, c); };
 const ionic = (K, f, u, v, w, r, d, c) => { f.box('trim', u - r, v - .18, w - d, u + r, v, w + .1, c); for (const s of both) K.volute(f, u + s * r * .95, v - .62, w - d * .5, .24, s, d * .5 + .12); f.box('trim', u - r * 1.25, v - .16, w - d, u + r * 1.25, v, w + .16, c, ''); for (let i = 0; i < 5; i++) K.ball(f, u + (i - 2) * r * .32, v - .3, w + .06, .075, 6); };
 const pilaster = (K, f, u, v0, v1, c) => { f.box('trim', u - .56, v0, 0, u + .56, v0 + .28, .3, c); f.box('trim', u - .5, v0 + .28, 0, u + .5, v0 + .42, .25, c); f.box('ashlar', u - .42, v0 + .42, 0, u + .42, v1 - .15, .18, c, 'btd'); ionic(K, f, u, v1, .18, .42, .18, c); };
-const ring = (K, f, u, v, w, r, k, n = 24, y = 1) => { const p = i => { const a = Math.PI * 2 * i / n; return [u + Math.cos(a) * r, v + Math.sin(a) * r * y, w]; }; for (let i = 0; i < n; i++) K.rod(f, p(i), p(i + 1), k, 'trim', 6); };
+export const ring = (K, f, u, v, w, r, k, n = 24, y = 1) => { const p = i => { const a = Math.PI * 2 * i / n; return [u + Math.cos(a) * r, v + Math.sin(a) * r * y, w]; }; for (let i = 0; i < n; i++) K.rod(f, p(i), p(i + 1), k, 'trim', 6); };
 // Seated figure leaning towards the shield; s = 1 faces left
 function seated(K, f, u, v, w, s) {
   const R = (a, b, r) => K.rod(f, [u + s * a[0], v + a[1], w + a[2]], [u + s * b[0], v + b[1], w + b[2]], r, 'carved', 9), O = (a, r, k = 1) => K.ball(f, u + s * a[0], v + a[1], w + a[2], r, 10, k);

@@ -6,8 +6,8 @@ import { CORNICE, scale } from './baroque.js';
 import { H, arc, coping, flatter, level, on, plane } from './chapels.js';
 import { door, railing, random, sash, surround, wall } from './houses.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, STUCCO = lin('#cdc8ba'), BLUE = lin('#24427e'), WHITE = lin('#e4e2dc'), TRIM = lin('#8f919c'), DOOR = lin('#1f4a2a'), GREEN = lin('#4f6f66'), GLASS = [.12, .15, .17, .7], IRON = lin('#1a1b1d'), BASE = lin('#858a97'), both = [-1, 1];
-const HOUSE = 193310678, SEVEN = 586412562, SCHOOL = 98005707, CAFE = 192521867, CAMILO = 193319743, ARCHES = 193319765, KIOSK = 1189743549, MUSEUM = 193126887, EAVE = 10.5;
-const SOUTH = [[283.5, 162], [289.9, 161.3]], WEST = [[282.9, 156.3], [283.5, 162]], NARROW = [[-80.4, 109.2], [-80.5, 105.8]], TROIA = [[184.3, -96], [179.2, -103.9]], SQUARE = [[50.5, 185.1], [49.4, 191.4]], FRANCO = [[46.1, 155.3], [45.4, 162.6]], MOUTH = [[411.1, -154.1], [421.5, -155.3]], FRONT = [[422, -37.4], [437.8, -89.2]];
+const HOUSE = 193310678, SEVEN = 586412562, SCHOOL = 98005707, CAFE = 192521867, CAMILO = 193319743, ARCHES = 193319765, KIOSK = 1189743549, BAZAR = 1234175488, MUSEUM = 193126887, EAVE = 10.5;
+const SOUTH = [[283.5, 162], [289.9, 161.3]], WEST = [[282.9, 156.3], [283.5, 162]], NARROW = [[-80.4, 109.2], [-80.5, 105.8]], TROIA = [[184.3, -96], [179.2, -103.9]], SQUARE = [[50.5, 185.1], [49.4, 191.4]], SHOPS = [[218.9, 237.2], [215.4, 243.9]], FRANCO = [[46.1, 155.3], [45.4, 162.6]], MOUTH = [[411.1, -154.1], [421.5, -155.3]], FRONT = [[422, -37.4], [437.8, -89.2]];
 export function planTown(W) {
   // Nothing stands in front of the school's steps in the photograph
   const clear = p => Math.hypot(p[0] - 432.4, p[1] + 62.7) > 4.6; W.trees = W.trees.filter(clear); W.city.bench = W.city.bench.filter(clear);
@@ -18,6 +18,7 @@ export function planTown(W) {
     if (b.id === MUSEUM) { b.h = level(W, TROIA) + 10.7 - b.y; b.fit = 1; b.skip = on(TROIA); }
     if (b.id === CAMILO) { b.h = level(W, SQUARE) + 8.7 - b.y; b.fit = 1; b.skip = on(SQUARE); }
     if (b.id === ARCHES) b.skip = on(FRANCO);
+    if (b.id === BAZAR) { b.h = level(W, SHOPS) + 6.75 - b.y; b.fit = b.done = 1; flatter(b, 1.6); b.skip = on(SHOPS); b.flush = i => i === 2; }
     if (b.id === KIOSK) { b.done = b.fit = 1; b.h = .1; b.skip = () => true; b.roof = null; b.flush = () => true; }
     if (b.id === CAFE) b.skip = on(MOUTH);
   }
@@ -50,6 +51,26 @@ export function troia(B, K, W, c) {
   // Bronze plaque beside the door and the hanging sign
   f.box('metal', .62, 3.75, 0, 1.12, 4.75, .07, [.035, .06, .05, .3]); K.relief(f, .68, 3.85, 1.06, 4.6, .08, 5); K.rod(f, [3.55, 5.5, 0], [3.55, 5.5, .9], .015, 'iron', 4); f.box('iron', 3.54, 4.7, .3, 3.56, 5.45, .85, IRON, '');
   const a = f.shift(0, 0, -1.6), w = H(5.05, 11.35, 1, 1); wall(a, 'ashlar', 3.2, 6.9, 10.3, 12.7, [w], c); sash(a, w, C, R, { rows: 2 }); for (const u of [3.2, 6.86]) a.box('ashlar', u, 10.3, -3, u + .04, 12.7, 0, c, ''); a.box('trim', 2.95, 12.7, -3.2, 7.15, 12.85, .35, c, ''); a.box('roof', 2.95, 12.85, -3.2, 7.15, 12.95, .35, lin('#b0674a'), ''); railing(a, 3.4, 6.7, 11.2, .1, .5, .7);
+}
+// Low granite shop front on Rúa da Caldeirería, at the end of Rúa de Tras Salomé: three shops between leafy pilasters, pairs of small arched windows under one wide arch, and a balustrade in front of the roof
+export function bazar(B, K, W, c) {
+  const y = level(W, SHOPS), f = Frame.wall(B, ...SHOPS[0], ...SHOPS[1], y).shift(0, 0, .05), L = f.length, n = 3, s = L / n, WOOD = lin('#5a321c'), LEAF = lin('#6b3d22'), SLATE = lin('#33383c'), X = Array.from({ length: n }, (_, i) => s * (i + .5)), mid = 3.35, foot = 3.7, spring = 4.62, r = .41;
+  wall(f, 'ashlar', 0, L, -1.5, mid, X.map(u => H(u, .08, 1.84, 3.12)), c, { depth: .4 });
+  wall(f, 'ashlar', 0, L, mid, 6.75, X.flatMap(u => [-.5, .5].map(d => H(u + d, foot, r * 2, spring + r - foot, r))), c, { depth: .3 });
+  X.forEach((u, i) => {
+    // Shop: dark frame, glass, a painted beam above
+    f.rect('glass', u - .92, .08, u + .92, 3.2, -.32, GLASS); f.box('paint', u - .92, .08, -.34, u + .92, .45, -.24, SLATE, ''); for (const k of [-.92, i === 1 ? -.45 : .1, .84]) f.box('paint', u + k, .08, -.34, u + k + .08, 3.2, -.24, SLATE, ''); f.box('paint', u - 1, 3.2, -.1, u + 1, 3.58, .06, SLATE, ''); f.box('paint', u - .92, 3.27, .06, u + .92, 3.51, .075, lin('#41474c'), '');
+    for (const d of [-.5, .5]) { const a = u + d; f.rect('wood', a - r, foot, a + r, spring + r, -.26, WOOD); for (const q of [-1, 1]) for (const v of [foot + .07, foot + .5, foot + .93]) f.box('wood', a + q * .2 - .15, v, -.26, a + q * .2 + .15, v + .36, -.235, LEAF); f.box('wood', a - .02, foot, -.26, a + .02, spring + r, -.22, WOOD); arc(K, f, a, spring, r + .06, .04, .055, 12); }
+    // Small tapered pier between the two windows, imposts, the wide arch with its rosette
+    f.box('trim', u - .07, foot, 0, u + .07, spring - .32, .07, c); f.box('trim', u - .1, spring - .32, 0, u + .1, spring - .12, .1, c); f.box('trim', u - .15, spring - .12, 0, u + .15, spring, .13, c); for (const q of both) f.box('trim', u + q * .98 - .1, spring - .12, 0, u + q * .98 + .1, spring, .13, c);
+    arc(K, f, u, spring, 1.02, .05, .07, 20); arc(K, f, u, spring, .93, .03, .045, 20); f.lathe('carved', [[0, 0], [.19, 0], [.19, .07], [.15, .1], [0, .1]], u, spring + .68, 0, 4, c); K.c = c; for (let k = 0; k < 10; k++) { const a = Math.PI * k / 5; K.ball(f, u + Math.cos(a) * .15, spring + .69 + Math.sin(a) * .15, .05, .045, 6); } K.ball(f, u, spring + .69, .09, .07, 7);
+  });
+  for (let i = 0; i <= n; i++) {
+    const u = Math.min(L - .2, Math.max(.2, s * i)), h = 5.62; f.box('trim', u - .24, -.4, 0, u + .24, .5, .13, c); f.box('trim', u - .19, .5, 0, u + .19, 5.02, .09, c); f.box('trim', u - .25, 3.2, 0, u + .25, 3.33, .13, c); f.box('trim', u - .23, 5.02, 0, u + .23, 5.08, .13, c); f.box('trim', u - .3, h - .09, 0, u + .3, h, .22, c);
+    f.box('trim', u - .17, 5.08, 0, u + .17, h - .09, .12, c); if (K.fine) { K.c = c; for (const q of both) { K.volute(f, u + q * .2, 5.31, .02, .11, q, .17); for (const [a, v] of [[.06, 5.1], [.14, 5.1], [.1, 5.24]]) f.box('trim', u + q * a - .032, v, .1, u + q * a + .032, v + .17, .17, c); } K.ball(f, u, 5.47, .15, .075, 7); }
+  }
+  f.box('trim', 0, 5.62, 0, L, 5.72, .1, c); f.box('trim', 0, 5.8, 0, L, 5.87, .14, c); f.mould('trim', scale(CORNICE, .62, .6), 0, L, 6.25, c, true); for (let u = .12; u < L; u += .2) f.box('trim', u, 6.16, 0, u + .1, 6.26, .1, c);
+  for (let i = 0; i < n; i++) K.balustrade(f, s * i + (i ? .2 : .36), s * (i + 1) - (i < n - 1 ? .2 : .36), 6.75, .1, .85); for (let i = 0; i <= n; i++) { const u = Math.min(L - .18, Math.max(.18, s * i)); f.box('trim', u - .18, 6.75, -.1, u + .18, 7.62, .3, c, ''); f.box('trim', u - .22, 7.62, -.13, u + .22, 7.7, .33, c, ''); }
 }
 // News kiosk on Praza do Toural: black panelled walls on stone feet, a flat canopy on brackets, and a name board between turned posts
 export function kiosk(B, K, W, c) {

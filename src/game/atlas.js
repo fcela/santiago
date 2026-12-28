@@ -1,6 +1,6 @@
 // Large map: click a point, or search a street, building or monument, to go there.
 import { STOPS } from './stops.js';
-const SIGHTS = [['Cathedral, west front', -22, 5, 36, 7], ['Pazo de Raxoi', -8, 14, -60, 14], ['Hostal dos Reis Católicos', -8, -8, -14, -60], ['Pazo de Xelmírez', -2, -32, 30, -32], ['Arco do Pazo', 14, -37.5, 47, -43]];
+const SIGHTS = [['Cathedral, west front', -22, 5, 36, 7], ['Cathedral cloister', 66, 58, 66, 40], ['Pazo de Raxoi', -8, 14, -60, 14], ['Hostal dos Reis Católicos', -8, -8, -14, -60], ['Pazo de Xelmírez', -2, -32, 30, -32], ['Arco do Pazo', 14, -37.5, 47, -43]];
 const RANK = ['Sight', 'Stamp', 'Square or park', 'Street', 'Monument', 'Building', 'Cross', 'Fountain', 'Café', 'Shop'];
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export function places(W) {

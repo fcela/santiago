@@ -2,7 +2,7 @@
 // Material: p white plaster, p#rrggbb coloured plaster, s granite, s#rrggbb coloured stone, x rubble stone, #rrggbb the plaster of a block of flats.
 // Storeys, one letter for each above the ground floor: w windows, d tall doors without a balcony, r tall doors behind
 // a flush rail, b a balcony for each door, B one long balcony, g glazed gallery,
-// m windows with one balcony door in the middle, 0 for a house with a ground floor only. A second set of storeys after / belongs to the other street fronts of a corner building. Frames: w white (default), g green, k dark.
+// m windows with one balcony door in the middle, 0 for a house with a ground floor only, A in first place for a ground floor on stone arches. A second set of storeys after / belongs to the other street fronts of a corner building. Frames: w white (default), g green, k dark.
 // The photographs of Rúa dos Concheiros are from 2016; its roadway has been rebuilt since and follows the map instead.
 export const FRONTS = {
   // Rúa de San Pedro, north side, from east to west
@@ -43,6 +43,25 @@ export const FRONTS = {
   999702754: 'p dg', 1248684842: 'p wg', 999702752: 's ww', 1248684847: 'p b', 999702749: 'x w', 193117497: 'p ww', 193117499: 'p ww', 193117468: 'p ww', 193117482: 'p ww', 193117479: 'p ww', 1234133321: 'p ww', 543776186: 'x ww', 543776185: 'p rr', 201205495: 'p wr', 543776182: 'p rr',
   543776184: 'p wwg', 201205341: 'p w', 1162794662: 'p rg', 1162794664: 'p w', 586412562: 'p b', 586412561: 'p rr', 586412560: 'p ww', 586412563: 'p r', 586412564: 'p r', 586412565: 'p r', 542929714: 'p ww', 542929715: 'p dd', 542929716: 'p dB', 542929717: 'p dB', 542929718: 'p ww',
   542929719: 'p wg', 542929720: 'p wr', 542929721: 's rr', 542929722: 'p wd', 542929730: 'p r', 542929727: 'p wB', 542929726: 'p ww', 542929725: 's mw', 542929724: 'p rr', 542929729: 's wwr', 1162794636: 's mm', 1162794637: 'p mm', 1162794638: 'p wm', 1162794639: 's rg', 1162794640: 'p wB',
+  // Rúa do Vilar, Rúa da Raíña, Rúa do Franco
+  193319772: 's ww', 193319748: 's Ag', 537825433: 'p Awwg/www', 537825434: 's ABrg/Bgg', 193319766: 's Abg', 193319771: 's Abg/bb', 193319739: 's Abg', 193319747: 's Awg', 1234133313: 's Aww', 543787939: 's ww', 193319741: 's ABb', 1234133322: 's Aww', 543787931: 's ww', 543787934: 'p wg', 193319729: 's Abb/bb',
+  193319738: 's Abb/bb', 193319742: 'p rr', 193319751: 's rr', 193117469: 'p r', 193319746: 's mm', 193319765: 's Adg/wdd', 1234133314: 's Adg', 1234133316: 'p wd', 1234133317: 'p wd', 193319732: 's r', 193319743: 'p wB', 193319749: 'p ww', 193319733: 'p ww', 193319735: 's B', 193319773: 's wm',
+  193319756: 's ddg', 193319753: 's mm', 193319763: 'p ww', 193319770: 's rrr', 193334559: 's Bg', 193334518: 's Bg', 193334550: 's Abbg', 193334547: 's bbb', 1254403289: 's Abb', 1254403286: 's ABd', 1254403288: 's ww', 1254403283: 's ABgg', 193334556: 's AbbB', 193334539: 's b', 193334548: 's Aww',
+  // Rúa de San Francisco and Val de Deus
+  193117475: 'p rBr', 193117495: 's bg', 193117493: 'p mwB', 193117486: 's Bgg', 193117492: 's wgg', 542736472: 'p wB', 542736473: 'p ww', 542736470: 's rgg', 542736471: 's ww', 542736468: 's www', 542736469: 's ww', 542736466: 'p rrr', 542736467: 'p www', 193117478: 's wmm', 193117476: 'p wwg',
+  193117491: 's ddg', 193117474: 'p dd', 193117485: 's ww',
+  // Rúa das Carretas, both sides
+  504637344: 'p rg', 504637340: 'p ww', 504637339: 'p wmB', 504637338: 'p wdB', 504637337: 'x wm', 504637336: 'p rrr', 504637335: 's rrr', 542929700: 'p wwg', 504637334: 'p ww', 504637333: 's mgwB', 504637332: 'p ww', 542929702: 'p w', 542929701: 'p r', 203327304: 'p d', 1234719320: 'p rr',
+  542929707: 'p dd',
+  // Rúa das Hortas, west part
+  1162794641: 's dd', 1162794642: 'p w', 1162794643: 'p w', 1162794644: 'p w', 1162794645: 'p w', 1162794646: 'p w', 1162794648: 'p dB', 1162794649: 'p dB', 1162794650: 'x rB', 1162794651: 's dd', 1162794652: 'x ww', 1162794653: 'p rg', 543776202: 'p ww', 543776201: 'x b', 543776200: 's w',
+  543776192: 's rr', 543776193: 's rr', 543776199: 'p rr', 543776196: 'p ww', 543776194: 'p w', 543776195: 'p rB', 543776191: 's mB', 201205497: 'p wB', 543776189: 's ww', 543776190: 's wB', 543776188: 's r', 543776187: 'p wB',
+  // Rúa Nova, Travesa do Franco, A Conga, Xelmírez
+  193334535: 'x rr', 193334575: 'p www', 193334566: 's Awd', 193334567: 's Arr', 1256124430: 's Arr', 193321783: 'p Add', 193321789: 'p ArrB', 193321784: 'p ArrB', 193319769: 'p bg', 193319750: 's dg', 193319723: 'p rg', 193115451: 's b', 193115447: 's wBw', 193141453: 's dg', 193141459: 's dgg',
+  193141462: 's bgg', 193141438: 's dgg',
+  // Rúa da Troia, Abril Ares, San Xoán
+  193124509: 's wgg', 193124508: 's bm', 193124502: 'p ddg', 193124505: 'p ww', 193124503: 's dd', 193124506: 'p ww', 193124500: 's dd', 193126885: 'p ww', 193126870: 'p bbg', 1273133298: 'p wm', 193126887: 'p wmw', 193131590: 's wdg', 193131585: 's dd', 193131580: 's ddB', 193126891: 'p dd',
+  193126893: 's ww', 193126878: 's ww',
   // Rúa dos Concheiros: blocks of flats have a colour instead of a material. West side, from north to south
   98959414: '#b9ad97 gggg', 98959374: '#a9c0d6 wwww', 98959424: '#d9d2b4 bbbb', 98959434: '#d3c08c wwww', 98959444: '#d9d2b4 bbbb', 98959430: '#c6a89d bbbb', 98959412: '#8d8177 bbbb', 98959468: '#dcdcd6 bbbb', 98959502: '#e2e2dc www', 98959329: 'p gg k', 98959487: 'p wgg', 98959378: '#e6e6e0 www', 98959426: '#e4e4de bbb', 98959408: '#dfe3ea bbbb', 98959385: '#3f3b38 gggg', 98959359: '#b8ab8c www', 98959395: '#dedcd4 wwwww', 98959404: '#74757a wwwww', 1418058: '#e0d9d2 www', 98959393: '#ddd6b8 bbbb',
   // East side

@@ -36,7 +36,7 @@ export function makeMaterials(T, noise, W) {
   const lines = (x, w, h) => { const F = q => { const i = floor(q.add(.5)); return i.mul(h * 2).add(clamp(q.add(.5).sub(i).sub(.5 - h), 0, h * 2)); }; return F(x.add(w.mul(.5))).sub(F(x.sub(w.mul(.5)))).div(w); }; // bars at every whole number, h to each side
   const band = (x, w, a, b) => clamp(min(x.add(w.mul(.5)), b).sub(max(x.sub(w.mul(.5)), a)).div(w), 0, 1), either = (a, b) => a.oneMinus().mul(b.oneMinus()).oneMinus(), wide = x => max(fwidth(x).mul(1.2), 1e-4);
   const M = {
-    ashlar: stone(.42, .82), fine: stone(.36, 1.1, { gap: .003, edge: .006, spread: .2, rough: .3 }), trim: stone(3.2, 1.35, { gap: .003, edge: .006, spread: .16, rough: .34 }), carved: stone(9, 9, { gap: .0005, edge: .001, spread: .1, rough: .55, age: 1.1 }),
+    ashlar: stone(.42, .82), slabs: stone(.62, 1.05, { age: .12, edge: .008, spread: .2 }), fine: stone(.36, 1.1, { gap: .003, edge: .006, spread: .2, rough: .3 }), trim: stone(3.2, 1.35, { gap: .003, edge: .006, spread: .16, rough: .34 }), carved: stone(9, 9, { gap: .0005, edge: .001, spread: .1, rough: .55, age: 1.1 }),
     rubble: mapped(T.rubble, .42, c => c.mul(tint.rgb).mul(3.1), 1),
     plaster: make({}, () => { const p = uv(), n = tex(T.plaster.n, p.mul(.36)), big = N(p.mul(.045).add(tint.a.mul(7))); let c = tint.rgb.mul(mix(float(.86), float(1.05), big.r)); const [col, r] = rained(age(c, .62), float(.93), .6); return { color: col, rough: r, normal: slope(n.x.mul(2).sub(1), n.y.mul(2).sub(1), .3) }; }),
     // Curved clay tiles: one tile is 20 cm across and 38 cm long.

@@ -65,10 +65,10 @@ const add = (s, extra = {}) => {
 };
 // Where a building is mapped in parts, the parts stand in for its outline.
 const partGrid = new Map(); for (const p of parts) { if (catIds.has(p.e.id)) continue; const [x, z] = mid(p.r[0]), k = Math.round(x / 60) + ',' + Math.round(z / 60); (partGrid.get(k) || partGrid.set(k, []).get(k)).push(p); }
-// The Capela do Portal is mapped as a part of the convent of Belvís; it becomes a building of its own.
-{ const p = parts.find(p => p.e.id === 1550030058); if (p) outlines.push({ e: { id: p.e.id, tags: { building: 'chapel', name: 'Capela da Nosa Señora do Portal' } }, r: p.r }); }
 // The convent of Belvís is mapped as one outline with one height. The surface survey shows ranges of different heights; each becomes a building with its own eaves (metres above sea level).
 const BELVIS = 1398830, RANGES = [
+  [13988308, 264.8, [[661.1, 229.24], [668.49, 230.28], [668.35, 237.5], [660.5, 237.5]]], // low house against the north side of the church
+  [13988309, 266.9, [[660.5, 237.5], [668.35, 237.5], [668.19, 245.65], [667.6, 245.65], [658.97, 245.94], [659.89, 245.88]]],
   [13988301, 275.8, [[658.97, 245.94], [667.6, 245.65], [667.87, 254], [659.18, 254.2]]], // crossing of the church
   [13988302, 272.5, [[659.18, 254.2], [667.87, 254], [668.04, 258.96], [668.4, 270.2], [660.59, 270.42], [660.49, 268.76], [658.69, 268.77], [658.66, 265.21], [659.46, 265.2]]], // nave
   [13988303, 274.5, [[668.04, 258.96], [672.19, 259.12], [672.16, 255.47], [689.68, 254.94], [689.9, 277.2], [672.55, 277.93], [668.6, 278.1], [668.4, 270.2]], [[673.62, 267.7], [673.73, 272.18], [683.27, 271.96], [683.16, 267.46]]],

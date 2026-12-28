@@ -1,13 +1,14 @@
-// Fronts of the Igrexa do Carme (Rúa de Santa Clara), the Capela da Pastoriza (Basquiños), and in Belvís the convent church, the Capela do Portal, the chapel of Santo Antoniño and the old school.
-// The Carme, the convent church and the Portal follow photographs, with heights from the 1997 street elevation for the Carme; the other three follow the 1997 elevations (sheets 8.70 and 8.20).
+// Fronts of the Igrexa do Carme (Rúa de Santa Clara), the Capela da Pastoriza (Basquiños), and in Belvís the convent church and the house beside it, the chapel of Santo Antoniño and the old school.
+// The Carme and the convent church follow photographs, with heights from the 1997 street elevation for the Carme; the other three follow the 1997 elevations (sheets 8.04 and 8.20),
+// and the white plaster, round window and shield of Santo Antoniño a photograph from 2026.
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { CORNICE, scale } from './baroque.js';
 import { door, random, sash, surround, wall } from './houses.js';
 import { bell } from './parishes.js';
-const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, GREEN = lin('#16343a'), LEAF = lin('#173a2c'), WOOD = lin('#4a3829'), WHITE = lin('#e2dfd6'), FRAME = lin('#e6e3da'), IRON = lin('#1c1d1f'), DARK = [.03, .035, .04, .9];
-const CARME = 130069135, CONVENT = 4819916, WING = 401315401, PASTORIZA = 130069155, PORTAL = 1550030058, ANTON = 96960099, SCHOOL = 97262892, CROSSING = 13988301, NAVE = 13988302, RUBBLE = 13988303, WEST = 13988305, both = [-1, 1];
-const EDGE = { carme: [[335.12, -510.27], [338.66, -532.27]], past: [[643.12, -789.45], [633.55, -788.07]], portal: [[668.49, 230.28], [661.1, 229.24]], anton: [[669.88, 99.47], [670.22, 92.44]], school: [[671.09, 74.47], [672.02, 53.94]], belvis: [[658.97, 245.94], [659.46, 265.2]], east: [[667.87, 254], [667.6, 245.65]] };
+const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, GREEN = lin('#16343a'), WOOD = lin('#4a3829'), WHITE = lin('#e2dfd6'), FRAME = lin('#e6e3da'), IRON = lin('#1c1d1f'), DARK = [.03, .035, .04, .9];
+const CARME = 130069135, CONVENT = 4819916, WING = 401315401, PASTORIZA = 130069155, LOW1 = 13988308, LOW2 = 13988309, ANTON = 96960099, SCHOOL = 97262892, CROSSING = 13988301, NAVE = 13988302, RUBBLE = 13988303, WEST = 13988305, both = [-1, 1];
+const EDGE = { carme: [[335.12, -510.27], [338.66, -532.27]], past: [[643.12, -789.45], [633.55, -788.07]], house: [[668.49, 230.28], [661.1, 229.24]], anton: [[669.88, 99.47], [670.22, 92.44]], school: [[671.09, 74.47], [672.02, 53.94]], belvis: [[658.97, 245.94], [659.46, 265.2]], east: [[667.87, 254], [667.6, 245.65]] };
 // Low walls between the Carme's forecourt and the street
 const LOW = [[[345.94, -510.42], [349.13, -517.99]], [[350.31, -520.8], [355.14, -532.29]]];
 const level = (W, [a, b]) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); let m = 1e9; for (let i = 0; i <= 8; i++) m = Math.min(m, W.ground(a[0] + (b[0] - a[0]) * i / 8 - (b[1] - a[1]) / l * 1.2, a[1] + (b[1] - a[1]) * i / 8 + (b[0] - a[0]) / l * 1.2)); return m; };
@@ -16,7 +17,7 @@ const on = ([a, b]) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b
 const flatter = (b, top) => { if (!b.roof) return; const v = b.roof.v; let m = 0; for (let i = 2; i < v.length; i += 3) m = Math.max(m, v[i]); m *= .44; if (m > top) for (let i = 2; i < v.length; i += 3) v[i] *= top / m; };
 // Paved forecourts, and one 'tree' of the height survey that is the attic of the Carme church; runs before the ground is made
 export function forecourts(W) {
-  for (const r of [[335.1, -510.3, 338.7, -532.3, 355, -532.3, 346, -510.4], [661.1, 229.2, 668.5, 230.3, 669.3, 224, 661.9, 223], [661, 229.5, 659, 246, 659.5, 270.4, 648.9, 270.7, 650, 255, 655, 236]]) W.areas.push({ k: 'square', s: 'paving_stones', n: '', r: [r], a: 100 });
+  for (const r of [[335.1, -510.3, 338.7, -532.3, 355, -532.3, 346, -510.4], [661, 229.5, 659, 246, 659.5, 270.4, 648.9, 270.7, 650, 255, 655, 236]]) W.areas.push({ k: 'square', s: 'paving_stones', n: '', r: [r], a: 100 });
   W.trees = W.trees.filter(t => Math.hypot(t[0] - 337, t[1] + 520) > 3); for (const [a, b] of LOW) for (let i = 0; i <= 30; i++) W.disc(a[0] + (b[0] - a[0]) * i / 30, a[1] + (b[1] - a[1]) * i / 30, .3);
   for (let z = 250.4; z < 265; z += .5) for (const x of [657.3, 658.2]) W.disc(x, z, .5); W.disc(656.6, 257.6, .9); // stair of the convent church
 }
@@ -26,7 +27,8 @@ export function planChapels(W) {
     if (b.id === CARME) set(b, EDGE.carme, 11.2, 4.2);
     if (b.id === CONVENT || b.id === WING) { b.h = level(W, EDGE.carme) + 8 - b.y; b.k = 'old'; b.look = { m: 'p#e2dfd6', up: 'w', f: 'g', plain: 1, even: 1, bays: b.id === WING ? 7 : 0 }; b.fit = 1; flatter(b, 3); }
     if (b.id === PASTORIZA) set(b, EDGE.past, 11.2, 1.8);
-    if (b.id === PORTAL) { set(b, EDGE.portal, 5.6, 1.9); b.k = 'old'; b.look = { m: 'p#e6dcc3', up: '', f: 'k', plain: 1, even: 1 }; }
+    if (b.id === LOW1) { set(b, EDGE.house, 264.8 - level(W, EDGE.house), 1.6); b.k = 'old'; b.look = { m: 'p#e2dfd6', up: '', f: 'w', plain: 1, even: 1 }; }
+    if (b.id === LOW2) { b.done = b.fit = 1; b.k = 'old'; b.look = { m: 'p#e6dcc3', up: '', f: 'k', plain: 1, even: 1 }; flatter(b, 1.6); }
     if (b.id === CROSSING) { b.done = b.fit = 1; b.skip = () => true; b.flush = () => 0; flatter(b, 2.2); }
     if (b.id === NAVE) { b.done = b.fit = 1; b.skip = s => s.ax < 660.8 && s.bx < 660.8; const r = b.r[0], n = r.length / 2; b.flush = i => r[2 * i] < 660.8 && r[2 * ((i + 1) % n)] < 660.8; flatter(b, 2.6); }
     if (b.id === RUBBLE) { b.k = 'old'; b.look = { m: 'x', up: 'ww', f: 'k', plain: 1 }; b.fit = 1; }
@@ -48,6 +50,7 @@ const arc = (K, f, u, v, r, w, k, n = 18) => { const p = i => [u - Math.cos(Math
 const cross = (f, u, v, w, h, c) => { f.box('trim', u - .24, v, w - .24, u + .24, v + .3, w + .24, c, ''); f.box('trim', u - .08, v + .3, w - .08, u + .08, v + h, w + .08, c, ''); f.box('trim', u - h * .27, v + h * .66, w - .075, u + h * .27, v + h * .66 + .16, w + .075, c, ''); };
 const grille = (f, h, n) => { f.rect('glass', h.u, h.v, h.u + h.w, h.v + h.h, -.2, DARK); for (let i = 1; i < n; i++) f.box('iron', h.u + h.w * i / n - .013, h.v, -.1, h.u + h.w * i / n + .013, h.v + h.h, -.07, IRON); const m = Math.round(n * h.h / h.w); for (let i = 1; i < m; i++) f.box('iron', h.u, h.v + h.h * i / m - .013, -.1, h.u + h.w, h.v + h.h * i / m + .013, -.07, IRON); };
 const ends = (f, m, L, v0, v1, d, c) => { for (const [u, n] of [[0, f.t.map(x => -x)], [L, f.t]]) plane(f.B, m, [f.p(u, v0, 0), f.p(u, v1, 0), f.p(u, v1, -d), f.p(u, v0, -d)], n, c); };
+const tube = (f, a, b, r, c) => { const n = 6, d = b.map((x, i) => x - a[i]), l = Math.hypot(...d) || 1, e = [-d[1] / l, d[0] / l], row = (p, i) => { const t = i / n * 2 * Math.PI; return f.p(p[0] + e[0] * Math.cos(t) * r, p[1] + e[1] * Math.cos(t) * r, p[2] + Math.sin(t) * r); }; for (let i = 0; i < n / 2; i++) plane(f.B, 'plaster', [row(a, i), row(a, i + 1), row(b, i + 1), row(b, i)], f.n, c); };
 const start = (B, W, e, out = .06) => { const g = Frame.wall(B, ...e[0], ...e[1], level(W, e)), f = g.shift(0, 0, out); f.length = g.length; return f; };
 
 // Igrexa do Carme: four giant pilasters, a porch of three arches closed by iron gates, and an attic with concave sides, a statue of the Virgin and a pediment
@@ -85,27 +88,19 @@ export function pastoriza(B, K, W, c) {
   for (let i = 0; i < 5; i++) f.box('trim', M - 1.78 - (4 - i) * .02, -1, 0, M + 1.78 + (4 - i) * .02, .18 * (i + 1), .5 + (4 - i) * .33, c, '');
 }
 
-// Capela do Portal, at the convent of Belvís: door between fluted pilasters, oval window, and a bell gable in two storeys rising from curved shoulders
-export function portal(B, K, W, c) {
-  const f = start(B, W, EDGE.portal), L = f.length, M = L / 2, R = random(PORTAL), gate = H(M, .08, 1.5, 2.5), box = H(1.1, 1, .75, .5), E = 5.75, a = M - 1.5, b = M + 1.5, G = 7.5;
-  wall(f, 'ashlar', 0, L, -1.5, E, [gate, box], c, { depth: .4 }); ends(f, 'ashlar', L, -1.5, E, .9, c); door(f, gate, LEAF, R); grille(f, box, 6); surround(f, gate, c, .16, .06, false);
-  for (const e of both) { const u = M + e * 1.18; f.box('trim', u - .24, -1, 0, u + .24, .28, .2, c); f.box('trim', u - .2, .28, 0, u + .2, 2.85, .11, c, 'btd'); for (let i = 0; i < 4; i++) f.box('trim', u - .16 + i * .09, .4, .1, u - .11 + i * .09, 2.7, .15, c, 'btd'); f.box('trim', u - .26, 2.85, 0, u + .26, 3.02, .2, c); K.pinnacle(f, u, 3.42, .12, .95, .12); }
-  f.box('trim', M - 1.42, 3.02, 0, M + 1.42, 3.2, .16, c); f.box('trim', M - 1.55, 3.3, 0, M + 1.55, 3.42, .3, c, ''); f.box('trim', M - 1.45, 3.2, 0, M + 1.45, 3.3, .22, c, ''); plane(B, 'ashlar', [f.p(M - 1.4, 3.42, .1), f.p(M + 1.4, 3.42, .1), f.p(M, 4.35, .1)], f.n, c); coping(f, [[M - 1.6, 3.4], [M, 4.38]], 0, .28, .12, c); coping(f, [[M, 4.38], [M + 1.6, 3.4]], 0, .28, .12, c); K.ball(f, M, 3.8, .06, .2, 10, 1.3); K.ball(f, M, 4.1, .1, .09, 6);
-  oval(K, f, M, 5.25, .36, .58, .08);
-  // Shoulders, central shaft, and the platform with its rail
-  const curve = line(12, t => [.0 + a * t, E + 1.05 * (t < .45 ? .12 * t / .45 : .12 + .88 * Math.sin((t - .45) / .55 * Math.PI / 2) ** 1.5)]), right = curve.map(([u, v]) => [L - u, v]).reverse(); for (const q of [curve, right]) { under(f, 'ashlar', q, E, -.8, 0, c); coping(f, q, -.9, .22, .17, c); } for (const u of [.28, L - .28]) K.pinnacle(f, u, E + .15, -.3, 1.45, .2);
-  f.rect('ashlar', a, E, b, G, .03, c); const s = f.shift(a, 0, .03); s.length = 3; ends(s, 'ashlar', 3, E, G, .95, c); plane(B, 'ashlar', [f.p(a, E, -.92), f.p(b, E, -.92), f.p(b, G, -.92), f.p(a, G, -.92)], back(f), c);
-  for (const [v, w] of [[G - .22, .16], [G - .08, .34], [G + .06, .5]]) s.box('trim', -w, v, -.95 - w, 3 + w, v + .16, w, c, ''); const post = (u, w) => s.box('iron', u - .014, G + .2, w - .014, u + .014, G + 1.05, w + .014, IRON, ''); for (const v of [G + .6, G + 1.05]) { for (const w of [.42, -1.37]) s.box('iron', -.42, v, w - .014, 3.42, v + .028, w + .014, IRON, ''); for (const u of [-.42, 3.42]) s.box('iron', u - .014, v, -1.37, u + .014, v + .028, .42, IRON, ''); } for (let i = 0; i <= 5; i++) { post(-.42 + 3.84 * i / 5, .42); post(-.42 + 3.84 * i / 5, -1.37); } for (const u of [-.42, 3.42]) post(u, -.47);
-  const stage = (w, v0, v1, holes) => { const g = f.shift(M - w / 2, 0, -.08), D = .75, back = g.shift(w, 0, -D).turn(Math.PI); g.length = w; wall(g, 'ashlar', 0, w, v0, v1, holes, c, { depth: D }); wall(back, 'ashlar', 0, w, v0, v1, holes, c, { depth: .01 }); ends(g, 'ashlar', w, v0, v1, D, c); for (const [k, x] of [[0, .1], [.12, .22]]) g.box('trim', -x, v1 + k, -D - x, w + x, v1 + k + .13, x, c, ''); for (const h of holes) { const m = h.u + h.w / 2, spring = h.v + h.h - h.arch; arc(K, g, m, spring, h.w / 2 + .09, .02, .07, 14); for (const e of both) g.box('trim', m + e * (h.w / 2 + .14) - .15, spring - .14, 0, m + e * (h.w / 2 + .14) + .15, spring, .1, c); bell(K, g, m, h.v + h.h * .42, -D / 2, h.w * .4); } for (const u of [.12, w - .12]) g.box('trim', u - .12, v0, 0, u + .12, v1, .06, c, 'btd'); return g; };
-  stage(2.75, G + .2, 9.85, both.map(e => H(1.375 + e * .52, G + .3, .66, 1.85, .33))); const t = stage(1.85, 10.1, 11.85, [H(.925, 10.15, .62, 1.45, .31)]); for (const e of both) { K.pinnacle(f, M + e * 1.25, 10.1, -.45, .8, .13); K.pinnacle(f, M + e * .85, 12.1, -.45, .6, .1); }
-  const crest = line(12, k => [.35 + 1.15 * k, 12.1 + .75 * Math.sin(Math.PI * k) ** .7]); under(t, 'ashlar', crest, 12.1, -.6, -.12, c); coping(t, crest, -.66, -.06, .1, c); K.pinnacle(t, .925, 12.85, -.36, .75, .14);
+// White house against the north side of the convent church: two small windows to the street, and an eight-sided lantern on the taller part behind
+export function lowhouse(B, K, W, c) {
+  const f = start(B, W, EDGE.house, .02), L = f.length, y = level(W, EDGE.house), E = 264.8 - y, R = random(LOW1), wins = [H(2.3, E - 1.55, .72, .95), H(3.95, E - 1.5, 1, .95)]; wall(f, 'plaster', 0, L, -1.5, E, wins, WHITE, { depth: .3 }); for (const h of wins) { sash(f, h, FRAME, R, { rows: 3 }); surround(f, h, c, .16, .03); } f.box('trim', wins[1].u - .16, wins[1].v - .65, 0, wins[1].u + 1.16, wins[1].v - .1, .03, c);
+  const g = Frame.wall(B, 665.4, 243.6, 663.4, 243.6, 266.9).shift(1, 0, 0), r = 1.35, s = r * Math.tan(Math.PI / 8), lamp = H(s, 1.05, .55, .95); for (let i = 0; i < 8; i++) { const q = g.turn(i * Math.PI / 4).shift(-s, 0, r); q.length = 2 * s; q.rect('ashlar', 0, -.6, 2 * s, 2.1, 0, c); grille(q.shift(0, 0, .22), lamp, 3); q.rect('plaster', 0, 2.1, 2 * s, 2.95, 0, WHITE); }
+  g.lathe('roof', [[r * 1.32, 0], [r * 1.3, .06], [0, .95]], 0, 2.92, 0, 8, lin('#f0e2d4'));
 }
 
 // Santo Antoniño: corner pilasters, a round window under a curved gable, and a small bell gable
 export function antonino(B, K, W, c) {
-  const f = start(B, W, EDGE.anton), L = f.length, M = L / 2, R = random(ANTON), gate = H(M, .08, 1.4, 2.85), E = 5.45; wall(f, 'plaster', 0, L, -1.5, E, [gate], WHITE, { depth: .35 }); ends(f, 'plaster', L, -1.5, E, .5, WHITE); door(f, gate, WOOD, R); surround(f, gate, c, .22, .07, false); f.box('trim', M - 1.05, 3.2, 0, M + 1.05, 3.36, .26, c, '');
+  const f = start(B, W, EDGE.anton, .24), L = f.length, M = L / 2, R = random(ANTON), gate = H(M, .08, 1.4, 2.85), E = 5.45; wall(f, 'plaster', 0, L, -1.5, E, [gate], WHITE, { depth: .35 }); ends(f, 'plaster', L, -1.5, E, .5, WHITE); door(f, gate, WOOD, R); surround(f, gate, c, .22, .07, false); f.box('trim', M - 1.05, 3.2, 0, M + 1.05, 3.36, .26, c, '');
   for (const [u0, u1] of [[0, gate.u - .22], [gate.u + gate.w + .22, L]]) f.box('trim', u0, -1.5, 0, u1, 1, .07, c); for (const u of [.32, L - .32]) { f.box('trim', u - .38, 1, 0, u + .38, 1.2, .2, c); f.box('trim', u - .3, 1.2, 0, u + .3, 5.05, .13, c, 'btd'); f.box('trim', u - .38, 5.05, 0, u + .38, 5.25, .2, c); }
-  oval(K, f, M, 4.75, .55, .55, .11); f.box('iron', M - .015, 3.5, .1, M + .015, 4, .13, IRON, ''); f.box('iron', M - .1, 3.62, .06, M + .1, 3.9, .26, IRON, '');
+  oval(K, f, M, 4.75, .5, .5, .04, 0); for (let i = 0; i < 32; i++) { const at = (k, q, w) => [M + Math.cos(k / 16 * Math.PI) * q, 4.75 + Math.sin(k / 16 * Math.PI) * q, w]; for (const [q, w, k, m] of [[.52, .03, .035, 'leaf'], [.66, .06, .05], [.75, .05, .045], [.84, .03, .035]]) tube(f, at(i, q, w), at(i + 1, q, w), k, m ? GREEN : WHITE); }
+  const shield = [[M - .3, 3.95], [M - .3, 3.55], [M - .22, 3.4], [M, 3.32], [M + .22, 3.4], [M + .3, 3.55], [M + .3, 3.95]]; f.B.poly('plaster', shield.map(p => f.p(...p, .05)), shield, WHITE, f.n); for (let i = 1; i < shield.length; i++) tube(f, [...shield[i - 1], .05], [...shield[i], .05], .025, WHITE); for (let i = 0; i < 13; i++) { const u = M + (i < 12 ? (i % 3 - 1) * .17 : 0), v = i < 12 ? 3.88 - (i / 3 | 0) * .125 : 3.39; f.box('plaster', u - .045, v - .045, .04, u + .045, v + .045, .085, WHITE, ''); }
   const P = line(20, t => { const k = Math.abs(t * 2 - 1); return [L * t, E + 1.6 * (k > .2 ? .5 + .5 * Math.cos(Math.PI * (k - .2) / .8) : 1)]; }); under(f, 'plaster', P, E, -.5, 0, WHITE); coping(f, [[-.22, E], ...P, [L + .22, E]], -.6, .24, .16, c); for (const u of [.3, L - .3]) K.pinnacle(f, u, E + .16, -.15, .95, .15);
   const w = 1.15, g = f.shift(M - w / 2, 0, .05), D = .6, h = H(w / 2, 7.4, .55, 1.05, .27), q = g.shift(w, 0, -D).turn(Math.PI); wall(g, 'ashlar', 0, w, 7, 8.7, [h], c, { depth: D }); wall(q, 'ashlar', 0, w, 7, 8.7, [h], c, { depth: .01 }); ends(g, 'ashlar', w, 7, 8.7, D, c); bell(K, g, w / 2, 7.75, -D / 2, .2); g.box('trim', -.16, 8.7, -D - .16, w + .16, 8.88, .16, c, ''); g.lathe('trim', [[.5, 0], [.36, .2], [.26, .5], [.12, .8], [0, .86]], w / 2, 8.88, -D / 2, 4, c); K.cross(g, w / 2, 9.65, -D / 2, .6, IRON);
 }

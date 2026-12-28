@@ -26,6 +26,7 @@ export class Ground {
     fill([OLD.flat()], 'slab');
     for (const a of W.areas) if (a.k === 'field' || a.k === 'wood') fill(a.r, 'grass');
     for (const b of W.buildings) if (b.k === 'block' || b.k === 'big') line([...b.r[0], b.r[0][0], b.r[0][1]], 9, 'paver', false); else if (b.k === 'house' && b.d < 300) line([...b.r[0], b.r[0][0], b.r[0][1]], 3, b.look && b.look.m[0] !== '#' && b.r[0][0] < 1000 ? 'slab' : 'gravel', false);
+    fill([[353.7, 440.4, 366.1, 446.3, 385.3, 455.4, 380, 468, 372, 473, 357, 459, 344, 448]], 'slab'); // small square with the cross on Rúa do Castrón d'Ouro
     for (const a of W.areas) if (NAME[a.k] && a.k !== 'field' && a.k !== 'wood') fill(a.r, NAME[a.k]);
     const mid = r => { const n = Math.floor(r.p.length / 4) * 2; return oldTown(r.p[n], r.p[n + 1]); }, order = r => /path|track/.test(r.k) ? 0 : /footway|steps|cycleway/.test(r.k) ? 1 : 2;
     for (const r of W.roads) if (CAR.test(r.k) && !mid(r)) line(r.p, r.w + 4.6, /sett|cobble|paving/.test(r.s) ? 'slab' : 'paver');

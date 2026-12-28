@@ -5,6 +5,8 @@
 // m windows with one balcony door in the middle, 0 for a house with a ground floor only, A in first place for a ground floor on stone arches. A number at the end gives the windows (and arches) counted across the front. A second set of storeys after / belongs to the other street fronts of a corner building. Frames: w white (default), g green, k dark, b dark blue, r brown; an e after the frame letter carries the plaster down to the street, a c stands the arches on round columns.
 // The photographs of Rúa dos Concheiros are from 2016; its roadway has been rebuilt since and follows the map instead.
 export const FRONTS = {
+  // Rúa de San Lázaro: set-back attic of the house with the arch and its neighbour; low houses behind O Tangueiro. From panoramas of 2026
+  1270424722: 'p#d6bd85 ww w 3', 1270424723: 'p#a8736a ww w 2', 1234993359: 'p#cfc6a8 0', 1234993358: 'p#cfc6a8 w w 2',
   // Rúa das Fontiñas: block with a curved corner; Rúa da Fonte dos Concheiros 2A. From street pictures
   187718926: '#d9d8d2 ww w', 187718981: 'p#d5d6d3 ww w 5',
   // Rúa do Home Santo, by the start of Rúa da Angustia, from pictures taken from cars in 2022; backs assumed
@@ -26,9 +28,9 @@ export const FRONTS = {
   97404826: 'p dg', 97404968: 'p dg', 97404770: 'p dg', 97405017: 'p dg', 97404959: 'p dg', 1235861324: 's bg', 1235861325: 's wg', 1235861328: 's dg', 97404951: 's wg', 97404973: 'p gg', 97404910: 's bg', 97404877: 'p dd', 97405090: 's gg',
   97404899: 'p rg', 1235861334: 's wg', 97405029: 'p dg', 1235861331: 'p dg', 97404840: 'p dg', 97404852: 's dg', 539822350: 'p rr', 97404801: 'p rr', 97405002: 's w', 1272093957: 'p Bg', 97404915: 'p ww',
   // San Lázaro, from photographs of 2016: south side from east to west, then north side
-  1177326863: 'p#d6d5cc w', 1177326862: 's ww k', 1177326865: 'p#dcd8cc w ke 2', 1177326860: 'p#b9bba6 w', 1270407762: 'x w', 1177326827: 'p#c4ad8c w', 1270407760: 'p#d8c9a0 r', 1177326825: 'p#d6d5cc w', 1270407740: '#a9855c ww', 1177326840: 'p#8f8b80 w k', 420895813: 'p#b5ae9c r',
+  1177326863: 'p#d6d5cc w', 1177326862: 's ww k', 1177326865: 'p#dcd8cc w ke 2', 1177326860: 'p#b9bba6 w', 
   1177326818: 'p#cdc9bb w', 1177326819: 'p#cdc9bb w', 1177326820: 'p#cdc9bb w', 1177326822: 'p#9c9888 ww k', 1177326823: '#bdb39c ww', 420895795: 'p#d6d5cc ww', 1177326857: 'p#d6d5cc w', 1177326855: 'p#b3b3ac w', 1177326854: 'p#d6d5cc w', 420895814: 'p#a5a59e r k', 1753284: 's#94805f ww',
-  1270424724: 'p#d6d5cc w', 1177231345: 'p#d6d5cc b k', 1270424720: 'p#d6d5cc w', 1270424718: 'p#d6d5cc w k',
+  1270424724: 'p#d6d5cc w', 1177231345: 'p#d6d5cc b k', 
   // Opposite the modern shops before San Lázaro: blocks with paired windows, bays and corner balconies
   504518519: '#cbbfa8 www k', 504518530: '#c4b69c wb k', 504518522: '#d6cdb9 wbw k', 1281237609: '#cbbfa8 bww k', 504518524: '#c9bda4 wwb k', 504518521: '#d6cdb9 www k', 504518528: '#c2b49a bww k', 1281237610: '#dcdad1 www k', 843949318: '#bba98c www k',
   // Casas Reais, north side from east to west, then south side. Upper storeys outside the photographs: 99091158 third, 193312051 second, 193337636 and west to 193337627 second and up
@@ -84,7 +86,7 @@ export const FRONTS = {
   // Avenida de Raxoi and Rúa da Algalia de Arriba (catalogue sheets 100, 101, 105, 230 to 232)
   1248684832: 'p bw w 2', 1248684830: 'p ww w 2', 1248684834: 'p bb w 2', 1248684836: 'p wd w 2', 1248684840: 'p dd w 2', 1248684843: 'p dg w 2', 193316510: 's bgg/www', 193316536: 's rgg/wgg', 193316562: 's ww w 3', 193316533: 's wBw w 2', 193316488: 'p dww w 4', 193316500: 's wBg w 2', 193316490: 's Bb w 3', 193316555: 's bwg w 4', 193316527: 'p bb w 3', 539112482: 's bbg w 3', 539112483: 's bbg w 2', 539112486: 's mg/ddg', 539112489: 's bgg/ddg',
   // Rúa do Valiño and Rúa de San Lázaro (street photographs of 2016 from Panoramax, CC BY-SA 4.0)
-  1227463066: 'p w', 1227463065: 'p d', 520133042: 'p d', 1227463067: 'p gg', 1227463057: '#dcdbd6 ggg', 1227463058: '#dcdbd6 www', 1227463059: '#dcdbd6 ggg', 1227463063: '#d4d3ce www', 1227463064: '#d4d3ce www', 130069149: '#9a9a94 www', 1753285: '#e3e3df ww', 1117491675: 'p#8f9496 w', 1117491683: 'p 0', 1117491681: 'p#d9a878 0', 1117491684: 'p#d9b184 w', 1177231352: 'p w', 1177326839: 'p#9a9a92 0', 1177326836: 'p#a58f78 0', 1270424721: 'p#d8c08c w', 1177231347: 'p Bg', 17195421: '#7b3a33 ww', 1249569524: 'p w',
+  1227463066: 'p w', 1227463065: 'p d', 520133042: 'p d', 1227463067: 'p gg', 1227463057: '#dcdbd6 ggg', 1227463058: '#dcdbd6 www', 1227463059: '#dcdbd6 ggg', 1227463063: '#d4d3ce www', 1227463064: '#d4d3ce www', 130069149: '#9a9a94 www', 1753285: '#e3e3df ww', 1117491675: 'p#8f9496 w', 1117491683: 'p 0', 1117491681: 'p#d9a878 0', 1117491684: 'p#d9b184 w', 1177231352: 'p w', 1177231347: 'p Bg', 17195421: '#7b3a33 ww', 1249569524: 'p w',
   // Rúa Nova 28 to 44, Rúa do Vilar 27 to 62, Rúa do Castro 3 to 7 (catalogue sheets 205 to 210, 217 to 219, 273)
   193334511: 's mw w 3', 193334563: 's bb w 3', 7725790: 's md w 3', 193334538: 'p Bw w 4', 193334546: 's ABB w 3', 193334564: 's Add w 2', 193334544: 's Abbw w 3', 193334573: 's bdw w 2', 1256124444: 's Bb w', 193334536: 's bB w 2', 193334514: 's bBBw w 3', 193334522: 's bBB w 4', 193334574: 's bbb w 2', 193334545: 's bbg w 3', 1254383412: 's bgg w 2', 1254383414: 'p Aww w 3', 1254383416: 'p www w 3', 1254383415: 's Aww w 2', 1254383417: 's www w 2', 193334516: 's bbbw w 5', 193334540: 's Bww w 3', 193334512: 's bdw w 2', 193334509: 'p BB w 2', 193334555: 's dd w 2', 193321793: 's AddB w 2', 193321791: 's AdBB w 2', 193321792: 's Addg w 2', 193321788: 's Addw w 3', 193321801: 's Add w 4', 1234133323: 's Add w 2', 1234133324: 'p mb w 3', 193321776: 's Abb w 4', 193321796: 's Abbg w 3', 1254370121: 's Adwg w 2', 1254370119: 's Adwg w 2', 193321787: 's Addg w 3', 193310680: 's dw w 2', 193310683: 's ddb w 2', 193310676: 's bbg w 2',
   // Rúa do Preguntoiro, Praza de Feixoo, Rúa de San Paio de Antealtares (catalogue sheets 262 to 267, 277, 278)

@@ -30,6 +30,7 @@ export class Ground {
     for (const b of W.buildings) if (b.k === 'block' || b.k === 'big') line([...b.r[0], b.r[0][0], b.r[0][1]], 9, 'paver', false); else if (b.k === 'house' && b.d < 300) line([...b.r[0], b.r[0][0], b.r[0][1]], 3, b.look && b.look.m[0] !== '#' && b.r[0][0] < 1000 ? 'slab' : 'gravel', false);
     fill([[353.7, 440.4, 366.1, 446.3, 385.3, 455.4, 380, 468, 372, 473, 357, 459, 344, 448]], 'slab'); // small square with the cross on Rúa do Castrón d'Ouro
     fill([FONTE], 'concrete');
+    fill([[2036, -683, 2054, -679, 2064.5, -675.5, 2075, -668, 2087.7, -656.6, 2097, -649, 2108, -640, 2110, -645, 2090.4, -665, 2091.6, -673.6, 2114, -670, 2124.8, -669, 2166, -665.8, 2166, -671, 2114, -676, 2095, -680, 2076, -683.5, 2050, -690, 2038, -692]], 'slab'); // square and pavement by the chapel of San Lázaro
     for (const a of W.areas) if (NAME[a.k] && a.k !== 'field' && a.k !== 'wood') fill(a.r, NAME[a.k]);
     const mid = r => { const n = Math.floor(r.p.length / 4) * 2; return oldTown(r.p[n], r.p[n + 1]); }, order = r => /path|track/.test(r.k) ? 0 : /footway|steps|cycleway/.test(r.k) ? 1 : 2;
     for (const r of W.roads) if (CAR.test(r.k) && !mid(r)) line(r.p, r.w + 4.6, /sett|cobble|paving/.test(r.s) ? 'slab' : 'paver');

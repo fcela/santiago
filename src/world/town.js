@@ -1,0 +1,59 @@
+// Three fronts of the old town, from photographs of 2026 on Wikimedia Commons: the house with a stepped parapet and blue joinery on
+// Travesa da Universidade, no. 7 of Rúa da Trindade, the café front at the mouth of Rúa de Entremuros, and the doorway of the Mestre Mateo art school on Rúa da Virxe da Cerca.
+import * as THREE from 'three/webgpu';
+import { Frame } from '../engine/geometry.js';
+import { CORNICE, scale } from './baroque.js';
+import { H, arc, coping, flatter, level, on } from './chapels.js';
+import { door, railing, random, sash, surround, wall } from './houses.js';
+const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, STUCCO = lin('#cdc8ba'), BLUE = lin('#24427e'), WHITE = lin('#e4e2dc'), TRIM = lin('#8f919c'), DOOR = lin('#1f4a2a'), GREEN = lin('#4f6f66'), GLASS = [.12, .15, .17, .7], IRON = lin('#1a1b1d'), BASE = lin('#858a97'), both = [-1, 1];
+const HOUSE = 193310678, SEVEN = 586412562, SCHOOL = 98005707, CAFE = 192521867, EAVE = 10.5;
+const SOUTH = [[283.5, 162], [289.9, 161.3]], WEST = [[282.9, 156.3], [283.5, 162]], NARROW = [[-80.4, 109.2], [-80.5, 105.8]], MOUTH = [[411.1, -154.1], [421.5, -155.3]], FRONT = [[422, -37.4], [437.8, -89.2]];
+export function planTown(W) {
+  // Nothing stands in front of the school's steps in the photograph
+  const clear = p => Math.hypot(p[0] - 432.4, p[1] + 62.7) > 4.6; W.trees = W.trees.filter(clear); W.city.bench = W.city.bench.filter(clear);
+  for (const b of W.buildings) {
+    if (b.id === HOUSE) { b.h = EAVE + .5; b.fit = b.done = 1; flatter(b, 1.3); const e = [SOUTH, WEST].map(on); b.skip = s => e.some(q => q(s)); b.flush = i => i === 0 || i === 3; }
+    if (b.id === SEVEN) { b.h = level(W, NARROW) + 5.3 - b.y; b.fit = 1; b.skip = on(NARROW); b.flush = i => i === 2; }
+    if (b.id === SCHOOL) b.look = { m: 'x#c6c7c6', up: 'www', f: 'g', plain: 1 };
+    if (b.id === CAFE) b.skip = on(MOUTH);
+  }
+}
+export function corner(B, K, W, c) {
+  const y = level(W, SOUTH), R = random(HOUSE); {
+    const f = Frame.wall(B, ...SOUTH[0], ...SOUTH[1], y).shift(0, 0, .05), L = f.length, X = [2.05, 4.55], low = X.map(u => H(u, .12, 1.55, 3.3)), mid = X.map(u => H(u, 4.25, 1.5, 2.1, .18)), top = [2.05, 3.3, 4.55].map(u => H(u, 8, .85, 1.45, .12));
+    wall(f, 'ashlar', 0, L, -1.5, 3.95, low, c, { depth: .3 }); wall(f, 'plaster', 0, L, 3.95, EAVE, [...mid, ...top], STUCCO, { depth: .28 });
+    for (const h of low) { door(f, { ...h, h: 2.7 }, BLUE, R); f.box('paint', h.u, 2.72, -.2, h.u + h.w, 2.82, -.05, BLUE); f.rect('glass', h.u, 2.82, h.u + h.w, 3.42, -.18, GLASS); for (let i = 1; i < 9; i++) K.rod(f, [h.u + h.w * i / 9, 2.82, -.1], [h.u + h.w * i / 9, 3.42, -.1], .012, 'iron', 4); for (const s of both) K.ball(f, h.u + h.w / 2 + s * (h.w / 2 + .02), 3.05, .02, .13, 8); f.box('trim', h.u - .15, 3.42, 0, h.u + h.w + .15, 3.6, .07, c); }
+    for (const h of mid) { sash(f, h, BLUE, R, { rows: 2, leaves: 4 }); railing(f, h.u - .02, h.u + h.w + .02, h.v, .02, .14, .85); f.box('trim', h.u - .05, 3.72, 0, h.u + h.w + .05, 4.22, .12, c); if (K.fine) for (let i = 0; i < 5; i++) K.ball(f, h.u + .25 + i * .25, 3.95, .12, .07, 7); }
+    for (const h of top) sash(f, h, BLUE, R, { rows: 3 }); for (let i = 0; i < 3; i++) arc(K, f, [2.05, 3.3, 4.55][i], 9.62, .6, .03, .05, 10);
+    // Stone balcony on three brackets, with pierced panels between four posts
+    f.box('trim', 1.05, 6.75, 0, 5.55, 6.98, .85, c, ''); f.box('trim', 1.2, 6.98, .6, 5.4, 7.12, .8, c, ''); f.box('trim', 1.2, 7.78, .56, 5.4, 7.95, .84, c, ''); for (const u of [1.32, 2.66, 3.94, 5.28]) f.box('trim', u - .17, 6.98, .54, u + .17, 8.02, .86, c, ''); for (const u of [2, 3.3, 4.6]) { f.box('trim', u - .19, 6.1, 0, u + .19, 6.45, .35, c); f.box('trim', u - .19, 6.45, 0, u + .19, 6.75, .62, c, ''); for (const [a, b] of [[0, .17], [0, -.17], [.17, 0], [-.17, 0]]) K.ball(f, u + a, 7.45 + b, .7, .11, 7); f.box('trim', u - .5, 7.12, .66, u - .36, 7.78, .76, c, ''); f.box('trim', u + .36, 7.12, .66, u + .5, 7.78, .76, c, ''); } for (const s of both) f.box('trim', s < 0 ? 1.15 : 5.3, 6.98, 0, s < 0 ? 1.3 : 5.45, 7.95, .7, c, '');
+    f.mould('trim', scale(CORNICE, .95), -.1, L, EAVE - .35, c, true);
+    for (const [u0, u1, v] of [[0, L, 11.15], [.45, L - .3, 11.75], [1.45, L - 1.2, 12.2], [2.55, L - 2.35, 12.7]]) { f.box('plaster', u0, EAVE, -.4, u1, v, .02, STUCCO, ''); f.box('trim', u0 - .06, v, -.45, u1 + .06, v + .1, .09, [.35, .36, .38, .3], ''); }
+    f.box('trim', 1.7, 10.85, .02, 2.95, 11.2, .06, c); f.box('trim', 3.65, 10.85, .02, 4.9, 11.2, .06, c); f.rect('glass', 3.12, 10.7, 3.48, 11.7, .05, GLASS); for (let i = 0; i < 4; i++) K.ball(f, 3.3, 10.85 + i * .23, .07, .1, 8);
+  }
+  const f = Frame.wall(B, ...WEST[0], ...WEST[1], y).shift(0, 0, .05), L = f.length, h = H(2.3, 4.3, 1.4, 2.05, .18), u0 = .45, u1 = 4.15, D = .75; wall(f, 'ashlar', 0, L, -1.5, 3.95, [], c); wall(f, 'plaster', 0, L, 3.95, EAVE, [h], STUCCO, { depth: .28 }); sash(f, h, BLUE, R, { rows: 2, leaves: 4 }); f.box('trim', h.u - .1, 6.45, 0, h.u + h.w + .1, 6.7, .12, c);
+  f.box('trim', u0 - .1, 7.05, 0, u1 + .1, 7.3, D + .08, c, ''); f.box('trim', 2, 6.75, 0, 2.6, 7.05, .4, c, ''); f.box('paint', u0, 7.3, 0, u1, 8, D, BLUE, ''); f.box('glass', u0 + .04, 8, 0, u1 - .04, 10, D - .06, GLASS, ''); f.box('paint', u0 - .08, 10, 0, u1 + .08, 10.25, D + .1, BLUE, ''); for (let i = 0; i <= 5; i++) { const u = u0 + (u1 - u0) * i / 5, k = i % 5 ? .045 : .08; f.box('paint', u - k, 7.3, D - .1, u + k, 10, D + .03, BLUE, ''); if (i < 5) { f.box('paint', u + .37 - .012, 8, D - .07, u + .37 + .012, 10, D, BLUE, ''); f.box('trim', u + .16, 7.45, D, u + .58, 7.85, D + .015, STUCCO, ''); } } for (const v of [8.65, 9.3]) f.box('paint', u0, v, D - .08, u1, v + .05, D + .01, BLUE, '');
+  f.mould('trim', scale(CORNICE, .95), 0, L + .1, EAVE - .35, c, true); f.box('plaster', 0, EAVE, -.4, L, 11.15, .02, STUCCO, ''); f.box('trim', 0, 11.15, -.45, L + .06, 11.25, .09, [.35, .36, .38, .3], ''); f.box('ashlar', 1.8, 11.2, -.7, 2.8, 12.9, 0, c, ''); f.rect('glass', 2.08, 11.3, 2.52, 12.3, .02, GLASS); K.ball(f, 2.3, 12.95, -.35, .45, 10);
+}
+// Narrow front of the café beside the mouth of Rúa de Entremuros: one window to a floor above the bar
+export function bicoca(B, K, W, c) {
+  const b = W.buildings.find(q => q.id === CAFE), y = level(W, MOUTH), f = Frame.wall(B, ...MOUTH[0], ...MOUTH[1], y), L = f.length, T = b.y + b.h - y, R = random(CAFE), bar = H(1.75, 1.15, 1.7, 1.7), gate = H(3.85, .1, 1.1, 2.6), up = [4.4, 7.4, 10.2].filter(v => v + 1.6 < T).map(v => H(1.85, v, 1.1, 1.55));
+  wall(f, 'plaster', 0, L, -1.5, T, [bar, gate, ...up], WHITE, { depth: .25 }); for (const h of up) { sash(f, h, WHITE, R, { rows: 3 }); surround(f, h, c, .13, .03); } sash(f, bar, lin('#4b3426'), R, { rows: 1, leaves: 1 }); door(f, gate, lin('#4b3426'), R); f.box('plaster', 0, -1.5, 0, gate.u - .1, .85, .03, BASE);
+  f.box('trim', 0, 3.75, 0, L, 3.87, .06, c); f.box('paint', .4, 3.45, 0, 3.2, 3.6, .75, WHITE, ''); f.box('paint', .4, 3.2, .7, 3.2, 3.6, .76, WHITE, '');
+}
+export function seven(B, K, W, c) {
+  const f = Frame.wall(B, ...NARROW[0], ...NARROW[1], level(W, NARROW)).shift(0, 0, .05), L = f.length, R = random(SEVEN), M = L / 2, gate = H(.97, .12, .88, 2.05), low = H(2.42, .7, .85, 1.45), up = H(M, 2.95, .85, 1.75);
+  wall(f, 'plaster', 0, L, -1.5, 5.85, [gate, low, up], WHITE, { depth: .25 }); door(f, gate, DOOR, R); sash(f, low, WHITE, R, { rows: 3 }); sash(f, up, WHITE, R, { rows: 4 }); surround(f, gate, c, .2, .04, false); surround(f, up, c, .2, .04); surround(f, low, c, .2, .04, false); f.box('trim', low.u - .2, -.5, 0, low.u + low.w + .2, .7, .04, c); f.box('plaster', 0, -1.5, 0, gate.u - .2, .7, .02, TRIM);
+  for (const h of [low, up]) { for (let i = 0; i <= 7; i++) K.rod(f, [h.u + h.w * i / 7, h.v, .06], [h.u + h.w * i / 7, h.v + h.h, .06], .009, 'iron', 4); for (const v of [.1, .5, 1, h.h - .1]) f.box('iron', h.u, h.v + v, .05, h.u + h.w, h.v + v + .025, .075, IRON, ''); }
+  // Parapet: a painted band, dentils, and a round arch in the middle
+  f.box('paint', 0, 5.12, 0, L, 5.28, .06, TRIM); for (const [a, b] of [[0, M - .62], [M + .62, L]]) { f.box('paint', a, 5.7, -.25, b, 5.9, .1, TRIM, ''); for (let u = a + .12; u < b - .1; u += .26) f.box('paint', u, 5.52, 0, u + .13, 5.7, .06, TRIM); }
+  const P = Array.from({ length: 15 }, (_, i) => [M - Math.cos(Math.PI * i / 14) * .66, 5.72 + Math.sin(Math.PI * i / 14) * .5]); f.B.poly('plaster', P.map(p => f.p(...p, 0)).reverse(), P.slice().reverse(), WHITE, f.n); coping(f, P, -.25, .1, .15, TRIM); if (K.fine) for (let i = 1; i < 6; i++) { const a = Math.PI * i / 6; f.box('paint', M - Math.cos(a) * .5 - .06, 5.7 + Math.sin(a) * .34 - .07, 0, M - Math.cos(a) * .5 + .06, 5.7 + Math.sin(a) * .34 + .07, .05, TRIM); }
+}
+// Doorway at the head of five steps: pilasters carrying the two halves of a broken curved pediment, with a cardinal's arms between them
+export function mateo(B, K, W, c) {
+  const e = Frame.wall(B, ...FRONT[0], ...FRONT[1], 0), M = e.length / 2, p = e.p(M, 0, 2.2), r = .16, y = W.ground(p[0], p[2]) + r * 5, f = Frame.wall(B, ...FRONT[0], ...FRONT[1], y).shift(M, 0, .3), gate = H(0, 0, 2.3, 3.7), R = random(SCHOOL);
+  wall(f, 'ashlar', -3.6, 3.6, -2, 5.35, [gate], c, { depth: .5 }); for (const s of both) f.box('ashlar', s < 0 ? -3.6 : 3.58, -2, -.35, s < 0 ? -3.58 : 3.6, 5.35, 0, c, ''); f.box('trim', -3.65, 5.35, -.35, 3.65, 5.45, .05, c, ''); f.rect('glass', gate.u, 0, gate.u + gate.w, 3.7, -.27, GLASS); f.box('metal', gate.u, 2.4, -.27, gate.u + gate.w, 2.58, -.2, [.75, .77, .78, .3], ''); for (const u of [-.85, 0, .85]) f.box('metal', u - .025, 0, -.27, u + .025, 2.4, -.21, [.6, .62, .63, .3], ''); f.box('paint', gate.u + gate.w - .1, 0, -.27, gate.u + gate.w - .02, 3.7, .0, GREEN); surround(f, gate, c, .42, .1, false);
+  for (const s of both) { K.pilaster(f, s * 2.05, 0, 4.15, 0, .3, .24); K.pilaster(f, s * 2.05, 4.2, 5.15, 0, .3, .2); f.box('trim', s * 2.05 - .7, 5.15, 0, s * 2.05 + .7, 5.4, .5, c, ''); const P = Array.from({ length: 9 }, (_, i) => { const a = i / 8 * Math.PI / 2; return [s * (2.7 - 1.25 * (1 - Math.cos(a))), 5.4 + 1.2 * Math.sin(a)]; }); if (s > 0) P.reverse(); coping(f, P, 0, .45, .2, c); }
+  K.relief(f, -.9, 4.2, .9, 5.7, .08, 13); K.rod(f, [0, 6.1, .5], [0, 4.6, .5], .012, 'iron', 4); f.lathe('glass', [[.12, 0], [.2, .4], [.2, .42]], 0, 4.1, .5, 6, [.7, .72, .66, .5]); f.lathe('iron', [[.24, 0], [.1, .16], [0, .2]], 0, 4.52, .5, 6, IRON);
+  for (let i = 0; i < 5; i++) f.box('trim', -3.05, -2, 0, 3.05, -r * i, 1.1 + .34 * i, c, ''); for (const s of both) for (let i = 0; i < 5; i++) f.box('trim', s < 0 ? -3.35 : 3.05, -2, 0, s < 0 ? -3.05 : 3.35, .25 - r * i, 1.1 + .34 * i, c, '');
+}

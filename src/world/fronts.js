@@ -142,6 +142,8 @@ export const FRONTS = {
   539870346: 'p Arg we 3',
   // Rúa das Orfas, beside the church, from a photograph of 2026
   539870352: 's w w',
+  // Porta Faxeira: the granite and glazed row on the west side, the rubble house in the middle and the white houses on the south
+  193113666: 's wdd/dBB g 3', 193113659: 's ddw/dBg w 2', 1256334156: 's wBg w 2', 193113670: 'p www/Bgg w 2', 193321799: 'x wbw/www g', 619252385: 'p wwB/www w 6', 619252384: 'p wrrr w', 193113650: 'p g w',
   // Praza do Toural: arcaded corner towards Rúa do Vilar
   1254370110: 's bw w 1', 1254370111: 's bw w 1',
 };

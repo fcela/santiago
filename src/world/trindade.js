@@ -4,7 +4,7 @@ import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { planTerrace, terrace } from './terrace.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; };
-const IRON = lin('#23292a'), MOSS = lin('#4f544e'), LEAF = lin('#3d5230'), CEMENT = lin('#a9a79f'), panel = (c, w, v0, v1, m = '#9c8a72') => [c - w / 2, c + w / 2, v0, v1, m, 'ashlar'];
+const IRON = lin('#23292a'), MOSS = lin('#4f544e'), LEAF = lin('#3d5230'), CEMENT = lin('#a9a79f'), panel = (c, w, v0, v1, m = '#a39a8a') => [c - w / 2, c + w / 2, v0, v1, m, 'ashlar'];
 const WEST = {
   1248684829: [[-72.95, 78.2, 6.1, '#e4e4e1', { g: 2.9, G: 'W.42:.8 W.8:.45', U: ['w1:.85'], at: [[.42]], t: '#9aa1a8', p: [.6, '#8f9aa6'], a: [[.93, 1, 0, 6.1, '#8f9aa6']] }], [-68.4, 74.55, 6.1, '#e4e4e1', { g: 2.9, G: 'W.18:1.2#e9e9e5 W.48:1.2#e9e9e5 D.8:1.2#e3e3df', U: ['w2:1'], at: [[.2, .52]], t: '#8f9aa6', p: [.5, '#8f9aa6'], a: [[.94, 1, 0, 6.1, '#8f9aa6']] }]],
   999702749: [-75.7, 145, 5.3, '#dcdad5', { g: 2.7, G: 'W.33:.75 D.64:.95#2b2620', U: ['w1:.95'], at: [[.33]], t: 's', f: '#4a3a30', p: [.8, '#8d9aa5'] }],

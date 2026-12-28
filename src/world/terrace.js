@@ -1,6 +1,6 @@
 // Fronts of ordinary town houses from one line of data each: the openings of the ground floor one by one, the rows of windows above, galleries, colours.
 //   id: [x, z, h, wall, { g, G, gc, U, t, f, p, y, j, a }]
-// x, z: middle of the street front on the map; h: eave above the street; wall: its colour. g: height of the ground floor; G: its openings from left to right,
+// x, z: middle of the street front on the map; h: eave above the street, 0 keeps the mapped one; wall: its colour. g: height of the ground floor; G: its openings from left to right,
 // "type.position:width#colour" with the position as a share of the front; gc: its colour if it differs. Types: G garage, M metal gate with a grille above,
 // R roller shutter, D door, d glazed door, W window, B window with bars, S shop window, O dark opening, A arch to a porch. U: one entry for each floor above, "type count:width"; types: w window, r tall window behind a rail,
 // b tall window with a balcony, 0 none; several letters give the bays one by one, as in "wbw". t: colour of the painted bands round the openings, "s" for granite; f: colour of the joinery; p: [height, colour] of the base.
@@ -11,7 +11,7 @@ import { on } from './chapels.js';
 import { gallery, railing, random, sash, surround, wall } from './houses.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, IRON = lin('#1f2122'), DARK = lin('#1b1d1f'), PAINT = '#ecebe6';
 const front = (b, x, z) => { const r = b.r[0], n = r.length; let A = 0, m = 1e9, e; for (let i = 0; i < n; i += 2) A += r[i] * r[(i + 3) % n] - r[(i + 2) % n] * r[i + 1]; for (let i = 0; i < n; i += 2) { const p = [r[i], r[i + 1]], q = [r[(i + 2) % n], r[(i + 3) % n]], L = Math.hypot(p[0] - q[0], p[1] - q[1]); if (L < 2) continue; const d = Math.hypot((p[0] + q[0]) / 2 - x, (p[1] + q[1]) / 2 - z); if (d < m) { m = d; e = A > 0 ? [q, p] : [p, q]; } } return e; };
-export function planTerrace(W, T) { for (const b of W.buildings) { const all = T[b.id]; if (!all) continue; const s = b.skip, q = (Array.isArray(all[0]) ? all : [all]).map(o => ({ o, e: front(b, o[0], o[1]) })), t = q.map(k => on(k.e)); b.skip = (...a) => t.some(k => k(...a)) || !!s?.(...a); const [x, z, h] = q[0].o; b.h = W.ground(x, z) + h - b.y; b.fit = b.done = 1; b.own ||= 0; b.terrace = q; } }
+export function planTerrace(W, T) { for (const b of W.buildings) { const all = T[b.id]; if (!all) continue; const s = b.skip, q = (Array.isArray(all[0]) ? all : [all]).map(o => ({ o, e: front(b, o[0], o[1]) })), t = q.map(k => on(k.e)); b.skip = (...a) => t.some(k => k(...a)) || !!s?.(...a); const [x, z, h] = q[0].o; if (h) b.h = W.ground(x, z) + h - b.y; b.fit = b.done = 1; b.own ||= 0; b.terrace = q; } }
 export function terrace(B, K, W, c, T) {
   K.c = c; for (const id of Object.keys(T)) { const b = W.buildings.find(b => b.id === +id); if (!b) continue; for (const { o: [x, z, , color, o], e } of b.terrace) house(B, K, W, c, +id, e, b.y + b.h, color, o); }
 }

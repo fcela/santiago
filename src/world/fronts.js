@@ -144,6 +144,8 @@ export const FRONTS = {
   539870352: 's w w',
   // Porta Faxeira: the granite and glazed row on the west side, the rubble house in the middle and the white houses on the south
   193113666: 's wdd/dBB g 3', 193113659: 's ddw/dBg w 2', 1256334156: 's wBg w 2', 193113670: 'p www/Bgg w 2', 193321799: 'x wbw/www g', 619252385: 'p wwB/www w 6', 619252384: 'p wrrr w', 193113650: 'p g w',
+  // North side of Rúa dos Bautizados, from west to east
+  193321794: 'x ww w 3', 193321780: 's dw g 1', 193321797: 'p dww/ddw w 2', 193321781: 'p ddw w 2', 193321779: 'p wgg w 3',
   // Praza do Toural: arcaded corner towards Rúa do Vilar
   1254370110: 's bw w 1', 1254370111: 's bw w 1',
 };

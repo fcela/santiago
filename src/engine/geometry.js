@@ -16,10 +16,10 @@ export class Builder {
     for (let i = 2; i < pts.length; i++) P.i.push(s, s + i - 1, s + i);
   }
   quad(m, a, b, c, d, u0 = 0, v0 = 0, u1 = 1, v1 = 1, col = this.color, n) { this.poly(m, [a, b, c, d], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], col, n); }
-  // Grid of points [row][column] with smooth or given normals.
+  // Grid of points [row][column] with smooth normals. Where a row shrinks to a point, the direction across comes from the row beside it.
   grid(m, pts, uv, c = this.color, closed = false) {
     const P = this.part(m), R = pts.length, C = pts[0].length, s = P.n;
-    for (let r = 0; r < R; r++) for (let k = 0; k < C; k++) { const l = pts[r][k ? k - 1 : closed ? C - 2 : 0], q = pts[r][k < C - 1 ? k + 1 : closed ? 1 : C - 1], d = pts[r ? r - 1 : 0][k], t = pts[r < R - 1 ? r + 1 : r][k]; this.v(P, pts[r][k], unit(cross(sub(q, l), sub(t, d))), uv[r][k][0], uv[r][k][1], c); }
+    for (let r = 0; r < R; r++) for (let k = 0; k < C; k++) { const l = pts[r][k ? k - 1 : closed ? C - 2 : 0], q = pts[r][k < C - 1 ? k + 1 : closed ? 1 : C - 1], d = pts[r ? r - 1 : 0][k], t = pts[r < R - 1 ? r + 1 : r][k]; let across = sub(q, l); if (Math.hypot(...across) < 1e-6) { const o = pts[r ? r - 1 : 1]; across = sub(o[k < C - 1 ? k + 1 : closed ? 1 : C - 1], o[k ? k - 1 : closed ? C - 2 : 0]); } this.v(P, pts[r][k], unit(cross(across, sub(t, d))), uv[r][k][0], uv[r][k][1], c); }
     for (let r = 0; r < R - 1; r++) for (let k = 0; k < C - 1; k++) { const a = s + r * C + k; P.i.push(a, a + 1, a + C + 1, a, a + C + 1, a + C); }
   }
   count() { let n = 0; for (const p of this.parts.values()) n += p.i.length / 3; return n; }

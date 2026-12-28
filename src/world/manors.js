@@ -1,13 +1,15 @@
-// Two town houses of the old canons' quarter. Casa do Deán, Rúa do Vilar 1: positions along the front from the elevation of the
+// Three town houses of the old canons' quarter. Casa do Deán, Rúa do Vilar 1: positions along the front from the elevation of the
 // 1997 plan, the portal from photographs. Casa das Pomas, Rúa Nova: the strings of carved fruit on its corners, from photographs.
+// Casa da Balconada, Rúa Nova 6: giant corner pilasters, three tall doors and windows and one balcony, from the elevation and photographs.
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { CORNICE, scale } from './baroque.js';
 import { door, railing, random, sash, sides, surround, wall } from './houses.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = lin('#d9dbd6'), GREEN = lin('#1f3a34'), IRON = lin('#201f1e');
-const DEAN = 193334508, POMAS = 193334566, A = [118.87, 87], Z = [113.22, 117.28], TOP = 15.1, both = [-1, 1], near = (x, z, p) => Math.hypot(x - p[0], z - p[1]) < .1;
+const DEAN = 193334508, POMAS = 193334566, BALCONADA = 193334551, B0 = [178.02, 127.04], B1 = [180.54, 115.38], A = [118.87, 87], Z = [113.22, 117.28], TOP = 15.1, both = [-1, 1], near = (x, z, p) => Math.hypot(x - p[0], z - p[1]) < .1;
 const level = W => Math.max(W.ground(...A), W.ground(...Z));
-export function planManors(W) { for (const b of W.buildings) if (b.id === DEAN) { b.h = level(W) + TOP - b.y; b.look = { m: 's', up: 'www', f: 'w' }; b.fit = 1; b.done = 1; b.skip = s => near(s.ax, s.az, A) && near(s.bx, s.bz, Z) || near(s.bx, s.bz, A) && near(s.ax, s.az, Z); } }
+const high = W => Math.max(W.ground(...B0), W.ground(...B1));
+export function planManors(W) { for (const b of W.buildings) { if (b.id === DEAN) { b.h = level(W) + TOP - b.y; b.look = { m: 's', up: 'www', f: 'w' }; b.fit = 1; b.done = 1; b.skip = s => near(s.ax, s.az, A) && near(s.bx, s.bz, Z) || near(s.bx, s.bz, A) && near(s.ax, s.az, Z); } if (b.id === BALCONADA) { b.h = high(W) + 8.5 - b.y; b.look = { m: 's', up: 'ww', f: 'w', plain: 1 }; b.fit = b.done = 1; b.skip = s => near(s.ax, s.az, B0) && near(s.bx, s.bz, B1) || near(s.bx, s.bz, B0) && near(s.ax, s.az, B1); } } }
 export function dean(B, K, W, c) {
   const f = Frame.wall(B, ...A, ...Z, level(W)), L = f.length, R = random(DEAN), M = 12.6, H = (u, v0, v1, w) => ({ u: u - w / 2, v: v0, w, h: v1 - v0 });
   const low = [H(3.2, 1.7, 4.4, 1.3), H(8.4, 2, 4.3, 1.25), H(16.8, 2, 4.3, 1.25)], doors = [H(22, 0, 3.6, 1.7), H(26.3, 0, 3.6, 1.6)], gate = H(M, 0, 5, 2.3), mid = [H(3.2, 5.8, 8.6, 1.25), H(8.4, 7.2, 8.7, 1.25), H(16.8, 7.2, 8.7, 1.25), H(26.3, 6.4, 8.7, 1.25)], tall = H(22, 5.6, 8.8, 1.3), high = [3.2, 8.4, 12.6, 16.8, 22].map(u => H(u, 9.85, 13.6, 1.35)), last = H(26.3, 10.6, 13.4, 1.3);
@@ -39,4 +41,10 @@ export function pomas(B, K, W, c) {
   const b = W.buildings.find(b => b.id === POMAS), s = sides(b, W).find(s => near(s.ax, s.az, [176.53, 144.92]) && near(s.bx, s.bz, [178.57, 133.91]) || near(s.bx, s.bz, [176.53, 144.92]) && near(s.ax, s.az, [178.57, 133.91])); if (!s) return; const y = Math.max(W.ground(s.ax, s.az), W.ground(s.bx, s.bz)), f = Frame.wall(B, s.ax, s.az, s.bx, s.bz, y), L = f.length, T = b.y + b.h - y, R = random(POMAS);
   for (const u of [.38, L - .38]) { f.box('trim', u - .38, 0, 0, u + .38, T - .3, .09, c); f.box('trim', u - .46, T - .75, 0, u + .46, T - .3, .4, c, ''); for (let v = 1.7; v < T - 1; v += .19) { const k = (v * 1.1) % 1.7 < .18; if (k) { f.box('carved', u - .24, v, .08, u + .24, v + .1, .2, c); continue; } for (let i = 0; i < 3; i++) K.ball(f, u + (R() - .5) * .44, v + R() * .14, .11 + R() * .05, .075 + R() * .06, 6, .9); } K.ball(f, u, T + .12, .5, .2, 7); K.rod(f, [u, T + .02, .1], [u, T + .1, .75], .14, 'carved', 7); }
   for (let i = 0; i < 3; i++) { const u = L * (i + .5) / 3; K.ball(f, u, 3.72, .08, .2, 8, .9); for (const e of both) K.volute(f, u + e * .16, 3.86, .04, .13, e, .2); } for (const u of [L / 3, L * 2 / 3]) { const v = T - 1.55; K.ball(f, u, v, .02, .34, 10, .9); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; K.ball(f, u + Math.cos(a) * .32, v + Math.sin(a) * .32, .06, .11, 6); } for (let i = 0; i < 5; i++) { const a = Math.PI * (.2 + .15 * i); K.rod(f, [u, v - .2, .2], [u + Math.cos(a) * .2, v + Math.sin(a) * .22, .32], .03, 'carved', 5); } }
+}
+export function balconada(B, K, W, c) {
+  const f = Frame.wall(B, ...B0, ...B1, high(W)), L = f.length, R = random(BALCONADA), at = [2.7, L / 2, L - 2.75], doors = at.map(u => ({ u: u - 1.02, v: 0, w: 2.04, h: 3 })), tall = at.map(u => ({ u: u - .62, v: 3.95, w: 1.24, h: 3.35 })), T = 8.5;
+  wall(f, 'ashlar', 0, L, -1.5, 3.6, doors, c, { depth: .5 }); wall(f, 'ashlar', 0, L, 3.6, T, tall, c, { depth: .3 }); for (const h of doors) { door(f, h, lin('#2a211c'), R); surround(f, h, c, .3, .1, false); } for (const h of tall) { sash(f, h, WHITE, R, { rows: 5, solid: .7, back: .16 }); surround(f, h, c, .2, .05, false); f.box('trim', h.u - .22, h.v + h.h + .2, 0, h.u + h.w + .22, h.v + h.h + .3, .1, c); }
+  for (const u of [.42, L - .42]) { f.box('trim', u - .42, -1, 0, u + .42, .5, .22, c); f.box('trim', u - .3, .5, 0, u + .3, 7.5, .15, c, 'btd'); f.box('trim', u - .38, 7.42, 0, u + .38, 7.62, .24, c, ''); } f.box('trim', 0, 3.62, 0, L, 3.8, .1, c); f.box('trim', 0, 7.62, 0, L, 7.85, .16, c); f.mould('trim', CORNICE, 0, L, T - .62, c, true);
+  const m = L / 2; f.box('trim', m - 1.45, 3.78, 0, m + 1.45, 3.95, 1, c, ''); railing(f, m - 1.4, m + 1.4, 3.95, 0, .93, 1.02, IRON, .1); for (const e of both) for (const [a, b, w] of [[-.3, 0, .85], [-.58, -.3, .5]]) f.box('trim', m + e * 1.05 - .16, 3.78 + a, 0, m + e * 1.05 + .16, 3.78 + b, w, c, '');
 }

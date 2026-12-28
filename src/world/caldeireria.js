@@ -1,0 +1,32 @@
+// The two corner houses where Rúa da Caldeirería meets Rúa de Tras Salomé, from a pair of photographs on Wikimedia Commons taken at the crossing: to the north
+// a plastered side with white doors and a gallery behind a round granite buttress, to the south a blank white side wall with granite bands and a chamfered pier.
+// Opposite them, the granite house with arched shops and a long balcony of worked iron; its front bends slightly in the middle.
+import * as THREE from 'three/webgpu';
+import { Frame } from '../engine/geometry.js';
+import { H, level, on } from './chapels.js';
+import { door, gallery, railing, random, sash, surround, wall } from './houses.js';
+const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b, 0]; }, GREY = lin('#c9c9c4'), WHITE = lin('#e2e1dc'), FRAME = lin('#eeede8'), CLOTH = lin('#d8d3c4'), PIPE = lin('#2c5a50'), GREEN = lin('#22382f'), BLACK = lin('#1b1c1d');
+const NORTH = 193142234, SOUTH = 539829994, SHOPS = 193316493, BEND = [[[243.2, 169.8], [245.6, 164.8]], [[245.6, 164.8], [247.6, 159.4]]], SIDE = { [NORTH]: [[251.7, 159.7], [262, 163.3]], [SOUTH]: [[250.4, 172.8], [245.7, 171.4]] };
+export function planCaldeireria(W) { for (const b of W.buildings) if (b.id in SIDE) { b.h = b.eave || b.h; b.fit = 1; b.skip = on(SIDE[b.id]); } else if (b.id === SHOPS) { const s = BEND.map(e => on(e)); b.h = b.eave || b.h; b.fit = 1; b.skip = (...a) => s.some(f => f(...a)); } }
+export function caldeireria(B, K, W, c) {
+  K.c = c; const make = id => { const [a, b] = SIDE[id], y = level(W, SIDE[id]), h = W.buildings.find(b => b.id === id), f = Frame.wall(B, ...a, ...b, y).shift(0, 0, .03); return [f, f.length, h.y + h.h - y, random(id)]; };
+  { const [f, L, T, R] = make(NORTH), us = [2.6, 5.7, 8.8], shop = [H(us[0], .95, 1.9, 2.1), H(us[1], 0, 1.15, 2.95), H(us[2], .95, 1.9, 2.1)], top = T - 2.75, k = (top - 3.5) / 2, rows = [0, 1].map(i => us.map(u => H(u, 3.75 + k * i, 1.2, Math.min(2.4, k - .55))));
+    wall(f, 'plaster', 0, L, -1.5, 3.5, shop, GREY, { depth: .3 }); rows.forEach((r, i) => wall(f, 'plaster', 0, L, 3.5 + k * i, i ? T : 3.5 + k, r, GREY, { depth: .22 }));
+    for (const [a, b] of [[0, us[1] - .75], [us[1] + .75, L]]) f.box('ashlar', a, -1.5, 0, b, .72, .07, c, ''); f.box('trim', 0, 3.42 + k, 0, L, 3.56 + k, .08, c, '');
+    shop.forEach((h, i) => { surround(f, h, c, .16, .04, i !== 1); if (i === 1) { sash(f, h, BLACK, R, { rows: 3, solid: 1.1 }); return; } f.shift(0, 0, -.25).rect('display', h.u, h.v, h.u + h.w, h.v + h.h, 0, [1, 1, 1, R()]); });
+    { const a = us[0] - 1.15, b = us[0] + 1.15; B.quad('paint', f.p(a, 3, .95), f.p(b, 3, .95), f.p(b, 3.35, .05), f.p(a, 3.35, .05), 0, 0, 2.3, 1, CLOTH); f.box('paint', a, 2.78, .93, b, 3, .95, CLOTH, ''); }
+    for (const h of rows.flat()) { surround(f, h, c, .24, .04); sash(f, h, FRAME, R, { rows: 3, solid: .75 }); for (let u = h.u + .1; u < h.u + h.w; u += .12) f.box('iron', u - .008, h.v + .72, -.05, u + .008, h.v + 1.02, -.035, BLACK, ''); f.box('iron', h.u, h.v + 1.02, -.055, h.u + h.w, h.v + 1.05, -.03, BLACK, ''); }
+    gallery(f, .9, L - .1, top + .1, T - .05, FRAME, R, .7); f.box('trim', .85, top - .12, 0, L - .05, top + .1, .8, c, '');
+    f.lathe('ashlar', [[.86, -1.5], [.86, .5], [.78, .62], [.78, T - .3], [.9, T - .2], [.9, T], [0, T]], .3, 0, -.45, 18, c); K.rod(f, [1.22, 0, .1], [1.22, 3.6, .1], .045, 'iron', 6, BLACK); }
+  { const [f, L, T] = make(SOUTH), k = (T - 3.6) / 2; wall(f, 'plaster', 0, L, -1.5, T, [], WHITE); f.box('ashlar', 0, -1.5, 0, L, .55, .08, c, ''); for (const v of [3.45, 3.45 + k]) f.box('trim', 0, v, 0, L, v + .2, .05, c, '');
+    // Pier at the street corner: a square block turned by 45 degrees gives the chamfer
+    f.box('ashlar', L - .85, -1.5, 0, L, T, .06, c, ''); f.shift(L - .12, 0, -.1).turn(Math.PI / 4).box('ashlar', -.32, -1.5, -.32, .32, T, .22, c, ''); f.box('trim', L - .95, -1.5, 0, L + .05, .62, .14, c, ''); K.rod(f, [L - .98, .15, .11], [L - .98, 3.4, .11], .05, 'paint', 7, PIPE); K.rod(f, [0, T - .3, .06], [L, T - .3, .06], .02, 'iron', 5, BLACK); }
+  for (const e of BEND) { const b = W.buildings.find(b => b.id === SHOPS), y = level(W, BEND[1]), f = Frame.wall(B, ...e[0], ...e[1], y).shift(0, 0, .03), L = f.length, T = b.y + b.h - y, R = random(Math.round(e[0][0] * 10)), k = (T - 3.9) / 3, us = [.17, .5, .83].map(v => v * L), low = [H(1.75, .1, 2.35, 3.15, .42), H(L - 1.2, .1, 1.2, 3.05, .3)], one = us.map(u => H(u, 4.05, 1.1, Math.min(2.45, k - .5))), two = us.map(u => H(u, 4.05 + k, 1.05, Math.min(2.3, k - .5))), top = us.map(u => H(u, 4.6 + 2 * k, .95, Math.min(1.2, k - 1)));
+    wall(f, 'ashlar', 0, L, -1.8, 3.9, low, c, { depth: .4 }); [one, two, top].forEach((r, i) => wall(f, 'ashlar', 0, L, 3.9 + k * i, 3.9 + k * (i + 1), r, c, { depth: .28 }));
+    f.shift(0, 0, -.32).rect('display', low[0].u, .7, low[0].u + 2.35, 3.25, 0, [1, 1, 1, R()]); f.box('paint', low[0].u, .1, -.34, low[0].u + 2.35, .7, -.22, GREEN, ''); f.box('paint', low[0].u, 2.62, -.31, low[0].u + 2.35, 3.25, -.24, BLACK, ''); door(f, low[1], GREEN, R);
+    for (const h of low) { const s = h.v + h.h - h.arch; for (const u of [h.u - .16, h.u + h.w + .16]) { f.box('trim', u - .17, -1.5, 0, u + .17, s - .14, .07, c, ''); f.box('trim', u - .23, s - .14, 0, u + .23, s + .04, .14, c, ''); f.box('trim', u - .23, -1.5, 0, u + .23, .45, .13, c, ''); } }
+    for (const h of [...one, ...two, ...top]) { surround(f, h, c, .2, .05, false); sash(f, h, FRAME, R, { rows: 3, solid: h.h > 1.5 ? .5 : 0 }); } for (const h of [...one, ...two]) { const v = h.v + h.h + .26; f.box('trim', h.u - .3, v, 0, h.u + h.w + .3, v + .1, .13, c, ''); }
+    // Worked iron: rings between the bars and a scrolled band along the foot
+    const iron = (a, b, v, d) => { f.box('trim', a, v - .2, 0, b, v, d, c, ''); f.box('trim', a + .1, v - .32, 0, b - .1, v - .2, d * .7, c, ''); railing(f, a + .04, b - .04, v, 0, d - .05, 1.02, BLACK); if (K.fine) for (let u = a + .16; u < b - .1; u += .24) for (const q of [.16, .52, .86]) for (let i = 0; i < 6; i++) { const A = i * Math.PI / 3, C = A + Math.PI / 3, m = q === .52 ? .1 : .07; K.rod(f, [u + Math.cos(A) * m, v + q + Math.sin(A) * m, d - .05], [u + Math.cos(C) * m, v + q + Math.sin(C) * m, d - .05], .009, 'iron', 4, BLACK); } };
+    iron(.06, L - .06, 4.05, .8); for (const h of two) iron(h.u - .3, h.u + h.w + .3, 4.05 + k, .55); f.box('trim', 0, T - .2, 0, L, T, .2, c, ''); }
+}

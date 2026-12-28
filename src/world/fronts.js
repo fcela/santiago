@@ -5,6 +5,8 @@
 // m windows with one balcony door in the middle, 0 for a house with a ground floor only, A in first place for a ground floor on stone arches. A number at the end gives the windows (and arches) counted across the front. A second set of storeys after / belongs to the other street fronts of a corner building. Frames: w white (default), g green, k dark, b dark blue, r brown; an e after the frame letter carries the plaster down to the street, a c stands the arches on round columns.
 // The photographs of Rúa dos Concheiros are from 2016; its roadway has been rebuilt since and follows the map instead.
 export const FRONTS = {
+  // Rúa das Fontiñas, by house number, from photographs of shops in a business directory: nos. 82, 37 and 43 to 47 (upper storeys of the last two outside the photographs)
+  1105831499: 'p ww k 6', 1105831512: 's#d0cbc2 bw', 187718993: 's#c6b9ad ww',
   // Rúa de San Pedro, north side, from east to west
   97225176: 'p wg', 97225171: 'p Bg', 97225162: 's mw', 97225215: 'p ddg', 1235846197: 'p dd', 97225195: 'p wg', 97225177: 'p w', 97225161: 'p w', 97225166: 'p rr', 97225178: 'p w', 97225173: 'p w', 96960069: 'p m', 96960041: 'p dd', 97225181: 'p wB', 97225186: 'p w', 97225213: 'p w', 97225222: 'p dd', 1235846199: 'p w', 97225182: 'p wB', 97225209: 'p wB', 97225226: 's bbB', 97225172: 's mm', 1235846204: 's mB', 1235846202: 's ww', 97225216: 's ww', 97225179: 'p ww', 97225205: 'p ww', 97225218: 'p dd', 97225180: 'p wB', 97404760: 'p ww', 97404791: 's ww', 97405057: 's mm',
   97225189: 's ww k', 97225190: 's bb', 97225168: 'p rr k', 97225183: 'p dg', 97225169: 's r', 97225224: 'p w k', 97225165: 'p dd k', 97225188: 's dd g', 97225192: 's dB k',

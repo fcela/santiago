@@ -143,7 +143,7 @@ export const FRONTS = {
   // Rúa das Orfas, beside the church, from a photograph of 2026
   539870352: 's w w',
   // Porta Faxeira: the granite and glazed row on the west side, the rubble house in the middle and the white houses on the south
-  193113666: 's wdd/dBB g 3', 193113659: 's ddw/dBg w 2', 1256334156: 's wBg w 2', 193113670: 'p www/Bgg w 2', 193113663: 'p wwr/Bgg w 2', 1188578255: 's Aww/ww w 2', 1188578254: 's Aww w 3', 1188578253: 'p Agg w 2', 1188578256: 's rr w 2', 1188578257: 's rrg w 3', 1234150311: 's b w 3', 193115454: 'p rr w', 193115434: 'p rr w', 193321799: 'x wbw/www g', 619252385: 'p wwB/www w 6', 619252384: 'p wrrr w', 193113650: 'p g w',
+  193113666: 's wdd/dBB g 3', 193113659: 's ddw/dBg w 2', 1256334156: 's wBg w 2', 193113670: 'p www/Bgg w 2', 193113663: 'p wwr/Bgg w 2', 1188578255: 's Aww/ww w 2', 539870337: 's wbw w 2', 539870340: 's Bw w 2', 539870341: 's bB w 2', 192526800: 'p bgg w 3', 539870342: 'p bgg w 3', 1188578254: 's Aww w 3', 1188578253: 'p Agg w 2', 1188578256: 's rr w 2', 1188578257: 's rrg w 3', 1234150311: 's b w 3', 193115454: 'p rr w', 193115434: 'p rr w', 193321799: 'x wbw/www g', 619252385: 'p wwB/www w 6', 619252384: 'p wrrr w', 193113650: 'p g w',
   // South end of Rúa do Vilar
   193322139: 's Arw wc 2', 1254370115: 's Add wc 2', 1254370117: 's Addg wc 2',
   // North side of Rúa dos Bautizados, from west to east

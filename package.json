@@ -8,7 +8,8 @@
     "dev": "vite --port 5210 --strictPort",
     "build": "vite build",
     "test": "node test/journey.mjs",
-    "preview": "vite preview --port 5211 --strictPort"
+    "preview": "vite preview --port 5211 --strictPort",
+    "test:unit": "node --test test/unit.test.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"

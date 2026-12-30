@@ -1,0 +1,42 @@
+name: A place that is wrong or missing
+description: A street, front, shelter, hórreo or other place that does not match the real one
+title: "[place] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pressing `P` in the game saves a photograph whose file name carries
+        the street, the metres along the route, the latitude and longitude,
+        and the bearing. Attaching that file, or pasting its name, is the
+        fastest way to say exactly where you mean.
+  - type: input
+    id: place
+    attributes:
+      label: Place
+      description: Street and number, nearest intersection, or the file name of a photograph taken with P
+      placeholder: Rúa de San Pedro, near the fountain
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What is there in reality
+      description: What the game shows, and what it should show instead
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: A photograph, a drawing, a map layer, or a link. Say when it was taken, if you know.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of place
+      options:
+        - Building front
+        - Street or paving
+        - Shelter, hórreo or street furniture
+        - Church or landmark
+        - Something else

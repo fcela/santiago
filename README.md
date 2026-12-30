@@ -13,6 +13,8 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 - `T` turns on turbo: three times the speed, without tiring.
 - `M` opens a large map. Click any point, or search a street, building or monument, to go there. A journey with such a jump gives no certificate.
 - `G` starts a flying camera: `W A S D`, `E` up, `Q` down, `Shift` faster, drag to look.
+- `P` photographs the place you are looking at. The file name carries the street, the metres along the route, the latitude and longitude, and the bearing, so a front that is wrong can be reported exactly.
+- The light starts as it is in Santiago de Compostela when the page opens: morning after sunrise, golden before sunset and after dark, clear day between. Rain is chosen by hand. Adding `?at=4313` to the address opens the walk 4,313 m along the route.
 - The button "Estimated buildings" at the bottom of the screen, or `X`, shows every building not yet checked with photographs as a grey block; checked buildings keep their look. While it is on, the maps show estimated buildings in grey and checked ones in red-brown. Adding `?blocks` to the address starts with it on.
 
 ## What is measured and what is estimated
@@ -121,8 +123,9 @@ Licences of data, models and textures: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTI
 
 ## Development
 
-`npm install`, then `npm run dev` (port 5210). `npm run build` writes `dist`. `npm test` needs the dev server and Chrome; it travels the whole route in each mode. A push to `main` publishes the game through GitHub Actions.
+`npm install`, then `npm run dev` (port 5210). `npm run build` writes `dist`. `npm run test:unit` checks the sun times, the default mood, the frame-budget controller and photograph names without a browser. `npm test` needs the dev server and Chrome; it travels the whole route in each mode. A push to `main` publishes the game through GitHub Actions.
 
 - `src/engine`: renderer, geometry builder, textures. `src/world`: ground, buildings, cathedral, palaces, plants, street furniture. `src/actors`: people, horse, bicycle. `src/game`: movement, camera, interface, sound.
 - `scripts/fetch-data.mjs` downloads the map and elevation data to `data/raw`, `scripts/build-world.mjs` and `scripts/build-skyvis.mjs` turn it into the files in `public`. `scripts/fetch-textures.py` and `scripts/bake` prepare textures, figures and trees.
 - `node test/shot.mjs <folder> name:day:@4300` takes a screenshot 4,300 m along the route.
+- One document per system, as systems change: [renderer, light and delivery](docs/renderer.md), [materials](docs/materials.md), and a [glossary](docs/glossary.md) of route terms.

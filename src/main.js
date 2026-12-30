@@ -21,6 +21,7 @@ import { loadHorse } from './actors/horse.js';
 import { Game, save, UI } from './game/game.js';
 import { moodForTime } from './game/clock.js';
 import { recoveryURL } from './game/photo.js';
+import { openSkyAt } from './engine/exposure.js';
 
 const Q = new URLSearchParams(location.search), pause = () => new Promise(r => setTimeout(r));
 // The light starts as it is in Santiago now, unless the address says otherwise.
@@ -106,11 +107,18 @@ const now = moodForTime(), firstMood = MOODS[Q.get('mood')] ? Q.get('mood') : no
     cam.lookAt(tx, W.height(tx, tz) + ty, tz);
   };
   settle(game.t.x, game.t.z);
-  ui.progress(.95);
+  ui.progress(.93, 'Compiling the materials of the first streets, so they do not hitch as they appear.');
+  await stage.warmup((done, total) => { if (total) ui.progress(.93 + .05 * done / total); });
+  ui.progress(.98);
   await pause();
 
   let last = performance.now(), ms = 16;
-  const tick = dt => { clock.value += dt; if (!free) game.update(dt); follow(cam.position.x, cam.position.z); };
+  const tick = dt => {
+    clock.value += dt;
+    if (!free) game.update(dt);
+    follow(cam.position.x, cam.position.z);
+    stage.adapt(openSkyAt(W.sky, W.bounds, W.width, cam.position.x, cam.position.z), dt);
+  };
   const download = () => {
     const name = photograph; photograph = null;
     stage.renderer.domElement.toBlob(blob => {

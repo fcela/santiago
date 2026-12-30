@@ -1,12 +1,12 @@
 // The pilgrimage: input, camera, stamps, fountains, greetings and the arrival.
 import * as THREE from 'three/webgpu';
-import { Traveller } from './traveller.js'; import { Figure } from './figure.js'; import { Crowd } from './crowd.js'; import { STARTS, STOPS, lay } from './stops.js'; import { UI } from './ui.js'; import { Sound } from './audio.js'; import { Atlas } from './atlas.js'; import { oldTown } from '../world/ground.js'; import { wet } from '../world/materials.js'; import { photoName } from './photo.js';
+import { Traveller } from './traveller.js'; import { Figure } from './figure.js'; import { Crowd } from './crowd.js'; import { STARTS, STOPS, lay } from './stops.js'; import { UI } from './ui.js'; import { Sound } from './audio.js'; import { Atlas } from './atlas.js'; import { oldTown } from '../world/ground.js'; import { wet } from '../world/materials.js'; import { photoName } from './photo.js'; import { contactShadow, placeContact } from '../actors/contact.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), HELLO = ['Bo Camiño!', '¡Buen Camino!', 'Ultreia!', 'Ánimo, xa case estás!', 'Boas!'];
 const save = { get: k => { try { return localStorage.getItem('camino.' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('camino.' + k, v); } catch {} } };
 export class Game {
   constructor(stage, W, lib, horse, ui, hooks) {
     Object.assign(this, { stage, W, lib, horse, ui, hooks }); this.cam = stage.camera; this.t = new Traveller(W); this.crowd = new Crowd(stage.scene, W, lib, horse, stage.level.crowd ?? 16); this.sound = new Sound(); this.keys = new Set(); this.mode = 'title'; this.got = new Set(); this.yaw = 0; this.pitch = .1; this.view = 0; this.clock = 0; this.eye = new THREE.Vector3(); this.aim = new THREE.Vector3(); this.stick = null; this.press = {};
-    this.input(); this.show({ way: 'foot', line: 'main', start: 0, mood: stage.moodId || 'morning' });
+    this.contact = contactShadow(.55); stage.scene.add(this.contact); this.input(); this.show({ way: 'foot', line: 'main', start: 0, mood: stage.moodId || 'morning' });
   }
   input() {
     const code = { KeyW: 'go', ArrowUp: 'go', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'fast', ShiftRight: 'fast', Space: 'hop' }, once = { KeyE: 'use', KeyF: 'greet', KeyV: 'view', KeyC: 'book', KeyR: 'back2', KeyT: 'turbo', KeyX: 'blocks', KeyM: 'map', KeyG: 'fly', KeyP: 'photo', KeyH: 'help', Escape: 'pause' };
@@ -40,7 +40,9 @@ export class Game {
   update(dt) {
     const t = this.t, W = this.W, ui = this.ui; if (ui.open) return; const p = this.pad(), K = this.keys, i = { go: 0, turn: 0, fast: false, hop: false, turbo: !!this.turbo };
     if (this.mode === 'play') { i.go = (K.has('go') ? 1 : 0) - (K.has('back') ? 1 : 0); i.turn = (K.has('left') ? 1 : 0) - (K.has('right') ? 1 : 0); i.fast = K.has('fast'); i.hop = K.has('hop') && t.way !== 'foot'; if (this.fly) { this.wing = { ...i, up: (K.has('KeyE') ? 1 : 0) - (K.has('KeyQ') ? 1 : 0) }; i.go = i.turn = 0; i.hop = false; } if (this.stick) { i.go = -this.stick[1]; i.turn = -this.stick[0]; } if (p) { i.go ||= p.go; i.turn ||= p.turn; i.fast ||= p.fast; i.hop ||= p.hop && t.way !== 'foot'; } this.clock += dt; }
-    t.step(dt, i); this.sounds(dt); this.figure.update(t, dt); const r = W.onRoute(t.x, t.z); if (r.d < 40) this.s = r.s; this.crowd.update(dt, t, this.s, this.eye); if (this.mode === 'play') this.play(dt, r); this.camera(dt);
+    t.step(dt, i); this.sounds(dt); this.figure.update(t, dt);
+    const reach = { foot: .55, bike: .85, horse: 1.25 }[t.way]; this.contact.userData.base = [reach / .55, reach / .55 * (t.way === 'foot' ? 1 : 1.5)];
+    placeContact(this.contact, t.x, W.height(t.x, t.z), t.z, t.dir, t.air); this.contact.visible = this.view !== 2 && this.mode !== 'title'; const r = W.onRoute(t.x, t.z); if (r.d < 40) this.s = r.s; this.crowd.update(dt, t, this.s, this.eye); if (this.mode === 'play') this.play(dt, r); this.camera(dt);
   }
   sounds(dt) { const t = this.t, S = this.sound, v = Math.abs(t.v), soft = this.hooks.green(t.x, t.z), town = oldTown(t.x, t.z); if (t.way === 'foot') { const C = this.figure.man, c = C.set.clips[C.now], h = C.gait(C.now) ? Math.floor(C.t / c.dur * 2) : this.h; if (h !== this.h && v > .3) { S.step(soft); if (h % 2) S.staff(); } this.h = h; } else if (t.way === 'horse' && !t.air) for (let n = this.figure.horse.beats; n > 0; n--) S.hoof(soft, v / 9); if (t.landed) { t.landed = false; S.step(false); } S.update(dt, { v, way: t.way, air: t.air, rain: wet.value, town }); }
   play(dt, r) {

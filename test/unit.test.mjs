@@ -3,6 +3,7 @@ import test from 'node:test';
 import { moodForTime, sunTimes } from '../src/game/clock.js';
 import { FRAME_STEPS, FrameBudget } from '../src/engine/frame-budget.js';
 import { bearing, latLon, photoName, recoveryURL } from '../src/game/photo.js';
+import { adaptExposure, exposureTarget, openSkyAt } from '../src/engine/exposure.js';
 
 const near = (a, b, within, label) => assert.ok(Math.abs(a - b) <= within, `${label}: ${a} not within ${within} of ${b}`);
 
@@ -70,4 +71,19 @@ test('the recovery address reopens the game where it stopped', () => {
   assert.equal(url.searchParams.get('at'), '4313');
   assert.equal(url.searchParams.get('mood'), 'rain');
   assert.ok(url.searchParams.has('blocks'), 'other parameters survive');
+});
+
+test('eye adaptation eases between a shaded street and an open square', () => {
+  assert.ok(exposureTarget(.84, 0) > exposureTarget(.84, 1), 'shade is exposed more');
+  near(exposureTarget(.84, 1), .84 * .87, 1e-9, 'open square target');
+  let exposure = exposureTarget(.84, 0);
+  for (let t = 0; t < 3; t += 1 / 60) exposure = adaptExposure(exposure, .84, 1, 1 / 60);
+  assert.ok(Math.abs(exposure - exposureTarget(.84, 1)) < .02, 'three seconds is most of the way');
+  const oneFrame = adaptExposure(exposureTarget(.84, 0), .84, 1, 1 / 60);
+  assert.ok(Math.abs(oneFrame - exposureTarget(.84, 0)) < .01, 'one frame barely moves it');
+  const sky = new Uint8Array([0, 0, 128, 0, 255, 0, 64, 0]);
+  const bounds = { x0: 0, z0: 0 };
+  assert.equal(openSkyAt(sky, bounds, 4, .5, .5), 0);
+  near(openSkyAt(sky, bounds, 4, 2.5, .5), 128 / 255, 1e-9, 'second cell');
+  assert.equal(openSkyAt(sky, bounds, 4, 99, 99), 1, 'outside the map is open sky');
 });

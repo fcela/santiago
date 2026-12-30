@@ -29,6 +29,13 @@ Files: `src/engine/renderer.js` (stage, moods, pipeline),
   a granite street canyon is lit by the opposite wall and the paving,
   not by flat grey. Cloud shadow moves over the ambient term in every
   mood, most in rain, least in the golden evening.
+- Exposure adapts to how much sky is visible where the camera stands,
+  read from the baked sky visibility: down on emerging into an open
+  square, up in a narrow street, easing over about a second. A
+  luminance readback would be exact and would stall the frame.
+- The materials of the starting view are compiled while the loading
+  screen is up, with a six-second budget. A slow device starts anyway
+  and compilation finishes behind the walk.
 
 ## How to check
 

@@ -9,6 +9,7 @@ import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
 import { wet, lamps, cloud, sunward } from '../world/materials.js';
 import { loadSky } from './assets.js';
 import { FRAME_STEPS, FrameBudget } from './frame-budget.js';
+import { adaptExposure } from './exposure.js';
 export const LEVELS = { high: { name: 'High', ratio: 1.25, shadow: 2048, far: 240, ao: true }, medium: { name: 'Medium', ratio: 1, shadow: 1536, far: 150, ao: true }, low: { name: 'Low', ratio: .75, shadow: 1024, far: 90, ao: false } };
 // sky, sun height and compass direction in degrees, sun colour and strength, sky light, exposure, fog colour, fog density, lamps, rain,
 // the colours of light bounced from sky and ground in a street canyon, and how much cloud shadow moves over it
@@ -19,7 +20,7 @@ export const MOODS = {
   rain: { name: 'Galician rain', sky: 'rain', el: 42, az: 205, sun: '#dfe7ee', power: .55, env: 1.15, ex: 1, fog: '#9aa4ab', density: .0026, lamps: .5, wet: 1, back: .9, bounceSky: '#aebbc2', bounceGround: '#6f6a5c', cloud: .8 },
 };
 export class Stage {
-  constructor() { this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, .2, 6500); this.skies = {}; this.skyLoads = new Map(); this.level = LEVELS.high; this.budget = new FrameBudget(); this.adaptive = FRAME_STEPS[0]; this.onDeviceLost = null; }
+  constructor() { this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, .2, 6500); this.skies = {}; this.skyLoads = new Map(); this.level = LEVELS.high; this.budget = new FrameBudget(); this.adaptive = FRAME_STEPS[0]; this.onDeviceLost = null; this.baseExposure = MOODS.morning.ex; this.exposure = this.baseExposure; }
   async init(holder, level = 'high') {
     this.level = LEVELS[level] || LEVELS.high; const r = this.renderer = new THREE.WebGPURenderer({ antialias: false, powerPreference: 'high-performance' }); await r.init(); r.backend?.device?.lost?.then(info => { if (info?.reason !== 'destroyed') this.onDeviceLost?.(info); }); r.shadowMap.enabled = true; r.toneMapping = THREE.AgXToneMapping; holder.append(r.domElement); this.resize();
     addEventListener('resize', () => this.resize());
@@ -78,11 +79,30 @@ export class Stage {
     }
     this.density.value = m.density; this.fogColor.value.set(m.fog); this.sunColor.value.set(m.sun);
     lamps.value = m.lamps; wet.value = m.wet; cloud.value = m.cloud;
-    this.renderer.toneMappingExposure = m.ex; this.grade.warm.value = id === 'rain' ? -.4 : 1;
+    this.baseExposure = m.ex; this.exposure = m.ex; this.renderer.toneMappingExposure = m.ex; this.grade.warm.value = id === 'rain' ? -.4 : 1;
     return m.name;
   }
   // Remembers where the sun is in a sky picture, as a compass angle.
   addSky(name, map) { const { data, width: w, height: h } = map.image; let best = -1, at = 0; for (let y = 0; y < h / 2; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, v = THREE.DataUtils.fromHalfFloat(data[i]) + THREE.DataUtils.fromHalfFloat(data[i + 1]); if (v > best) { best = v; at = x; } } const phi = (at + .5) / w * Math.PI * 2 - Math.PI, dir = [Math.cos(phi), Math.sin(phi)]; this.skies[name] = { map, azimuth: Math.atan2(dir[0], -dir[1]) }; }
+  // Compile the materials of the starting view while the loading screen
+  // is still up, so the first streets do not hitch as shaders appear.
+  // A slow device is not kept waiting: after the budget the walk starts
+  // anyway and compilation finishes behind it.
+  async warmup(onProgress, budgetMs = 6000) {
+    if (!this.renderer.compileAsync) return false;
+    let timer;
+    const timeout = new Promise(resolve => { timer = setTimeout(() => resolve(false), budgetMs); });
+    const compile = this.renderer.compileAsync(this.scene, this.camera, null, onProgress)
+      .then(() => true).catch(error => { console.warn('shader warm-up did not finish', error); return false; });
+    const done = await Promise.race([compile, timeout]);
+    clearTimeout(timer);
+    return done;
+  }
+  // Eye adaptation from baked sky visibility at the camera.
+  adapt(open, dt) {
+    this.exposure = adaptExposure(this.exposure, this.baseExposure, open, dt);
+    this.renderer.toneMappingExposure = this.exposure;
+  }
   // Shadow maps farther away are redrawn every second and every fourth frame.
   render() { const s = this.sun, c = this.camera.position; s.target.position.copy(c); s.position.copy(c).addScaledVector(this.dir, 300); s.target.updateMatrixWorld(); const n = this.frame = (this.frame || 0) + 1; this.csm.lights.forEach((l, i) => { l.shadow.autoUpdate = false; if (i === 0 || n < 9 || (i === 1 ? n % 2 : n % 4 === 2)) l.shadow.needsUpdate = true; }); this.post.render(); }
 }

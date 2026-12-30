@@ -1,7 +1,7 @@
 // The ground: 120 m tiles. Around the player each tile has painted maps of its surfaces; far tiles use one map of the whole area.
 import * as THREE from 'three/webgpu';
 import { Fn, abs, clamp, cos, dFdx, dFdy, dot, float, floor, fract, hash, length, max, min, mix, mod, mx_worley_noise_vec2, normalWorldGeometry, positionWorld, sin, smoothstep, step, texture, vec2, vec3, normalize, transformNormalToView } from 'three/tsl';
-import { rgb, tex, wet } from './materials.js';
+import { clock, rgb, tex, wet } from './materials.js';
 import { pavement } from './rowconde.js';
 import { pavePombal } from './pombal.js';
 export const TILE = 120; const NEAR = 2, SIZE = 1024;
@@ -111,8 +111,15 @@ export class Ground {
       const joints = max(max(sj.mul(wSl), tj.mul(wSe)), fj.mul(wFl)), moss = joints.mul(smoothstep(.5, .75, big.b)); c = mix(c, rgb('#39431f'), moss.mul(.6)); c = c.mul(mix(float(1), mid.b.mul(.5).add(.72), hard));
       // Rain collects in the low parts of the paving.
       const pool = smoothstep(.56, .7, big.a.mul(.6).add(mid.a.mul(.4))).mul(hard).mul(wet).mul(smoothstep(.985, .998, normalWorldGeometry.y)), r0 = pick(float(.96), { gr: float(.95), pa: float(.8), fl: float(.74), as: float(.88), sl: float(.72).sub(slab.seed.mul(.14)), se: float(.66) }), damp = wet.mul(mix(float(.45), float(1), hard));
-      c = c.mul(mix(float(1), float(.5), damp)).mul(mix(float(1), float(.72), pool)); const rough = mix(mix(r0, r0.mul(.42), damp), float(.03), pool), g = normalWorldGeometry, flat = pool.oneMinus();
-      return { color: c, rough, normal: transformNormalToView(normalize(vec3(g.x.sub(nn.x.mul(flat)), g.y, g.z.sub(nn.y.mul(flat))))), ao: openSky.mul(mix(float(1), float(.6), joints)) };
+      // Puddles reflect the sky, and rain rings spread across them. The
+      // rings are two crossing wave fields at different scales, so they
+      // read as rain rather than as a pattern.
+      const ring = sin(w.x.mul(23).add(w.y.mul(17)).sub(clock.mul(6.5))).mul(sin(w.x.mul(-11).add(w.y.mul(29)).sub(clock.mul(4.2))));
+      const ripple = vec2(ring.mul(.09), ring.mul(-.07)).mul(pool);
+      c = c.mul(mix(float(1), float(.5), damp)).mul(mix(float(1), float(.72), pool));
+      c = mix(c, rgb('#77828c'), pool.mul(.22));
+      const rough = mix(mix(r0, r0.mul(.42), damp), float(.03), pool), g = normalWorldGeometry, flat = pool.oneMinus();
+      return { color: c, rough, normal: transformNormalToView(normalize(vec3(g.x.sub(nn.x.mul(flat)).add(ripple.x), g.y, g.z.sub(nn.y.mul(flat)).add(ripple.y)))), ao: openSky.mul(mix(float(1), float(.6), joints)) };
     });
   }
   paint(s, a, b) {

@@ -18,6 +18,16 @@ v up. The `tint` attribute holds a colour and a seed.
   repeat, so a long wall or roof does not show one obvious period.
 - Surface textures use anisotropy 16. At walking distance, grazing
   angles along a street are the common case, not the exception.
+- Puddles collect in the low parts of the paving in the rain mood,
+  reflect the sky at roughness 0.03, and carry spreading rain rings in
+  their normal. The rings are two crossing wave fields, not a pattern.
+- Window surrounds, sills, gallery slabs and balcony corbels are built
+  with `bevelBox`, which chamfers the front edges so trim catches a
+  highlight line. Sharp CG edges are the most reliable tell in an
+  architectural scene.
+- People, the horse and the bicycle carry a soft contact shadow that
+  spreads and fades as they leave the ground. The cast shadow alone
+  does not ground anyone standing in shade.
 - Ageing is procedural and stays honest: streaks, moss, lichen and foot
   darkening are weathering, never a claim about a particular building.
   What is measured and what is estimated is documented in the README,

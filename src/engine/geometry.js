@@ -51,6 +51,23 @@ export class Frame {
     if (!skip.includes('t')) B.quad(m, p(u0, v1, w1), p(u1, v1, w1), p(u1, v1, w0), p(u0, v1, w0), u0, w0, u1, w1, c);
     if (!skip.includes('d')) B.quad(m, p(u0, v0, w0), p(u1, v0, w0), p(u1, v0, w1), p(u0, v0, w1), u0, w0, u1, w1, c);
   }
+  // Box with its front edges chamfered, so a sill or cornice catches a
+  // highlight line instead of ending in a CG-sharp corner. The back is
+  // left open, as with box() and its default skip.
+  bevelBox(m, u0, v0, w0, u1, v1, w1, c, chamfer = .018) {
+    const B = this.B, p = (u, v, w) => this.p(u, v, w);
+    const k = Math.min(chamfer, (u1 - u0) / 3, (v1 - v0) / 3, Math.max(0, w1 - w0));
+    if (!(k > .002)) { this.box(m, u0, v0, w0, u1, v1, w1, c); return; }
+    B.quad(m, p(u0 + k, v0 + k, w1), p(u1 - k, v0 + k, w1), p(u1 - k, v1 - k, w1), p(u0 + k, v1 - k, w1), u0, v0, u1, v1, c);
+    B.quad(m, p(u0, v0, w1 - k), p(u1, v0, w1 - k), p(u1 - k, v0 + k, w1), p(u0 + k, v0 + k, w1), u0, v0, u1, v0 + k, c);
+    B.quad(m, p(u1, v1, w1 - k), p(u0, v1, w1 - k), p(u0 + k, v1 - k, w1), p(u1 - k, v1 - k, w1), u0, v1 - k, u1, v1, c);
+    B.quad(m, p(u0, v1, w1 - k), p(u0, v0, w1 - k), p(u0 + k, v0 + k, w1), p(u0 + k, v1 - k, w1), u0, v0, u0 + k, v1, c);
+    B.quad(m, p(u1, v0, w1 - k), p(u1, v1, w1 - k), p(u1 - k, v1 - k, w1), p(u1 - k, v0 + k, w1), u1 - k, v0, u1, v1, c);
+    B.quad(m, p(u0, v0, w0), p(u0, v0, w1 - k), p(u0, v1, w1 - k), p(u0, v1, w0), w0, v0, w1, v1, c);
+    B.quad(m, p(u1, v0, w1 - k), p(u1, v0, w0), p(u1, v1, w0), p(u1, v1, w1 - k), w0, v0, w1, v1, c);
+    B.quad(m, p(u0, v1, w1 - k), p(u1, v1, w1 - k), p(u1, v1, w0), p(u0, v1, w0), u0, w0, u1, w1, c);
+    B.quad(m, p(u0, v0, w0), p(u1, v0, w0), p(u1, v0, w1 - k), p(u0, v0, w1 - k), u0, w0, u1, w1, c);
+  }
   // Moulding: profile [[out, up], …] from bottom to top, run from u0 to u1; the ends are closed when `ends`.
   mould(m, prof, u0, u1, v, c, ends = true, w = 0) {
     const B = this.B; let l = 0;

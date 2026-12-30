@@ -40,3 +40,10 @@ material change that cannot be seen at a fixed station is not yet
 evidence of anything. Useful stations: a narrow old-town street in the
 morning, Praza do Obradoiro in the golden evening, cobbles in the rain,
 and a roof seen from Monte do Gozo.
+
+- The probe grid (`src/world/probes.js`) is baked from the buildings:
+  each 16 m cell holds the frontage-weighted colour of nearby facades
+  and the sky visibility there. Measured facade colours are used where
+  a front was checked, the estimate palette where it was not. It feeds
+  bounced light in enclosed places and the reflection term on glass,
+  casements, shop windows and clear panes.

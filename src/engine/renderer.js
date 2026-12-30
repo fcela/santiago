@@ -6,18 +6,18 @@ import { traa } from './steady.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { sharpen } from 'three/addons/tsl/display/SharpenNode.js';
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
-import { wet, lamps, cloud, sunward } from '../world/materials.js';
+import { wet, lamps, cloud, bounce, sunward } from '../world/materials.js';
 import { loadSky } from './assets.js';
 import { FRAME_STEPS, FrameBudget } from './frame-budget.js';
 import { adaptExposure } from './exposure.js';
-export const LEVELS = { high: { name: 'High', ratio: 1.25, shadow: 2048, far: 240, ao: true }, medium: { name: 'Medium', ratio: 1, shadow: 1536, far: 150, ao: true }, low: { name: 'Low', ratio: .75, shadow: 1024, far: 90, ao: false } };
+export const LEVELS = { high: { name: 'High', ratio: 1.25, shadow: 2048, far: 240, ao: true, tex: 1024 }, medium: { name: 'Medium', ratio: 1, shadow: 1536, far: 150, ao: true, tex: 768 }, low: { name: 'Low', ratio: .75, shadow: 1024, far: 90, ao: false, tex: 512 } };
 // sky, sun height and compass direction in degrees, sun colour and strength, sky light, exposure, fog colour, fog density, lamps, rain,
 // the colours of light bounced from sky and ground in a street canyon, and how much cloud shadow moves over it
 export const MOODS = {
-  morning: { name: 'Early morning', sky: 'morning', el: 17, az: 112, sun: '#ffd3a1', power: 6, env: .75, ex: .84, fog: '#c9c3b8', density: .0011, lamps: 0, wet: .12, back: .95, bounceSky: '#b9c9dc', bounceGround: '#9a7c58', cloud: .35 },
-  day: { name: 'Clear day', sky: 'cloudy', el: 46, az: 215, sun: '#fff0dc', power: 7, env: .8, ex: .78, fog: '#b9c8d8', density: .00045, lamps: 0, wet: 0, back: 1, bounceSky: '#c3d4e6', bounceGround: '#a58a66', cloud: .55 },
-  golden: { name: 'Golden evening', sky: 'golden', el: 13, az: 263, sun: '#ffae62', power: 4.6, env: .8, ex: .82, fog: '#d9b48e', density: .00045, lamps: .35, wet: 0, back: 1, bounceSky: '#c9b49a', bounceGround: '#8a6844', cloud: .25 },
-  rain: { name: 'Galician rain', sky: 'rain', el: 42, az: 205, sun: '#dfe7ee', power: .55, env: 1.15, ex: 1, fog: '#9aa4ab', density: .0026, lamps: .5, wet: 1, back: .9, bounceSky: '#aebbc2', bounceGround: '#6f6a5c', cloud: .8 },
+  morning: { name: 'Early morning', sky: 'morning', el: 17, az: 112, sun: '#ffd3a1', power: 6, env: .75, ex: .84, fog: '#c9c3b8', density: .0011, lamps: 0, wet: .12, back: .95, bounceSky: '#b9c9dc', bounceGround: '#9a7c58', cloud: .35, bounce: .16 },
+  day: { name: 'Clear day', sky: 'cloudy', el: 46, az: 215, sun: '#fff0dc', power: 7, env: .8, ex: .78, fog: '#b9c8d8', density: .00045, lamps: 0, wet: 0, back: 1, bounceSky: '#c3d4e6', bounceGround: '#a58a66', cloud: .55, bounce: .2 },
+  golden: { name: 'Golden evening', sky: 'golden', el: 13, az: 263, sun: '#ffae62', power: 4.6, env: .8, ex: .82, fog: '#d9b48e', density: .00045, lamps: .35, wet: 0, back: 1, bounceSky: '#c9b49a', bounceGround: '#8a6844', cloud: .25, bounce: .26 },
+  rain: { name: 'Galician rain', sky: 'rain', el: 42, az: 205, sun: '#dfe7ee', power: .55, env: 1.15, ex: 1, fog: '#9aa4ab', density: .0026, lamps: .5, wet: 1, back: .9, bounceSky: '#aebbc2', bounceGround: '#6f6a5c', cloud: .8, bounce: .1 },
 };
 export class Stage {
   constructor() { this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, .2, 6500); this.skies = {}; this.skyLoads = new Map(); this.level = LEVELS.high; this.budget = new FrameBudget(); this.adaptive = FRAME_STEPS[0]; this.onDeviceLost = null; this.baseExposure = MOODS.morning.ex; this.exposure = this.baseExposure; }
@@ -78,7 +78,7 @@ export class Stage {
       this.ensureSky(m.sky).catch(error => console.warn('sky did not load', m.sky, error));
     }
     this.density.value = m.density; this.fogColor.value.set(m.fog); this.sunColor.value.set(m.sun);
-    lamps.value = m.lamps; wet.value = m.wet; cloud.value = m.cloud;
+    lamps.value = m.lamps; wet.value = m.wet; cloud.value = m.cloud; bounce.value = m.bounce;
     this.baseExposure = m.ex; this.exposure = m.ex; this.renderer.toneMappingExposure = m.ex; this.grade.warm.value = id === 'rain' ? -.4 : 1;
     return m.name;
   }

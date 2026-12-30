@@ -4,6 +4,8 @@ import { moodForTime, sunTimes } from '../src/game/clock.js';
 import { FRAME_STEPS, FrameBudget } from '../src/engine/frame-budget.js';
 import { bearing, latLon, photoName, recoveryURL } from '../src/game/photo.js';
 import { adaptExposure, exposureTarget, openSkyAt } from '../src/engine/exposure.js';
+import { buildProbeGrid, facadeColour } from '../src/world/probes.js';
+import { buildOccluderGrid, occludedChunks, rayBlocked } from '../src/engine/occlusion.js';
 
 const near = (a, b, within, label) => assert.ok(Math.abs(a - b) <= within, `${label}: ${a} not within ${within} of ${b}`);
 
@@ -86,4 +88,41 @@ test('eye adaptation eases between a shaded street and an open square', () => {
   assert.equal(openSkyAt(sky, bounds, 4, .5, .5), 0);
   near(openSkyAt(sky, bounds, 4, 2.5, .5), 128 / 255, 1e-9, 'second cell');
   assert.equal(openSkyAt(sky, bounds, 4, 99, 99), 1, 'outside the map is open sky');
+});
+
+test('the probe grid takes the colour of the facades around a cell', () => {
+  assert.deepEqual(facadeColour({ look: { m: 'p#ff0000' } }), [1, 0, 0]);
+  assert.deepEqual(facadeColour({ k: 'church' }), [.62, .57, .49]);
+  const W = {
+    bounds: { x0: 0, z0: 0, x1: 160, z1: 160 }, width: 160, depth: 160,
+    sky: new Uint8Array(80 * 80 * 2).fill(128),
+    buildings: [
+      { id: 1, k: 'house', h: 10, y: 0, look: { m: 'p#ff0000' }, r: [[8, 8, 40, 8, 40, 40, 8, 40]] },
+      { id: 2, k: 'house', h: 10, y: 0, look: { m: 'p#0000ff' }, r: [[120, 120, 152, 120, 152, 152, 120, 152]] },
+    ],
+  };
+  const grid = buildProbeGrid(W, 16);
+  assert.equal(grid.nx, 10); assert.equal(grid.nz, 10);
+  const cell = (i, j) => [...grid.data.slice((j * grid.nx + i) * 4, (j * grid.nx + i) * 4 + 4)];
+  assert.ok(cell(1, 1)[0] > 200 && cell(1, 1)[2] < 60, 'red house cell is red');
+  assert.ok(cell(8, 8)[2] > 200 && cell(8, 8)[0] < 60, 'blue house cell is blue');
+  assert.equal(cell(5, 5)[3], 128, 'openness comes from the sky visibility');
+  assert.ok(cell(5, 5)[0] + cell(5, 5)[2] > 80, 'empty cells take a diffused colour, not a default');
+});
+
+test('occlusion hides only distant chunks certainly behind buildings', () => {
+  const wall = { id: 1, k: 'block', h: 30, y: 0, r: [[200, -200, 216, -200, 216, 200, 200, 200]] };
+  const W = { bounds: { x0: -400, z0: -400, x1: 1200, z1: 400 }, width: 1600, depth: 800, buildings: [wall] };
+  const grid = buildOccluderGrid(W, 8);
+  const camera = { x: 0, y: 2, z: 0 };
+  assert.equal(rayBlocked(grid, camera, { x: 600, y: 10, z: 0 }), true, 'behind the wall');
+  assert.equal(rayBlocked(grid, camera, { x: 600, y: 120, z: 0 }), false, 'above the wall');
+  assert.equal(rayBlocked(grid, camera, { x: 100, y: 10, z: 0 }), false, 'in front of the wall');
+  const chunks = [
+    { key: 'behind', x: 600, z: 0, y: 12, radius: 40 },
+    { key: 'near', x: 150, z: 0, y: 12, radius: 40 },
+    { key: 'beside', x: 600, z: 700, y: 12, radius: 40 },
+    { key: 'tall', x: 600, z: 0, y: 80, radius: 40 },
+  ];
+  assert.deepEqual(occludedChunks(grid, chunks, camera), ['behind']);
 });

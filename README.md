@@ -123,9 +123,9 @@ Licences of data, models and textures: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTI
 
 ## Development
 
-`npm install`, then `npm run dev` (port 5210). `npm run build` writes `dist`. `npm run test:unit` checks the sun times, the default mood, the frame-budget controller and photograph names without a browser. `npm test` needs the dev server and Chrome; it travels the whole route in each mode. A push to `main` publishes the game through GitHub Actions.
+`npm install`, then `npm run dev` (port 5210). `npm run build` writes `dist`. `npm run test:unit` checks the sun times, the default mood, the frame-budget controller, photograph names, eye adaptation, the probe grid and occlusion without a browser. `npm test` needs the dev server and Chrome; it travels the whole route in each mode. A push to `main` publishes the game through GitHub Actions.
 
 - `src/engine`: renderer, geometry builder, textures. `src/world`: ground, buildings, cathedral, palaces, plants, street furniture. `src/actors`: people, horse, bicycle. `src/game`: movement, camera, interface, sound.
 - `scripts/fetch-data.mjs` downloads the map and elevation data to `data/raw`, `scripts/build-world.mjs` and `scripts/build-skyvis.mjs` turn it into the files in `public`. `scripts/fetch-textures.py` and `scripts/bake` prepare textures, figures and trees.
 - `node test/shot.mjs <folder> name:day:@4300` takes a screenshot 4,300 m along the route.
-- One document per system, as systems change: [renderer, light and delivery](docs/renderer.md), [materials](docs/materials.md), and a [glossary](docs/glossary.md) of route terms.
+- One document per system, as systems change: [renderer, light and delivery](docs/renderer.md), [materials](docs/materials.md), a [glossary](docs/glossary.md) of route terms, and the [measured-versus-estimated check](docs/cadastre-check.md) of the old-town outlines.

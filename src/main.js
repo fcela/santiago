@@ -46,7 +46,7 @@ const now = moodForTime(), firstMood = MOODS[Q.get('mood')] ? Q.get('mood') : no
   // Only the starting sky is downloaded now. The other three moods fetch
   // theirs when first chosen, which is about 3.8 MB not waited for here.
   const [W, T, lib, horse] = await Promise.all([
-    World.load(), loadSurfaces(), loadPeople(), loadHorse(),
+    World.load(), loadSurfaces(stage.level.tex), loadPeople(), loadHorse(),
     stage.ensureSky(MOODS[firstMood].sky),
   ]);
   ui.progress(.45, 'Buildings checked against photographs keep their look. The rest are estimates, and X shows them as grey blocks.');
@@ -70,7 +70,7 @@ const now = moodForTime(), firstMood = MOODS[Q.get('mood')] ? Q.get('mood') : no
   for (const set of [city, known]) for (const _ of set.far()) {
     if (++i % 40 === 0) { ui.progress(.55 + .2 * i / city.chunks.size); await pause(); }
   }
-  city.join(); known.join();
+  city.join(); known.join(); city.startOcclusion(); known.startOcclusion();
   const dressing = new Dressing(stage.scene, W, M), green = (x, z) => ground.green(x, z);
   ui.progress(.82, 'P photographs a place. The file name carries the street, the bearing and the distance along the route.');
   await pause();
@@ -88,8 +88,8 @@ const now = moodForTime(), firstMood = MOODS[Q.get('mood')] ? Q.get('mood') : no
     plants.update(x, z, green, all, gaze.x, gaze.z);
     const ms = game?.turbo ? 7 : 3;
     for (const set of draft.on ? [known] : [known, city]) {
-      if (all) while (set.update(x, z, 1e9));
-      else if (set.update(x, z, ms)) break;
+      if (all) while (set.update(x, z, 1e9, cam.position.y));
+      else if (set.update(x, z, ms, cam.position.y)) break;
     }
   };
   settle = (x = cam.position.x, z = cam.position.z) => follow(x, z, true);

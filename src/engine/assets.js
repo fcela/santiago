@@ -3,10 +3,15 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 export const SURFACES = ['granite', 'grain', 'rubble', 'plaster', 'roof', 'slate', 'cobble', 'asphalt', 'gravel', 'path', 'grass', 'leaves', 'bark', 'moss', 'wood'];
 export const SKIES = ['morning', 'cloudy', 'rain', 'golden'];
 // All surfaces share two texture arrays (colours, normals with roughness): shaders may only use 16 textures.
+// Quality picks the set: 1024, 768 or 512. The smaller sets are
+// separate files (scripts/make-variants.py), so a phone neither
+// downloads the full set nor holds it: the two 1024 arrays are about
+// 160 MB with mipmaps, the 512 arrays about 40 MB.
 export async function loadSurfaces(size = 1024) {
+  const folder = size <= 512 ? 'small/' : size <= 768 ? 'mid/' : '';
   const array = async (kind, srgb) => {
     const data = new Uint8Array(size * size * 4 * SURFACES.length);
-    await Promise.all(SURFACES.map(async (n, i) => { const r = await fetch(`./tex/${n}_${kind}.webp`); if (!r.ok) throw new Error('missing surface ' + n); const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(size, size).getContext('2d', { willReadFrequently: true }); c.drawImage(b, 0, 0, size, size); data.set(c.getImageData(0, 0, size, size).data, i * size * size * 4); }));
+    await Promise.all(SURFACES.map(async (n, i) => { const r = await fetch(`./tex/${folder}${n}_${kind}.webp`); if (!r.ok) throw new Error('missing surface ' + n); const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(size, size).getContext('2d', { willReadFrequently: true }); c.drawImage(b, 0, 0, size, size); data.set(c.getImageData(0, 0, size, size).data, i * size * size * 4); }));
     const t = new THREE.DataArrayTexture(data, size, size, SURFACES.length); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 16; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
   };
   const [c, n] = await Promise.all([array('c', true), array('n')]); return Object.fromEntries(SURFACES.map((k, i) => [k, { c: { map: c, layer: i }, n: { map: n, layer: i } }]));

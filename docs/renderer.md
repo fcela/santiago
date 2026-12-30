@@ -45,3 +45,17 @@ Files: `src/engine/renderer.js` (stage, moods, pipeline),
   it waits for the mood's sky, so deferred loading is exercised.
 - Loading only one sky can be seen in the browser's network panel:
   one `sky_*.hdr` at start, another when a different mood is chosen.
+
+- Surface textures come in three sets, 1024, 768 and 512 px, chosen by
+  the quality level at load. The full set is 11.4 MB of files and about
+  160 MB of texture arrays with mipmaps; the 512 set is 2.1 MB and
+  about 40 MB. Changing quality in the pause menu changes the frame
+  budget at once and the texture set at the next load.
+- Distant city chunks are occlusion-tested in a worker against a grid
+  of building tops. A chunk is hidden only when every sample point on
+  it is behind taller buildings by a margin, and never within the
+  detailed reach. Anything doubtful stays visible.
+- Bounced light and glass reflection read a probe grid baked at load
+  from facade colours and sky visibility: enclosed places take the
+  colour of the fronts around them, and a pane reflects what is across
+  the street. See `docs/materials.md`.

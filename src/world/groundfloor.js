@@ -14,7 +14,7 @@ export function groundFloors(ROWS, STONE, PLASTER = '#e2dfd6') {
     const [m0, up, e = 'w'] = (FRONTS[id] || 'p w').split(' '), m = o.m || m0[0], n = Math.max(1, Math.round((L - .3) / 1.95)), y = [], look = [...up.split('/')[0]], q = T[id]?.length || 0, stone = o.c || STONE;
     const U = o.U || look.map((k, i) => { if (k === 'B') long.push([id, q, i, look.length, g]); if (k === 'g') { y.push([.02, .98, i, i, WHITE, .6]); return '0'; } return k === 'm' ? (n > 2 ? 'wbw:1' : 'bw:1') : ({ w: 'w', b: 'b' }[k] || 'r') + n + ':1'; });
     for (const i of o.B || []) long.push([id, q, i, U.length, g]); for (const a of o.arch || []) arches.push([id, q, ...a]);
-    const s = { g, gm: o.l ? 'plaster' : o.k || 'ashlar', gc: o.l || stone, m: m === 's' ? o.k || 'ashlar' : 'plaster', G, U, y, t: 's', f: o.f || FRAME[e[0]] || WHITE }; if (o.base) s.p = o.base; for (const k of ['a', 'w', 'n', 'at', 'y', 'apron']) if (o[k]) s[k] = o[k];
+    const s = { g, gm: o.l ? 'plaster' : o.k || 'ashlar', gc: o.l || stone, m: m === 's' ? o.k || 'ashlar' : 'plaster', G, U, y, t: 's', s: 1, f: o.f || FRAME[e[0]] || WHITE }; if (o.base) s.p = o.base; for (const k of ['a', 'w', 'n', 'at', 'y', 'apron']) if (o[k]) s[k] = o[k];
     (T[id] ||= []).push([x, z, o.h || 0, m === 's' ? stone : o.p || m0.slice(1) || PLASTER, s]);
   }
   return { T, long, arches };

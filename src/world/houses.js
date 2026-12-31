@@ -1,4 +1,5 @@
 // Ordinary buildings: from an outline, a height and a roof skeleton to walls with real openings.
+import { cables, pipe } from './frontage.js';
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { horreo, shelter } from './small.js';
@@ -178,7 +179,7 @@ export function house(B, b, W) {
     }
     if (storeys > 1) f.mould('trim', modern ? [[.06, -.12], [.06, 0], [0, 0]] : [[.03, -.16], [.08, -.1], [.08, 0], [0, 0]], 0, L, G, M.s, false);
     // Cables under the first floor, and hanging signs of made-up shops
-    if (look && !modern && !look.plain && publicSide && storeys > 1) { f.box('iron', 0, G + .1, .09, L, G + .125, .115, C.iron, ''); f.box('iron', 0, G + .17, .08, L, G + .185, .095, C.iron, ''); const sh = holes.filter(h => h.kind === 's'); if (sh.length && R() < .6) { const u = sh[0].u - .2, c = tone(pick(R, [...C.dark, lin('#d8d5c8'), lin('#7d2a22')]), .9); f.box('iron', u - .015, G + .02, 0, u + .015, G + .05, .85, C.iron, ''); f.box('paint', u - .025, G - .5, .18, u + .025, G - .02, .82, c, ''); } }
+    if (look && !modern && !look.plain && publicSide && storeys > 1) { cables(f, L, G + .14, G + .14, b.id); const sh = holes.filter(h => h.kind === 's'); if (sh.length && R() < .6) { const u = sh[0].u - .2, c = tone(pick(R, [...C.dark, lin('#d8d5c8'), lin('#7d2a22')]), .9); f.box('iron', u - .015, G + .02, 0, u + .015, G + .05, .85, C.iron, ''); f.box('paint', u - .025, G - .5, .18, u + .025, G - .02, .82, c, ''); } }
     // ---- upper storeys
     for (let k = 1; k < storeys; k++) {
       const v = G + (k - 1) * (top - G) / (storeys - 1), v1 = G + k * (top - G) / (storeys - 1), hs = [], fh = v1 - v; const u = look && publicSide ? (!isFront && look.side || look.up)[k - 1] : '', glazed = look ? u === 'g' && L > 2 : topGallery && publicSide && L > 2.6 && k >= galleryLow;
@@ -189,7 +190,7 @@ export function house(B, b, W) {
       for (const h of hs) { sash(f, h, modern && b.id % 3 === 0 ? tone(C.steel, .45) : frame, R, modern ? { plain: 1, solid: 0 } : { solid: h.rail || h.tall ? .55 : 0, back: look ? .09 : .15 }); if (h.tall === 'r') railing(f, h.u - .08, h.u + h.w + .08, h.v, .02, .12, .95); if (!modern) surround(f, h, M.s, .15, .045, !h.rail && !h.tall); else { f.box('trim', h.u - .06, h.v - .07, 0, h.u + h.w + .06, h.v, .07, M.s); if (R() < .45) { const d = h.h * (.2 + R() * .5); f.box('paint', h.u, h.v + h.h - d, -.12, h.u + h.w, h.v + h.h, -.08, frame); } } }
       const rs = hs.filter(h => h.rail); if (modern) for (const h of rs) { const a = Math.max(.15, h.u - .5), e = Math.min(L - .15, h.u + h.w + .5); f.box('plaster', a, v - .14, 0, e, v + .02, 1.05, M.s, 'b'); if (b.id % 3) railing(f, a + .04, e - .04, v + .02, .02, 1, 1.02, tone(C.iron, 2), .13); else { f.box('plaster', a, v, .97, e, v + .95, 1.05, M.c, ''); f.box('plaster', a, v, 0, a + .08, v + .95, .97, M.c, 'bf'); f.box('plaster', e - .08, v, 0, e, v + .95, .97, M.c, 'bf'); } } else if (rs.length) { if (look ? u === 'b' || mid : b.id % 2 || rs.length === 1) for (const h of rs) balcony(f, h.u - .32, h.u + h.w + .32, v + .02, M.s); else balcony(f, rs[0].u - .35, rs.at(-1).u + rs.at(-1).w + .35, v + .02, M.s); }
     }
-    if (!modern) { f.mould('trim', EAVE, 0, L, top, M.s, false); if (M.m === 'plaster' && L > 3) for (const u of [0, L - .42]) f.box('trim', u, G, 0, u + .42, top - .3, .035, M.s, 'btd'); } if (publicSide && L > 4) { const u = b.id % 2 ? .12 : L - .2; f.box('iron', u, 0, .03, u + .09, top - .2, .12, tone(modern ? C.steel : lin('#4a4038'), 1), 'btd'); }
+    if (!modern) { f.mould('trim', EAVE, 0, L, top, M.s, false); if (M.m === 'plaster' && L > 3) for (const u of [0, L - .42]) f.box('trim', u, G, 0, u + .42, top - .3, .035, M.s, 'btd'); } if (publicSide && L > 4) { const u = b.id % 2 ? .12 : L - .2; if (modern) f.box('iron', u, 0, .03, u + .09, top - .2, .12, tone(C.steel, 1), 'btd'); else pipe(f, u, 0, top - .16, b.id); }
   }
   const blind = new Set(b.sides.filter(s => s.ring === 0 && !s.open).map(s => s.i)); top(B, b, random(b.id * 3), H, i => i < 0 ? 1 : blind.has(i) ? 0 : b.k === 'block' ? .35 : .52);
   if (!b.roof) for (const s of b.sides) { const f = Frame.wall(B, s.ax, s.az, s.bx, s.bz, H); f.box('trim', 0, -.02, -.25, s.len, .06, .06, M.s, ''); }

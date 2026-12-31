@@ -9,11 +9,13 @@
 // y: glazed galleries [from, to, first floor, last floor, colour], from and to as shares of the front; j: metres the upper floors stand out; a: other strips of colour or stone [u0, u1, v0, v1, colour, material].
 // n: shop signs [from, to, lower and upper edge above the pavement, colour].
 // e: panels repeated on several storeys, for cladding, spandrels and planters [from, to, first floor, last floor, colour, lower and upper edge as shares of the storey, material, depth].
+// s: 1 for a rainwater pipe at the right end and cables under the first floor, as in the old streets.
 // l: level of a terrace in front of the house, in metres above the lower end of the front; doors and windows of the ground floor stand on it.
 // P: an arcade in front of the ground floor { at: [[position, width]…], d: depth, s: height where the arches start, flat: 1 for beams instead of arches, c: colour of the wall behind, open: [1, 1] for an arch at the left and right end of the passage, 2 for no wall there, o: width of those arches }; G then describes the wall behind it.
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { on } from './chapels.js';
+import { cables, pipe } from './frontage.js';
 import { gallery, railing, random, sash, surround, wall } from './houses.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, IRON = lin('#1f2122'), DARK = lin('#1b1d1f'), PAINT = '#ecebe6';
 const front = (b, x, z) => { const r = b.r[0], n = r.length; let A = 0, m = 1e9, e; for (let i = 0; i < n; i += 2) A += r[i] * r[(i + 3) % n] - r[(i + 2) % n] * r[i + 1]; for (let i = 0; i < n; i += 2) { const p = [r[i], r[i + 1]], q = [r[(i + 2) % n], r[(i + 3) % n]], L = Math.hypot(p[0] - q[0], p[1] - q[1]); if (L < 2) continue; const d = Math.hypot((p[0] + q[0]) / 2 - x, (p[1] + q[1]) / 2 - z); if (d < m) { m = d; e = A > 0 ? [q, p] : [p, q]; } } return e; };
@@ -63,6 +65,7 @@ function house(B, K, W, c, id, e, top, color, o) {
   for (const [a, b, v0, v1, col] of o.n || []) { const s = ground((a + b) / 2 * L); f.box('paint', a * L, s + v0, 0, b * L, s + v1, .12, lin(col), ''); }
   // Panels storey by storey: [from, to, first floor, last floor, colour, lower and upper edge as shares of the storey, material, how far they stand out]
   for (const [a, b, i0, i1, col, lo = 0, hi = .28, m, out = .05] of o.e || []) for (let i = i0; i <= i1; i++) F.box(m || 'plaster', a * L, g + (i + lo) * S, 0, b * L, Math.min(H, g + (i + hi) * S), out, lin(col), '');
+  if (o.s) { pipe(f, L - .07, ground(L), H - .15, id); if (k && !P) cables(f, L, Math.min(H - .4, ground(0) + (o.g ?? 2.9) + .1), Math.min(H - .4, ground(L) + (o.g ?? 2.9) + .1), id); }
   F.mould('trim', [[.02, -.16], [.1, -.1], [.16, -.03], [.16, 0], [0, 0]], 0, L, H, c, true, 0);
 }
 // Makes the passages behind arches walkable. runs: [left end, right end, [[position, width] of each arch]] of the fronts, as [x, z].

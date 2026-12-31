@@ -8,7 +8,9 @@ const S = {
   16849528: [-105.5, 157.6, 0, PLASTER, { g: 3.3, G: 'S.1:1.7#2b3a44 R.25:1.6#6f6a62 S.4:1.6#2b3a44 d.58:1.5#5a7078 M.83:3.2#6b3a1e', U: ['wqwwqw:1.35', 'wqwwqw:1.35'], t: 's', p: [.5, GRAN, 'ashlar'], a: [[0, .5, 2.72, 3.1, '#3c2a26'], [.68, 1, 2.8, 3.05, '#d9d8d3']] }],
   // House clad in corrugated sheet over an ochre base; its street front is plastered
   201205335: [[-149, 168.9, 0, WHITE, { g: 3.1, G: 'G.5:2.6#dfe1e2', U: ['w1:1.4', 'w1:1.3', 'w1:1.3'], at: [[.55], [.55], [.55]], t: 's', a: [[0, 1, 3.05, 3.25, GRAN, 'ashlar'], [0, .07, 0, 10.2, GRAN, 'ashlar']] }], [-153.8, 145.8, 0, SHEET, { ...sheet, U: ['w3:1.35', 'w3:1.35', 'w3:1.1'] }], [-159.4, 151.9, 0, SHEET, { ...sheet, U: [] }], [-158.1, 156.7, 0, SHEET, { ...sheet, U: ['w1:1.2', 'w1:1.2', '0'] }], [-153.8, 157.3, 0, SHEET, { ...sheet, U: [] }], [-150, 156.3, 0, SHEET, { ...sheet, U: [] }]],
-  1232794107: [[-166.7, 157.7, 5.9, WHITE, { g: 3.2, G: 'W.22:.8#5a4630 W.5:1.4#5a4630 W.82:1.3#5a4630', U: ['w2:1.4'], at: [[.55, .86]], t: 's', a: [[0, 1, 3.12, 3.3, '#a8623c', 'roof']] }], [-159, 161.8, 0, WHITE, { g: 3.2, G: 'W.3:1.1#5a4630 W.72:1.1#5a4630', U: ['w1:1.2'], t: 's' }]],
+  // Low white house with a coat of arms; the upper floor stands back behind the tiles and is a separate outline on the map
+  1232794107: [[-166.7, 157.7, 3.5, WHITE, { g: 3.5, G: 'W.1:1.5#e9e8e2 W.52:.95#e9e8e2 W.8:.5#e9e8e2 W.89:.5#e9e8e2', U: [], t: 's', a: [[.3, .355, 1.75, 2.75, GRAN, 'carved']] }], [-159, 161.8, 3.5, WHITE, { g: 3.5, G: 'W.3:1.1#e9e8e2 W.72:1.1#e9e8e2', U: [], t: 's' }]],
+  1232794108: [-166.4, 159.9, 6, WHITE, { g: 3.6, G: '', U: ['w2:1.2'], t: 's' }],
   1248684846: [[-69.7, 150.3, 5.8, WHITE, { g: 3, G: '', U: ['0'], y: [[.03, .97, 0, 0, GAL, .3]] }], [-68, 152.8, 0, WHITE, { g: 3, G: '', U: ['0'], y: [[.03, .97, 0, 0, GAL, .3]] }]],
   504637345: [-86.8, -174.9, 0, '#d5d2ca', { g: 3.2, G: 'D.36:1.5#4a2c1a', U: ['w1:1.2'], at: [[.38]], t: 's' }],
   // Block between Rúa de Xelmírez and Rúa da Conga: ashlar ground floor with arches, wrought balconies, corner strips
@@ -28,4 +30,4 @@ export function planRowClemente(W) {
   for (const b of W.barriers) if (b.k === 'wall' && Math.hypot(b.p[0] + 81.7, b.p[1] + 196.3) < .3) b.p = [...b.p.slice(0, 4), -87, -178.8];
 }
 const part = ids => { const T = Object.fromEntries(ids.map(i => [i, S[i]])); return (B, K, W, c) => terrace(B, K, W, c, T); };
-export const clementeSouth = part([1189750634, 16849528, 201205335, 1232794107, 1248684846, 100510279]), clementeNorth = part([504637345, 193117490]), clementeEast = part([193141443, 539527187]), clementeWest = part([543776211, 543776210]);
+export const clementeSouth = part([1189750634, 16849528, 201205335, 1232794107, 1232794108, 1248684846, 100510279]), clementeNorth = part([504637345, 193117490]), clementeEast = part([193141443, 539527187]), clementeWest = part([543776211, 543776210]);

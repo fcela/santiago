@@ -2,6 +2,8 @@
 import { Frame } from '../engine/geometry.js';
 import { H, on } from './chapels.js';
 import { random, wall } from './houses.js';
+import { evergreen } from './dressing.js';
+import { text } from './lettering.js';
 import { planTerrace, terrace } from './terrace.js';
 const GREY = '#a9aaa8', PLASTER = '#bdb3a4';
 const T = {
@@ -22,7 +24,22 @@ const T = {
   1177326840: [[2033.4, -684.3, 9.2, '#dfe0e0', { g: 3.4, G: 'S.25:1.4 S.72:1.7', gm: 'slabs', gc: '#6f7274', U: ['w1:1.3', 'r1:1.3'], at: [[.6], [.6]], f: '#33383a' }], [2029, -679.3, 9.2, '#dfe0e0', { g: 3.4, G: 'D.25:1.1#6f7274 D.6:1.1#6f7274', gm: 'slabs', gc: '#6f7274', U: ['r3:.8', 'w3:.7'], f: '#8fb3b5' }]],
   420895813: [[2023.3, -690.6, 5.9, '#a39c98', { g: 2.9, G: 'd.25:1.1#7a6a4e d.76:1.1#7a6a4e', U: ['r2:1.1'], at: [[.25, .76]], t: '#7d6f5d', f: '#9a9183', p: [.35, '#77706a'], a: [[0, 1, 2.75, 2.95, '#8b7674']] }], [2026.7, -685.5, 5.9, '#b9b5ad', { g: 2.9 }]],
   // North side by the chapel
-  1270424720: [2100.9, -687.8, 6, '#cfa592', { g: 2.8, G: 'G.25:2.2 O.72:2.6', U: ['w1:1.1'], at: [[.55]], f: '#e4e2dc', a: [[.45, .98, 2.05, 2.7, '#1d5a40'], [0, 1, 2.7, 2.95, '#b8573a']] }],
+  1270424720: [2100.9, -687.8, 2.95, '#d5d1c8', { g: 2.9, G: 'D.14:1.1#e4e2dc D.4:.95#e4e2dc O.72:1.9', w: [[.54, .95, 2.05, '#1d5a40', .8]] }],
+  // Upper floors that stand back behind the street fronts
+  1270424723: [2101.5, -690, 5.9, '#b58f80', { g: 3.2, G: '', U: ['w3:1.1'], at: [[.2, .54, .88]], f: '#e4e2dc', a: [[0, 1, 5.7, 5.9, '#8f5f4e']] }],
+  1270424719: [2094.35, -691.85, 8.4, '#dcdad3', { g: 6, G: '', U: ['w2:1.3'], at: [[.28, .76]], t: '#b9ab8c', a: [[0, 1, 8.2, 8.4, '#b98f7a']] }],
+  1270424722: [2108.85, -687.9, 8.7, '#d6bd85', { g: 6.2, G: '', U: ['w2:1.3'], at: [[.35, .8]] }],
+  // From the three-storey house to the house in the corner beside the garden wall
+  1177231347: [2124.1, -685.25, 9.2, '#d9d5cc', { g: 3, G: 'D.12:1#8f6a58 R.43:2.7#4a4d4e R.84:1.5#4a4d4e', U: ['w3:1.25', 'w3:1.25'], at: [[.18, .52, .86], [.18, .52, .86]], t: '#a97f6b', p: [.5, '#b48c78'], a: [[0, 1, 2.85, 3, '#a97f6b'], [0, 1, 8.75, 9.2, '#a97f6b'], [.985, 1, 0, 9.2, '#a97f6b']] }],
+  1177231345: [2131.65, -684, 5.8, '#c9c6bc', { g: 2.9, G: 'W.28:1#3d5a4a D.7:1.6#6b5a45', U: ['b2:1'], at: [[.3, .72]], f: '#3d5a4a', t: 's', p: [.6, '#9a907f', 'ashlar'] }],
+  1270424724: [[2144.45, -684.7, 5.9, '#d9d6ce', { g: 2.85, G: '', U: [] }], [2139.75, -682.9, 5.9, '#803f40', { g: 2.85, G: 'D.2:1#26282a W.5:1.2#3a3d3e D.8:1.1#26282a', U: ['wbw:1.05'], at: [[.2, .5, .8]], t: 's', w: [[.06, .4, 2.6, '#26282a', .3], [.6, .97, 2.6, '#26282a', .3]], a: [[0, .02, 0, 5.9, '#6d3334'], [.345, .365, 0, 5.9, '#6d3334'], [.635, .655, 0, 5.9, '#6d3334'], [.98, 1, 0, 5.9, '#6d3334']] }]],
+  1117491686: [2148.35, -689.5, 5.2, '#dddcd7', { g: 2.7, G: 'd.18:1.1#b9bab6 d.54:1.1#b9bab6 W.86:.95', U: ['w2:.9'], at: [[.55, .86]], t: '#c5c2b8', a: [[.48, .62, 2.65, 3.4, '#a39a8c', 'ashlar']] }],
+  // South side beyond the garden: green joinery on granite, A Casa da Viña, the three-storey house, the hairdresser's, the grey house behind the hedge
+  1177326860: [[2192.15, -656.2, 5.4, '#dddbd5', { g: 2.8, G: '', U: [] }], [2195.65, -660.6, 5.4, '#8f8272', { m: 'ashlar', g: 2.8, G: 'D.28:1#24382f W.74:1', U: ['w2:.95'], at: [[.34, .76]], f: '#1f3a2e', t: 's' }]],
+  1177326865: [2203.15, -659.6, 5.2, '#b3aa9e', { g: 2.7, G: 'D.38:1.05#6b4a30 W.57:1.1 W.745:1.1', U: ['w2:.95'], at: [[.385, .745]], f: '#1f2a26', t: 's', p: [.3, '#77706a', 'rubble'], a: [[.31, .46, 2.42, 3.2, '#8f8272', 'ashlar'], [.675, .815, 2.42, 3.2, '#8f8272', 'ashlar']] }],
+  1177326862: [2211.8, -658.5, 8.9, '#cfccc5', { g: 3, G: 'D.27:1.1#dcdcd8 W.6:1.2 W.87:1', U: ['w3:1.15', 'w3:1.15'], at: [[.24, .58, .86], [.24, .58, .86]], t: 's', p: [.75, '#6f6a62', 'ashlar'], a: [[0, .06, 0, 8.9, '#8f8779', 'ashlar'], [.97, 1, 0, 8.9, '#8f8779', 'ashlar']] }],
+  1177326863: [2219.7, -657.45, 5.7, '#d5d3cc', { g: 2.9, G: 'd.24:1.05 W.54:1.1 W.8:1.1', U: ['w3:1'], at: [[.2, .5, .78]], t: '#c9c4b2', p: [.6, '#cdc6ae'], w: [[.15, .33, 2.35, '#1b1c1e', .8], [.45, .63, 2.35, '#1b1c1e', .8], [.71, .89, 2.35, '#1b1c1e', .8]] }],
+  1249569524: [2248.2, -644.15, 6.1, '#8f8d88', { g: 3, G: 'G.45:3#dfded9', U: ['w2:1.3'], at: [[.35, .5]] }],
   1270424721: [2108, -685.6, 6.2, '#d6bd85', { g: 3.2, G: 'A.3:2.9 W.8:1.2', U: ['w2:1.5'], at: [[.27, .76]], p: [.6, '#9a907f', 'ashlar'], a: [[0, 1, 3.1, 3.2, '#8f7f62'], [0, .025, 0, 6.2, '#9a907f', 'ashlar'], [.975, 1, 0, 6.2, '#9a907f', 'ashlar']] }],
   1177231348: [2116.4, -686.7, 5.9, '#dfdfdc', { g: 2.8, G: 'W.15:.8 D.4:.95#dededb d.82:1.3', U: ['w3:1'], f: '#6d7274', t: GREY, p: [.35, GREY], a: [[0, 1, 2.72, 2.85, GREY]] }],
 };
@@ -32,12 +49,22 @@ const P = {
   1112792382: [[2963.9, -667.8, 5.7, '#a8693f', { g: 2.9, G: 'D.12:.95#3a3f40 B.42:1.15 B.82:1.15', gc: '#b4b3ad', U: ['w2:1.35'], at: [[.32, .74]], t: 's', a: [[0, 1, 2.85, 2.95, '#8f5a38']] }], [2959.3, -674, 5.7, '#c4594a', { g: 2.9, G: 'G.45:2.3#e2e1dc', U: ['w3:1.3'], t: '#d8d2c8' }]],
   1112792381: [2981, -668.6, 3.9, '#dedcd4', { g: 3.9, G: 'W.1:1 W.31:1 W.78:1 W.93:1', t: 's', p: [.5, '#a89a84', 'ashlar'] }],
 };
+const LAUREL = [[2187.4, -659.3, 1.5, 6.4], [2184.6, -658.5, 1.4, 5.8]], LEAF = [.15, .22, .065, .3];
 const CHAPEL = [[2114.07, -670.13], [2091.58, -673.8]];
+// Bank of the garden on the south side: 1.2 m high at the footway, level with the land behind it after 25 m
+export function cutLazaro(W) { W.cuts.push({ b: [2166, -667, 2191, -632], f: (x, z, h) => { const d = (z + 661.2 + (x - 2191) * -.167) * .986, s = v => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); }; return h + 1.2 * s((d - .2) / 2.4) * (1 - s((d - 5) / 20)) * s((2191 - x) / 2.5) * s((x - 2166) / .8); } }); }
+// Irregular flagstones on both pavements east of the chapel, and in front of the house in the corner
+export function lazaroSurface(line, fill) { fill([[2224, -656.9, 2234.7, -655.5, 2265, -650.2, 2265, -653.2, 2234.7, -658.5, 2224, -660]], 'flag'); fill([[2124, -669.4, 2166, -666, 2193, -661, 2224, -656.9, 2224, -660, 2210, -662.6, 2190, -665.7, 2166, -669.6, 2124, -674]], 'flag'); fill([[2113, -687.3, 2135.3, -683.5, 2144.3, -682.3, 2144.3, -688.3, 2152.4, -691.2, 2153, -682.5, 2178, -679, 2178, -676, 2136, -680.6, 2113, -684]], 'flag'); }
 export function planRowLazaro(W) {
+  for (const [x, z] of LAUREL) W.disc(x, z, .8);
+  // No wall stands before the red house. Garden wall and railing of the former hospital; ivy on the bank and the clipped hedge above it on the other side
+  W.barriers = W.barriers.filter(b => !(b.k === 'wall' && (Math.hypot(b.p[0] - 2128.7, b.p[1] + 683.5) < .3 || Math.hypot(b.p[0] - 2190.8, b.p[1] + 657.4) < .3)));
+  W.barriers.push({ k: 'hedge', tall: 2, d: .7, p: [2237, -653, 2264, -648.3] }, { k: 'wall', h: 2.2, p: [2152.4, -690.8, 2153.3, -683.6], m: 'rubble' }, { k: 'wall', h: .4, p: [2153.3, -683.6, 2171.5, -681.4], m: 'rubble' }, { k: 'fence', h: 1.7, p: [2153.3, -683.6, 2171.5, -681.4] }, { k: 'hedge', tall: 1.35, d: .45, p: [2189.4, -660.9, 2177.5, -662.9] }, { k: 'wall', h: .5, c: [.5, .48, .43, .5], p: [2178, -660.1, 2166.4, -662] }, { k: 'hedge', tall: 1.7, d: .45, p: [2178, -659.5, 2166.4, -661.4] });
   planTerrace(W, T); planTerrace(W, P);
   for (const b of W.buildings) { if (b.id === 1234993356) b.done = 1; if (b.id === 158258820) { const s = b.skip, t = on(CHAPEL); b.skip = (...a) => t(...a) || !!s?.(...a); } }
 }
-export function rowLazaro(B, K, W, c) { terrace(B, K, W, c, T); chapel(B, K, W, c); }
+export function rowLazaro(B, K, W, c) { terrace(B, K, W, c, T); chapel(B, K, W, c); vina(B, K, W); for (const [x, z, r, h] of LAUREL) evergreen(B, x, W.ground(x, z) - .2, z, r, h, LEAF); }
+function vina(B, K, W) { const a = [2208, -659], b = [2198.3, -660.2], f = Frame.wall(B, ...a, ...b, Math.min(W.ground(...a), W.ground(...b))); for (const [s, u, v] of [['A CASA', 4.55, 4.35], ['DA', 5.35, 3.95], ['VIÑA', 5.65, 3.55]]) text(K, f, s, u, v, .24, { w: .03, r: .025, c: [.02, .02, .022, 0] }); }
 export function rowPonte(B, K, W, c) { terrace(B, K, W, c, P); gate(B, K, W, c); }
 // Street wall of the chapel of San Lázaro: four round-headed windows between three buttresses, a side door with its name plate, a notice board, and the lower sacristy at the east end.
 function chapel(B, K, W, c) {

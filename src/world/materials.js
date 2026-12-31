@@ -1,13 +1,14 @@
 // All surfaces. UVs of walls are metres: u along the wall, v up. `tint` holds a colour and a seed (alpha).
 import * as THREE from 'three/webgpu';
 import { fresnel } from './streetlight.js';
-import { Fn, abs, attribute, bool, fwidth, screenSize, cameraPosition, clamp, cos, cross, dFdx, dFdy, dot, faceDirection, float, floor, fract, hash, length, max, min, mix, mod, normalLocal, normalize, normalView, positionLocal, normalWorldGeometry, positionView, positionWorld, pow, select, sin, smoothstep, step, texture, transformNormalToView, uniform, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
+import { Fn, abs, attribute, bool, fwidth, screenSize, cameraPosition, clamp, cos, cross, dFdx, dFdy, dot, faceDirection, float, floor, fract, hash, length, max, min, mix, mod, normalLocal, normalize, normalView, normalViewGeometry, positionLocal, normalWorldGeometry, positionView, positionWorld, pow, select, sin, smoothstep, step, texture, transformNormalToView, uniform, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
 export const wet = uniform(0), lamps = uniform(0), clock = uniform(0), sunward = uniform(new THREE.Vector3(0, 1, 0)); // rain on surfaces, light in windows, seconds, direction of the sun
 export const tex = (s, p) => texture(s.map, p).depth(s.layer); // one surface of a texture array
 export const rgb = h => { const c = new THREE.Color(h); return vec3(c.r, c.g, c.b); };
 export function makeMaterials(T, noise, W, street) {
   const N = p => texture(noise, p), tint = attribute('tint', 'vec4');
   const skyTex = new THREE.DataTexture((() => { const n = W.sky.length / 2, a = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { a[i * 4] = W.sky[i * 2]; a[i * 4 + 1] = W.sky[i * 2 + 1]; a[i * 4 + 3] = 255; } return a; })(), Math.round(W.width / 2), Math.round(W.depth / 2)); skyTex.minFilter = skyTex.magFilter = THREE.LinearFilter; skyTex.needsUpdate = true;
+  const twig = new THREE.TextureLoader().load('./trees/plane.webp'); twig.colorSpace = THREE.SRGBColorSpace; twig.wrapS = twig.wrapT = THREE.RepeatWrapping; twig.anisotropy = 4;
   const groundAt = street.ground;
   // Share of the sky that light can come from at this point.
   const openSky = Fn(() => { const p = positionWorld.xz.add(normalWorldGeometry.xz.mul(2.2)), s = texture(skyTex, p.sub(vec2(W.bounds.x0, W.bounds.z0)).div(vec2(W.width, W.depth))), up = positionWorld.y.sub(groundAt(p)); return mix(clamp(pow(s.r, 1.25), .1, 1), 1, clamp(up.div(max(s.g.mul(63), 3)), 0, 1).pow(1.4)); })().toVar('openSky');
@@ -81,9 +82,15 @@ export function makeMaterials(T, noise, W, street) {
       const seen = mix(inner, wares, front), lit = rgb('#ffe2b8').mul(lamps.mul(1.15).add(.5)); return { color: mix(seen.mul(.08), print, note), rough: float(.05), glow: seen.mul(lit).add(rgb('#fff0d2').mul(bulb).mul(front.oneMinus()).mul(lamps.mul(4).add(2))).mul(note.oneMinus()), ao: mix(openSky, float(1), .55) }; }),
     // Distant buildings: one wall with painted windows; tint alpha = 1 where a wall has openings.
     far: make({}, () => { const p = uv(), a = p.div(vec2(2.35, 3.05)), i = floor(a), f = fract(a), inX = step(.29, f.x).mul(step(f.x, .71)), inY = step(.24, f.y).mul(step(f.y, .8)), w = inX.mul(inY).mul(step(.5, tint.a)), s = hash(i.x.mul(31.7).add(i.y.mul(7.3)).add(3000)), fade = smoothstep(.25, .9, length(vec2(length(dFdx(a)), length(dFdy(a))))), k = mix(w, step(.5, tint.a).mul(.22), fade), frame = step(.25, f.x).mul(step(f.x, .75)).mul(step(.2, f.y)).mul(step(f.y, .84)).sub(inX.mul(inY)).mul(step(.5, tint.a)).mul(float(1).sub(fade)); let c = age(tint.rgb.mul(N(p.mul(.06)).r.mul(.24).add(.86)), .6); c = mix(c, c.mul(.72), frame); c = mix(c, vec3(.035, .042, .05), k); return { color: c, rough: mix(float(.9), float(.12), k), glow: rgb('#ffb45e').mul(w).mul(step(s, .3)).mul(lamps).mul(float(1).sub(fade)) }; }),
+    // Hedges and climbing plants. Tint alpha below .5: one twig on a card, cut out along its leaves (uv 0 to 1). Above .5: the closed surface behind the twigs, two layers of the same leaves over shade (uv in metres).
+    leaf: make({ alphaTest: .4, side: THREE.DoubleSide }, () => {
+      const p = uv(), solid = step(.5, tint.a), q = p.mul(2.4), u1 = q, u2 = vec2(q.y.mul(.83).add(.37), q.x.mul(-.83).add(.61)), t0 = texture(twig, p), t1 = texture(twig, fract(u1)).grad(dFdx(u1), dFdy(u1)), t2 = texture(twig, fract(u2)).grad(dFdx(u2), dFdy(u2)), big = N(p.mul(.09)).r;
+      const back = mix(mix(vec3(.045, .075, .024), t2.rgb.mul(.6), smoothstep(.3, .6, t2.a)), t1.rgb.mul(.95), smoothstep(.3, .6, t1.a)).mul(big.mul(.8).add(.6)), c = mix(t0.rgb.mul(fract(tint.a.mul(8)).mul(.6).add(.7)), back, solid).mul(tint.rgb).mul(1.75);
+      return { color: c.mul(mix(float(1), float(.7), wet)), rough: mix(float(1), float(.5), wet), ao: openSky.mul(.85), alpha: mix(t0.a, float(1), solid) };
+    }),
   };
   M.far.castShadowPositionNode = positionLocal.sub(normalLocal.mul(.4)); // stands behind the recessed windows of the detailed model
-  M.casement.maskNode = pixel.greaterThan(.028); M.bars.maskNode = pixel.lessThanEqual(thin); M.grille.maskNode = pixel.greaterThan(thin); M.bars.maskShadowNode = bool(true); M.casement.userData.shadow = M.grille.userData.shadow = false;
+  M.casement.maskNode = pixel.greaterThan(.028); M.bars.maskNode = pixel.lessThanEqual(thin); M.grille.maskNode = pixel.greaterThan(thin); M.bars.maskShadowNode = bool(true); M.casement.userData.shadow = M.grille.userData.shadow = false; M.leaf.normalNode = normalViewGeometry;
   for (const [k, m] of Object.entries(M)) m.name = k; for (const k of ['roof', 'paint', 'iron', 'wood', 'bars', 'grille']) M[k].side = THREE.DoubleSide;
   return Object.assign(M, { shared: { N, tint, openSky, groundAt, slope, rained, age, make, courses, grad, T, skyTex, street } });
 }

@@ -6,6 +6,7 @@ import { FRONTS, HOMES } from './fronts.js';
 import { cutPombal } from './pombal.js';
 import { cutRaxoi } from './raxoi.js';
 import { cutPavillon } from './pavillon.js';
+import { cutLazaro } from './lazaro.js';
 import { cutEnsinanza } from './ensinanza.js';
 const CELLS = 2; // obstacle cells per metre
 export class World {
@@ -28,7 +29,7 @@ export class World {
     this.ways = new Map(); for (const r of d.roads) if (!/path|track/.test(r.k)) for (let i = 2; i < r.p.length; i += 2) { const s = [r.p[i - 2], r.p[i - 1], r.p[i], r.p[i + 1], r.w, r.k, r.s]; for (const k of this.cellsOf(s)) (this.ways.get(k) || this.ways.set(k, []).get(k)).push(s); }
     this.streets = new Map();
     for (const r of d.roads) if (r.n) for (let i = 2; i < r.p.length; i += 2) { const s = [r.p[i - 2], r.p[i - 1], r.p[i], r.p[i + 1], r.n]; for (const k of this.cellsOf(s)) (this.streets.get(k) || this.streets.set(k, []).get(k)).push(s); }
-    cutPombal(this); cutEnsinanza(this); cutRaxoi(this); cutPavillon(this); cutConde(this); cutClara(this);
+    cutPombal(this); cutEnsinanza(this); cutRaxoi(this); cutPavillon(this); cutLazaro(this); cutConde(this); cutClara(this);
   }
   // Share of the sky seen from the ground here, 0 to 1
   openness(x, z) { const n = Math.round(this.width / 2), i = Math.floor((x - this.bounds.x0) / 2), j = Math.floor((z - this.bounds.z0) / 2); return i < 0 || j < 0 || i >= n || z > this.bounds.z1 ? 1 : (this.sky[(j * n + i) * 2] ?? 255) / 255; }

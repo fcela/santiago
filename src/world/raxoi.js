@@ -16,6 +16,8 @@ const inside = (x, z) => { let k = false; for (let i = 0, j = AREA.length - 1; i
 const away = (x, z) => { let m = 1e9; for (let i = 1; i < WALL.length; i++) { const [a, b] = WALL[i - 1], [c, d] = WALL[i], t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); m = Math.min(m, Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t)); } return m; };
 const square = (W, x, z) => { const h = W.survey(x, z); return Math.max(h, h + (FLAT - h) * Math.max(0, Math.min(1, (z - 44) / 12))); };
 const landing = s => TOP - Math.max(0, 9.5 - s) * .42;
+// Front of the Pazo de Raxoi from its south end: u along it, w out into the square; level of the pavement at the arcade
+export const ARCADE = 251.2; const SOUTH = [-36.1, 65.4], SPAN = Math.hypot(10.9, 83.6), OUT = [83.6 / SPAN, -10.9 / SPAN], palace = (x, z) => [(x - SOUTH[0]) * OUT[1] - (z - SOUTH[1]) * OUT[0], (x - SOUTH[0]) * OUT[0] + (z - SOUTH[1]) * OUT[1]];
 export function cutRaxoi(W) {
   W.barriers = W.barriers.filter(b => !(b.k === 'retaining_wall' && Math.hypot(b.p[0] + 6.4, b.p[1] - 51.5) < 2));
   W.cuts.push({ b: [-54, 38, 0, 98], f(x, z, h) {
@@ -25,6 +27,11 @@ export function cutRaxoi(W) {
     if (s > S0 && t < side(s) + 1.25) return FOOT + (s - S0) / TREAD * RISE;
     return Math.min(h, FOOT - Math.max(0, (x + 17) * -.888 + (z - 67) * .46) * .052); } });
   W.floors.push((x, z) => { if (x < -44 || x > 0 || z < 44 || z > 76) return null; if (inside(x, z)) return away(x, z) < 2.7 ? square(W, x, z) + .03 : null; const [s, t] = to(x, z); if (t < 0 || s < S0 - .6 || s > S1) return null; if (t < side(s)) return FOOT + (s - S0) / TREAD * RISE + .1; return s > 9 && t < side(s) + 1.5 ? landing(s) : null; });
+  // The heights come on a 5 m grid that blends the drop behind the palace into the square; the pavement really runs level up to the arcade and through it
+  W.cuts.push({ b: [-58, -26, -14, 68], f(x, z, h) {
+    const [u, w] = palace(x, z); if (w < -4.4 || w > 13 || u < 0 || u > SPAN + 5) return h; if (w < -.5) return u > 1.5 && u < SPAN - .5 ? ARCADE - .06 : h; if (z > 40 && (away(x, z) < 1.9 || (w > 3 && !inside(x, z)))) return h;
+    const far = W.survey(x + OUT[0] * (13 - w), z + OUT[1] * (13 - w)), edge = z > 44 ? Math.max(far, FLAT) : far, y = ARCADE + (edge - ARCADE) * Math.max(0, w - 1.5) / 11.5; return y + (h - y) * Math.max(0, u - SPAN) / 5; } });
+  W.floors.push((x, z) => { const [u, w] = palace(x, z); return u > 0 && u < SPAN && w > -4.2 && w < 1 ? ARCADE + .03 : null; });
   for (let i = 1; i < WALL.length; i++) { const [a, b] = WALL[i - 1], [c, d] = WALL[i], L = Math.hypot(c - a, d - b); for (let u = 0; u <= L; u += .3) W.disc(a + (c - a) * u / L, b + (d - b) * u / L, .4); }
   for (let s = 4.3; s < 9.2; s += .3) for (let t = side(s); t < 6.4 + (s - 5.9) * .5; t += .3) W.disc(...at(s, t), .25);
 }
@@ -52,6 +59,8 @@ export function raxoi(B, K, W, c) {
       // Pavement behind the parapet, over the edge of the terrain
       const m = Math.ceil(L / 1.5); for (let k = 0; k < m; k++) { const g = (u, w) => { const v = f.p(u, 0, -w); return [v[0], square(W, v[0], v[2]) + .03, v[2]]; }, a = L * k / m, b = L * (k + 1) / m; B.quad('slabs', g(a, T - .1), g(b, T - .1), g(b, 2.7), g(a, 2.7), a, 0, b, 2.2, c, up); }
       for (const u of { 0: [.4], 1: [2], 2: [.2, 4.5, L - .2], 3: [L * .5], 5: [.4, 4.3, 8.4, L - .1], 6: [6.4, 12.4, L - 1.8] }[i] || []) { const w = -T / 2 + .02; f.box('trim', u - .27, -.05, w - .3, u + .27, 1.5, w + .3, MOSS, ''); f.box('trim', u - .33, 1.5, w - .35, u + .33, 1.62, w + .35, MOSS, ''); f.lathe('trim', [[.13, 0], [.11, .1], [.2, .28], [.24, .42], [.14, .5], [.27, .58], [.27, .66], [.1, .74], [0, .8]], u, 1.62, w, 10, MOSS); } });
+    // Pavement in the angle between the wall and the south end of the palace, which the strips behind the parapet leave open
+    for (const [e, n, w, z] of [[-32.4, 62.6, -36.4, 66], [-33.9, 65.9, -42, 70]]) { const y = FLAT - .01; B.quad('slabs', [e, y, z], [e, y, n], [w, y, n], [w, y, z], e, z, w, n, c, up); }
     // Lantern on the corner of the block
     const f = Frame.wall(B, ...WALL[3], ...WALL[4], FLAT); K.rod(f, [0, -.35, 0], [0, -.1, .75], .025, 'iron', 6, IRON); f.box('iron', -.2, .3, .55, .2, .36, .95, GREEN, ''); f.box('glass', -.15, -.15, .6, .15, .3, .9, [1, 1, 1, .4], ''); f.box('iron', -.17, -.19, .58, .17, -.15, .92, GREEN, '');
     // Handrail on the top of the low end

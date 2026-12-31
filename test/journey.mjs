@@ -1,4 +1,5 @@
 // Rides the whole route with each way of travelling, collecting every stamp, up to the certificate. Needs `npm run dev` (or BASE=<url>).
+// A message about the audio device concerns the computer the test runs on and is not counted.
 // Usage: node test/journey.mjs [folder for screenshots]. PART=foot, bike, horse, official (the other line, by bicycle) or menus runs one part; without it all five run, two at a time.
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
@@ -9,7 +10,7 @@ if (!part) {
   const bad = codes.filter(c => c !== 0).length; console.log(bad ? `${bad} parts failed` : 'all passed'); process.exit(bad ? 1 : 0);
 }
 const out = process.argv[2], base = process.env.BASE || 'http://localhost:5210/', b = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-webgpu'] }); let bad = 0; const check = (ok, t) => { console.log((ok ? 'ok   ' : 'FAIL ') + t); if (!ok) bad++; };
-const p = await b.newPage({ viewport: { width: 1280, height: 720 } }), errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text().slice(0, 300))); const shot = async n => out && p.screenshot({ path: `${out}/${n}.jpg`, type: 'jpeg', quality: 88 });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } }), errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && !/error from the audio device/.test(m.text()) && errors.push(m.text().slice(0, 300))); const shot = async n => out && p.screenshot({ path: `${out}/${n}.jpg`, type: 'jpeg', quality: 88 });
 await p.goto(base); await p.waitForSelector('body[data-ready],body[data-error]', { state: 'attached', timeout: 30000 }); check(!(await p.evaluate(() => document.body.dataset.error)), 'the game loads');
 for (const way of PARTS.slice(0, 4).filter(w => w === part)) {
   if (way === 'official') await p.click('#lines [data-v=official]');
@@ -29,6 +30,9 @@ await p.keyboard.press('KeyX'); await p.waitForTimeout(900); check(await p.getAt
   // Street furniture within 100 m is shown everywhere, also right after a jump
   const hidden = await p.evaluate(() => { const bad = []; for (let s = 100; s < game.W.length; s += 200) { const q = game.W.at(s); game.dressing.near(q.x, q.z); for (const g of game.dressing.parts) { const c = g.children[0]; if (!c) continue; c.geometry.computeBoundingSphere(); const o = c.geometry.boundingSphere.center; if (Math.hypot(o.x + g.position.x - q.x, o.z + g.position.z - q.z) < 100 && !g.visible) bad.push(s); } } return bad; });
   check(!hidden.length, `street furniture is shown along the whole route ${hidden.slice(0, 5)}`);
+// Report of a mistake: mark a point, type a note with keys that are shortcuts elsewhere, save, and read the data back from the file
+await p.keyboard.press('KeyP'); check(await p.isVisible('#report'), 'P opens the report'); const box = await p.locator('#report canvas').boundingBox(); await p.mouse.click(box.x + box.width * .3, box.y + box.height * .4); await p.locator('#report textarea').pressSequentially('hmpx: façade'); check(await p.isVisible('#report'), 'typing leaves the report open'); await shot('report');
+{ const [file] = await Promise.all([p.waitForEvent('download'), p.click('[data-a=save]')]), raw = (await import('node:fs')).readFileSync(await file.path()), n = raw.readUInt32BE(33), data = JSON.parse(raw.subarray(41, 41 + n).toString().split('\0').pop()), href = decodeURIComponent(await p.getAttribute('#report a', 'href')); check(Math.abs(box.width / box.height - data.size[0] / (raw.readUInt32BE(20))) < .02, 'the still keeps its proportions, so the mark is where the click was'); check(data.note === 'hmpx: façade' && data.mark?.thing && data.camera.look.length === 3, `the picture carries the report: ${data.mark?.thing} ${data.mark?.id ?? ''}`); check((await import('node:zlib')).crc32(raw.subarray(37, 41 + n)) === raw.readUInt32BE(41 + n), 'its checksum is right'); check(href.startsWith('https://github.com/fcela/santiago/issues/new?') && href.includes('façade') && href.includes('?at='), 'the link opens a filled-in issue'); } await p.keyboard.press('Escape'); if (await p.isVisible('#report')) await p.click('#report [data-a=x]');
 await p.keyboard.press('KeyG'); await p.keyboard.down('KeyE'); await p.waitForTimeout(1200); await p.keyboard.up('KeyE'); check(await p.evaluate(() => game.game.fly.y - game.game.t.y > 10), 'the camera flies'); await shot('fly'); await p.keyboard.press('KeyG'); await p.keyboard.press('KeyF'); await p.keyboard.press('KeyV'); await p.keyboard.press('KeyV'); await p.waitForTimeout(700); await shot('first'); 
 }
 check(errors.length === 0, 'no errors in the console ' + [...new Set(errors)].join(' | '));

@@ -29,6 +29,8 @@ export class World {
     for (const r of d.roads) if (r.n) for (let i = 2; i < r.p.length; i += 2) { const s = [r.p[i - 2], r.p[i - 1], r.p[i], r.p[i + 1], r.n]; for (const k of this.cellsOf(s)) (this.streets.get(k) || this.streets.set(k, []).get(k)).push(s); }
     cutPombal(this); cutEnsinanza(this); cutRaxoi(this); cutConde(this); cutClara(this);
   }
+  // Share of the sky seen from the ground here, 0 to 1
+  openness(x, z) { const n = Math.round(this.width / 2), i = Math.floor((x - this.bounds.x0) / 2), j = Math.floor((z - this.bounds.z0) / 2); return i < 0 || j < 0 || i >= n || z > this.bounds.z1 ? 1 : (this.sky[(j * n + i) * 2] ?? 255) / 255; }
   // Moves the route off two walls it touches on the map: a house in San Lázaro and the side of the Arco do Pazo.
   reroute() {
     let R = this.route.map(p => p.slice()); for (const [x, z, X, Z] of [[2005.3, -696.9, 2005.3, -698.4], [2001, -698, 2001, -699.4], [1998, -696.2, 1998, -698.6]]) { const p = R.reduce((a, b) => Math.hypot(b[0] - x, b[1] - z) < Math.hypot(a[0] - x, a[1] - z) ? b : a); p[0] = X; p[1] = Z; }

@@ -7,7 +7,7 @@
     "data": "node scripts/build-world.mjs",
     "dev": "vite --port 5210 --strictPort",
     "build": "vite build",
-    "test": "node test/journey.mjs",
+    "test": "node --test test/*.test.mjs && node test/journey.mjs",
     "preview": "vite preview --port 5211 --strictPort"
   },
   "dependencies": {

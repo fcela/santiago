@@ -1,7 +1,8 @@
 // The ground: 120 m tiles. Around the player each tile has painted maps of its surfaces; far tiles use one map of the whole area.
 import * as THREE from 'three/webgpu';
-import { Fn, abs, clamp, cos, dFdx, dFdy, dot, float, floor, fract, hash, length, max, min, mix, mod, mx_worley_noise_vec2, normalWorldGeometry, positionWorld, sin, smoothstep, step, texture, vec2, vec3, normalize, transformNormalToView } from 'three/tsl';
-import { rgb, tex, wet } from './materials.js';
+import { Fn, abs, clamp, cos, dFdx, dFdy, dot, float, floor, fract, hash, length, max, min, mix, mod, mx_worley_noise_vec2, normalWorldGeometry, positionWorld, sin, smoothstep, step, texture, vec2, vec3, normalize, transformNormalToView, If, vec4 } from 'three/tsl';
+import { clock, lamps, rgb, tex, wet } from './materials.js';
+import { fresnel, rings } from './streetlight.js';
 import { pavement } from './rowconde.js';
 import { claraPaving } from './santaclara.js';
 import { pavePombal } from './pombal.js';
@@ -91,7 +92,7 @@ export class Ground {
     const s = { a: a.getContext('2d'), b: b.getContext('2d'), d: d.getContext('2d'), ta: tex(a), tb: tex(b), td: tex(d, true) }; s.origin = new THREE.Vector2(); s.mat = this.nearMaterial(M, noise, s); s.mesh = new THREE.Mesh(new THREE.BufferGeometry(), s.mat); s.mesh.receiveShadow = true; s.mesh.visible = false; this.group.add(s.mesh); return s;
   }
   nearMaterial(M, noise, s) {
-    const { N, T, grad, courses, rained, make, openSky } = M.shared, W = this.W;
+    const { N, T, grad, courses, rained, make, openSky, street, groundAt } = M.shared, W = this.W;
     return make({}, () => {
       const w = positionWorld.xz, local = w.sub(vec2(W.bounds.x0, W.bounds.z0)).div(TILE).fract(), jit = N(w.mul(.31)).rg.sub(.5), m1 = texture(s.ta, local), m2 = texture(s.tb, local), ang = texture(s.td, local).r.mul(255 / 255 * Math.PI), big = N(w.mul(.017)), mid = N(w.mul(.11));
       const soft = texture(s.tb, local.add(jit.mul(.011))), far = smoothstep(.006, .05, length(vec2(length(dFdx(w)), length(dFdy(w)))));
@@ -111,9 +112,12 @@ export class Ground {
       const hard = max(max(wAs, wSl), max(wSe, max(wPa, wFl))), nn = pick(n2(T.grass, .4).mul(.8), { gr: n2(T.path, .33), pa: fine.mul(.16), fl: fine.mul(.6), as: n2(T.asphalt, .28).mul(.6), sl: sN, se: eN }).mul(far.oneMinus().mul(.9).add(.1));
       const joints = max(max(sj.mul(wSl), tj.mul(wSe)), fj.mul(wFl)), moss = joints.mul(smoothstep(.5, .75, big.b)); c = mix(c, rgb('#39431f'), moss.mul(.6)); c = c.mul(mix(float(1), mid.b.mul(.5).add(.72), hard));
       // Rain collects in the low parts of the paving.
-      const pool = smoothstep(.56, .7, big.a.mul(.6).add(mid.a.mul(.4))).mul(hard).mul(wet).mul(smoothstep(.985, .998, normalWorldGeometry.y)), r0 = pick(float(.96), { gr: float(.95), pa: float(.8), fl: float(.74), as: float(.88), sl: float(.72).sub(slab.seed.mul(.14)), se: float(.66) }), damp = wet.mul(mix(float(.45), float(1), hard));
+      const pool = smoothstep(.5, .6, big.a.mul(.6).add(mid.a.mul(.4))).mul(hard).mul(wet).mul(smoothstep(.985, .998, normalWorldGeometry.y)), r0 = pick(float(.96), { gr: float(.95), pa: float(.8), fl: float(.74), as: float(.88), sl: float(.72).sub(slab.seed.mul(.14)), se: float(.66) }), damp = wet.mul(mix(float(.45), float(1), hard));
       c = c.mul(mix(float(1), float(.5), damp)).mul(mix(float(1), float(.72), pool)); const rough = mix(mix(r0, r0.mul(.42), damp), float(.03), pool), g = normalWorldGeometry, flat = pool.oneMinus();
-      return { color: c, rough, normal: transformNormalToView(normalize(vec3(g.x.sub(nn.x.mul(flat)), g.y, g.z.sub(nn.y.mul(flat))))), ao: openSky.mul(mix(float(1), float(.6), joints)) };
+      const drops = rings(w, clock).mul(pool).mul(far.oneMinus()).mul(.16), N1 = normalize(vec3(g.x.sub(nn.x.mul(flat)).add(drops.x), g.y, g.z.sub(nn.y.mul(flat)).add(drops.y)));
+      // The houses are reflected in standing water, and more faintly in wet stone; dry paving does not look for them
+      const wetness = max(pool, damp.mul(hard).mul(.75)).toVar(), M1 = normalize(vec3(g.x.sub(nn.x.mul(flat).mul(.22)).add(drops.x), g.y, g.z.sub(nn.y.mul(flat).mul(.22)).add(drops.y))), seen = Fn(() => { const o = vec4(0).toVar(); If(wetness.greaterThan(.02), () => { o.assign(street.mirror(M1, groundAt, lamps)); }); return o; })().toVar();
+      return { color: c, rough, normal: transformNormalToView(N1), ao: openSky.mul(mix(float(1), float(.6), joints)), shut: mix(float(1), float(.6), joints), seen, shine: fresnel(M1, .045).mul(wetness).mul(1.5).min(1), hide: wetness };
     });
   }
   paint(s, a, b) {

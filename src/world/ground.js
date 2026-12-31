@@ -1,4 +1,5 @@
 // The ground: 120 m tiles. Around the player each tile has painted maps of its surfaces; far tiles use one map of the whole area.
+import { square as sanPedroSquare } from './sanpedro.js';
 import * as THREE from 'three/webgpu';
 import { Fn, abs, clamp, cos, dFdx, dFdy, dot, float, floor, fract, hash, length, max, min, mix, mod, mx_worley_noise_vec2, normalWorldGeometry, positionWorld, sin, smoothstep, step, texture, vec2, vec3, normalize, transformNormalToView, If, vec4 } from 'three/tsl';
 import { clock, lamps, rgb, tex, wet } from './materials.js';
@@ -66,6 +67,7 @@ export class Ground {
       line(r.p, r.w, old && !CAR.test(r.k) ? surf(r.s, 'slab') === 'sett' ? 'sett' : 'slab' : surf(r.s, /path|track/.test(r.k) ? 'gravel' : /footway|pedestrian|steps/.test(r.k) ? 'paver' : 'asphalt'));
     }
     for (const a of W.areas) if (a.k === 'square') fill(a.r, /Obradoiro/.test(a.n) ? 'flag' : surf(a.s, oldTown(a.r[0][0], a.r[0][1]) ? 'slab' : 'paver'));
+    fill([sanPedroSquare], 'sett');
     for (const p of [[-34, 13, 26, 5], [-12, -40, -5, 66], [8, -42, 16, 62], [-36, -30, 28, -38], [-30, 60, 30, 54]]) line(p, 2.6, 'slab'); // granite strips across the square
     return jobs;
   }

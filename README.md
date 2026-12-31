@@ -90,6 +90,8 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 - Rúa do Xeneral Pardiñas, the lower half of Rúa do Doutor Teixeiro and the west side of Praza de Galicia follow street pictures of 2024 and 2025 on Mapillary (`src/world/rowpardinas.js`).
 - The row beside the church of Pilar, the crossing with Avenida de Rosalía de Castro, both sides of the avenue and Rúa Nova de Abaixo follow street pictures of 2019 to 2026 on Mapillary (`src/world/rowrosalia.js`).
 - Rúa de Alfredo Brañas, the last fronts of Rúa do Hórreo above Rúa da República de El Salvador and two fronts of Praza de Galicia follow street pictures of 2016 to 2024 on Mapillary (`src/world/rowbranas.js`).
+- The front of the Igrexa de San Pedro, its square and the clipped bushes follow street pictures of 2024 on Mapillary (`src/world/sanpedro.js`).
+- Six houses behind the square of San Pedro (Ruela das Fontiñas) and five in Rúa de Belvís follow street pictures of 2017 and 2024 on Mapillary (`src/world/rowbelvis.js`).
 - Rúa do Pexigo de Abaixo and Rúa do Pexigo de Arriba follow street pictures of November 2017 on Mapillary (`src/world/rowpexigo.js`).
 - Rúa da Poza de Bar follows street pictures of February 2024 on Mapillary (`src/world/rowpoza.js`).
 - Rúa da Trisca and the top of Corredoira das Fraguas follow street pictures of November 2017 on Mapillary (`src/world/rowtrisca.js`).

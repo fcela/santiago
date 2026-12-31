@@ -14,9 +14,7 @@ const F = groundFloors([
   [97405023, 535.1, -116.6, 4, 2.9, `R.29:1.4#d0d1cc d.74:1.05${WHITE}`, { ...white, U: ['w2:1', 'r2:.95'], base: [.9, '#8b8577'] }],
   [97404940, 538.9, -114.4, 4.7, 3, `O.29:1.45 O.73:1.45`, { m: 'p', p: W, U: ['w2:1.05', 'r2:1.05', '0'], y: [[.02, .98, 2, 2, WHITE, .5]], w: [[.02, .98, 2.55, '#c39d80', .95]] }],
   [97405011, 544.8, -110.9, 9, 3, `D.13:1.15${GREEN} S.37:1.7#2f4038 D.62:1.15${BROWN}`, { m: 'p', p: W, U: ['b3:1.05', '0', '0'], y: [[.02, .98, 1, 2, WHITE, .7]] }],
-  // Corner of Travesa de San Pedro and the first houses above it
-  [97404760, 605.6, -80.3, 9.7, 3, `W.24:1.15${WHITE} d.52:1.1#a8443c D.82:1.1#8a8d8c`, { ...white, U: ['w3:1', 'r3:1'], B: [1], base: [.95, '#b7b2a4'], a: [[0, .06, 0, 9.4, STONE, 'ashlar']] }],
-  [97225180, 620.4, -80.9, 6.8, 3, `S.3:1.45#8a9ab0 D.76:1.05#2a2f36`, { ...white, U: ['w2:1.05', 'w2:1.05'], base: [.85, '#8f9cb5'] }],
+  // First house above the corner of Travesa de San Pedro; the corner itself is in travesasanpedro.js
   [97225218, 626, -82, 4.5, 2.9, `D.27:1.2#3a2a28 D.74:1.2#3a2a28`, { ...white, U: ['w2:1', 'w2:1'], w: [[.03, .97, 2.5, '#6b2430', .7]], base: [.8, '#8f9cb5'] }],
   // South side, from west to east; openings from east to west
   [1272093957, 485.8, -133.5, 7, 3, `d.2:1.1${WHITE} d.5:1.2${WHITE} d.81:1.2${WHITE}`, { ...white, n: [[.03, .25, 2.75, 3.15, '#e8ecef']] }],

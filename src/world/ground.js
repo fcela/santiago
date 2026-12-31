@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { Fn, abs, clamp, cos, dFdx, dFdy, dot, float, floor, fract, hash, length, max, min, mix, mod, mx_worley_noise_vec2, normalWorldGeometry, positionWorld, sin, smoothstep, step, texture, vec2, vec3, normalize, transformNormalToView } from 'three/tsl';
 import { rgb, tex, wet } from './materials.js';
 import { pavement } from './rowconde.js';
+import { claraPaving } from './santaclara.js';
 import { pavePombal } from './pombal.js';
 export const TILE = 120; const NEAR = 2, SIZE = 1024;
 const OLD = [[-250, -20], [-70, -300], [60, -420], [250, -330], [330, -260], [440, -165], [455, -60], [420, 60], [360, 210], [270, 300], [120, 380], [-40, 380], [-110, 250], [-170, 120]]; // the old town, paved from wall to wall
@@ -49,7 +50,7 @@ export class Ground {
     for (const b of W.buildings) if (b.k === 'block' || b.k === 'big') line([...b.r[0], b.r[0][0], b.r[0][1]], 9, 'paver', false); else if (b.k === 'house' && b.d < 300) line([...b.r[0], b.r[0][0], b.r[0][1]], 3, b.look && b.look.m[0] !== '#' && b.r[0][0] < 1000 ? 'slab' : 'gravel', false);
     fill([[353.7, 440.4, 366.1, 446.3, 385.3, 455.4, 380, 468, 372, 473, 357, 459, 344, 448]], 'slab'); // small square with the cross on Rúa do Castrón d'Ouro
     fill([FONTE], 'concrete');
-    fill([pavement], 'slab'); // Rúa da Carreira do Conde and the raised edge of the avenue
+    fill([claraPaving], 'slab'); fill([pavement], 'slab'); // Rúa da Carreira do Conde and the raised edge of the avenue
     fill([[2036, -683, 2054, -679, 2064.5, -675.5, 2075, -668, 2087.7, -656.6, 2097, -649, 2108, -640, 2110, -645, 2090.4, -665, 2091.6, -673.6, 2114, -670, 2124.8, -669, 2166, -665.8, 2166, -671, 2114, -676, 2095, -680, 2076, -683.5, 2050, -690, 2038, -692]], 'slab'); // square and pavement by the chapel of San Lázaro
     for (const [k, p] of aprons(W)) fill([p], k);
     for (const a of W.areas) if (NAME[a.k] && a.k !== 'field' && a.k !== 'wood') fill(a.r, NAME[a.k]);

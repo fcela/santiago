@@ -1,4 +1,5 @@
 // The map data and questions about it: ground height, obstacles, place on the route.
+import { cutClara } from './santaclara.js';
 import { cutConde } from './rowconde.js';
 import * as THREE from 'three/webgpu';
 import { FRONTS, HOMES } from './fronts.js';
@@ -26,7 +27,7 @@ export class World {
     this.ways = new Map(); for (const r of d.roads) if (!/path|track/.test(r.k)) for (let i = 2; i < r.p.length; i += 2) { const s = [r.p[i - 2], r.p[i - 1], r.p[i], r.p[i + 1], r.w, r.k, r.s]; for (const k of this.cellsOf(s)) (this.ways.get(k) || this.ways.set(k, []).get(k)).push(s); }
     this.streets = new Map();
     for (const r of d.roads) if (r.n) for (let i = 2; i < r.p.length; i += 2) { const s = [r.p[i - 2], r.p[i - 1], r.p[i], r.p[i + 1], r.n]; for (const k of this.cellsOf(s)) (this.streets.get(k) || this.streets.set(k, []).get(k)).push(s); }
-    cutPombal(this); cutEnsinanza(this); cutRaxoi(this); cutConde(this);
+    cutPombal(this); cutEnsinanza(this); cutRaxoi(this); cutConde(this); cutClara(this);
   }
   // Moves the route off two walls it touches on the map: a house in San Lázaro and the side of the Arco do Pazo.
   reroute() {

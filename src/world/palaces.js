@@ -97,7 +97,7 @@ function xelmirez(B, K, b, W) {
   }
 }
 // Green wall lantern on a bracket.
-function lantern(f, K, u, v) { K.rod(f, [u, v + .75, 0], [u, v + .85, .55], .022, 'iron', 5); f.lathe('iron', [[.05, 0], [.15, .06], [.2, .5], [.24, .53], [.08, .72], [.03, .8], [0, .84]], u, v, .55, 6, GREEN); }
+export function lantern(f, K, u, v) { K.rod(f, [u, v + .75, 0], [u, v + .85, .55], .022, 'iron', 5); f.lathe('iron', [[.05, 0], [.15, .06], [.2, .5], [.24, .53], [.08, .72], [.03, .8], [0, .84]], u, v, .55, 6, GREEN); }
 // The Arco do Pazo: a barrel-vaulted passage from the Acibechería to the square, under the palace.
 function passage(B, K, W, a, b) {
   const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), t = [dx / L, dz / L], n = [-t[1], t[0]], N = 8, at = (k, s, v) => { const x = a[0] + dx * k + n[0] * s, z = a[1] + dz * k + n[1] * s; return [x, W.ground(a[0] + dx * k, a[1] + dz * k) + v, z]; }; const V = k => TALL - WIDE + (4.7 - PASS - TALL + WIDE) * k, half = k => WIDE + (PASS - WIDE) * k;

@@ -1,6 +1,6 @@
 // Fronts of the Igrexa do Carme (Rúa de Santa Clara), the Capela da Pastoriza (Basquiños), and in Belvís the convent church and the house beside it, the chapel of Santo Antoniño and the old school.
 // The Carme and the convent church follow photographs, with heights from the 1997 street elevation for the Carme; the other three follow the 1997 elevations (sheets 8.04 and 8.20),
-// and the white plaster, round window and shield of Santo Antoniño a photograph from 2026.
+// and the white plaster, round window and shield of Santo Antoniño a photograph from 2026. The bare rubble walls and the north side of the school follow street pictures of September 2024 on Mapillary.
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { CORNICE, scale } from './baroque.js';
@@ -8,7 +8,7 @@ import { door, random, sash, surround, wall } from './houses.js';
 import { bell } from './parishes.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, GREEN = lin('#16343a'), WOOD = lin('#4a3829'), WHITE = lin('#e2dfd6'), FRAME = lin('#e6e3da'), IRON = lin('#1c1d1f'), DARK = [.03, .035, .04, .9];
 const CARME = 130069135, CONVENT = 4819916, WING = 401315401, PASTORIZA = 130069155, LOW1 = 13988308, LOW2 = 13988309, ANTON = 96960099, SCHOOL = 97262892, CROSSING = 13988301, NAVE = 13988302, RUBBLE = 13988303, WEST = 13988305, both = [-1, 1];
-const EDGE = { carme: [[335.12, -510.27], [338.66, -532.27]], past: [[643.12, -789.45], [633.55, -788.07]], house: [[668.49, 230.28], [661.1, 229.24]], anton: [[669.88, 99.47], [670.22, 92.44]], school: [[671.09, 74.47], [672.02, 53.94]], belvis: [[658.97, 245.94], [659.46, 265.2]], east: [[667.87, 254], [667.6, 245.65]] };
+const EDGE = { carme: [[335.12, -510.27], [338.66, -532.27]], past: [[643.12, -789.45], [633.55, -788.07]], house: [[668.49, 230.28], [661.1, 229.24]], anton: [[669.88, 99.47], [670.22, 92.44]], schoolNorth: [[672.02, 53.94], [660.51, 53.44]], school: [[671.09, 74.47], [672.02, 53.94]], belvis: [[658.97, 245.94], [659.46, 265.2]], east: [[667.87, 254], [667.6, 245.65]] };
 // Low walls between the Carme's forecourt and the street
 const LOW = [[[345.94, -510.42], [349.13, -517.99]], [[350.31, -520.8], [355.14, -532.29]]];
 // Moves the heights of a front onto measured ones: knots [height as drawn, height wanted] in rising order; between them it stretches evenly, outside them it only shifts
@@ -39,7 +39,7 @@ export function planChapels(W) {
     if (b.id === RUBBLE) { b.k = 'old'; b.look = { m: 'x', up: 'ww', f: 'k', plain: 1 }; b.fit = 1; }
     if (b.id === WEST) { b.k = 'old'; b.look = { m: 's', up: 'ww', f: 'k', plain: 1 }; b.fit = 1; }
     if (b.id === ANTON) set(b, EDGE.anton, 5.3, 1.6);
-    if (b.id === SCHOOL) { set(b, EDGE.school, 5.7, 2.1); b.look = { m: 'p#e2dfd6', up: 'w', f: 'w', plain: 1, even: 1 }; }
+    if (b.id === SCHOOL) { set(b, EDGE.school, 5.7, 2.1); const front = b.skip, flush = b.flush, side = on(EDGE.schoolNorth), r = b.r[0], n = r.length / 2; b.skip = s => front(s) || side(s); b.flush = i => flush(i) || side({ ax: r[2 * i], az: r[2 * i + 1], bx: r[2 * ((i + 1) % n)], bz: r[2 * ((i + 1) % n) + 1] }); b.look = { m: 'x', up: 'w', f: 'w', plain: 1, even: 1 }; }
   }
 }
 export const H = (u, v, w, h, arch) => ({ u: u - w / 2, v, w, h, arch });
@@ -113,7 +113,11 @@ export function antonino(B, K, W, c) {
 // Old school of Belvís: raised main floor reached by a double flight of steps
 export function school(B, K, W, c) {
   const f = start(B, W, EDGE.school), L = f.length, M = L / 2, R = random(SCHOOL), gate = H(M, 1.05, 1.25, 2.75), up = [-8.15, -4.9, 4.9, 8.15].map(d => H(M + d, 3.3, 1.3, 1.75)), low = [-8.15, -4.9, 4.9, 8.15].map(d => H(M + d, 1.3, .95, .85));
-  wall(f, 'plaster', 0, L, -1.5, 5.7, [gate, ...up, ...low], WHITE, { depth: .3 }); f.box('trim', 0, -1.5, 0, L, .35, .05, c); for (const u of [.3, L - .3]) f.box('trim', u - .3, .35, 0, u + .3, 5.6, .05, c, 'btd'); for (const h of up) { sash(f, h, FRAME, R, { rows: 3 }); surround(f, h, c, .17, .045); } for (const h of low) { grille(f, h, 5); surround(f, h, c, .15, .04); }
+  const STONES = lin('#a09c94', .6), TILE = lin('#a5583f', .5); wall(f, 'rubble', 0, L, -1.5, 5.7, [gate, ...up, ...low], STONES, { depth: .3 });
+  // North side: two windows above the wall of the passage
+  { const q = Frame.wall(B, ...EDGE.schoolNorth[0], ...EDGE.schoolNorth[1], level(W, EDGE.school)), hs = [H(4.2, 2.95, 1.2, 1.3), H(8.4, 2.95, 1.2, 1.3)]; wall(q, 'rubble', 0, q.length, -1.5, 5.7, hs, STONES, { depth: .2 }); for (const h of hs) { sash(q, h, FRAME, R, { rows: 3 }); q.box('trim', h.u - .1, h.v - .14, 0, h.u + h.w + .1, h.v, .06, c, ''); }
+    for (const e of [f, q]) { const l = e.length; e.box('wood', -.4, 5.6, 0, l + .4, 5.7, .4, WOOD, ''); e.box('roof', -.42, 5.7, -.3, l + .42, 5.78, .45, TILE, ''); } }
+ for (const h of up) { sash(f, h, FRAME, R, { rows: 3 }); surround(f, h, c, .17, .045); } for (const h of low) { grille(f, h, 5); surround(f, h, c, .15, .04); }
   door(f, gate, WOOD, R); surround(f, gate, c, .3, .1, false); f.box('trim', M - 1.05, 4.1, 0, M + 1.05, 4.3, .3, c, ''); oval(K, f, M, 5, .22, .24, .07, 0);
   // Steps
   const N = 6, D = 1.35, a = 1.3, b = 2.8; f.box('trim', M - a, -1, 0, M + a, 1.03, D, c, ''); for (const e of both) { for (let i = 1; i < N; i++) { const u = a + (b - a) * i / N, q = [M + e * (u - (b - a) / N), M + e * u].sort((x, y) => x - y); f.box('trim', q[0], -1, 0, q[1], 1.03 * (1 - i / N), D, c, ''); } for (const v of [.5, .95]) K.rod(f, [M + e * a, 1.03 + v, D - .06], [M + e * b, v, D - .06], .02, 'iron', 6); for (let i = 0; i <= 6; i++) { const k = i / 6, u = M + e * (a + (b - a) * k), v = 1.03 * (1 - k); K.rod(f, [u, v - .1, D - .06], [u, v + .95, D - .06], .013, 'iron', 5); } }

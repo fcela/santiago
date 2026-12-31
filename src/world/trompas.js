@@ -5,7 +5,7 @@ import { Frame } from '../engine/geometry.js';
 import { H, on } from './chapels.js';
 import { door, gallery, random, sash, surround, wall } from './houses.js';
 import { vine } from './parra.js';
-const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = lin('#e6e4dd'), FRAME = lin('#eceae3'), BLUE = lin('#3f7f92'), RUBBLE = lin('#7d776b'), OLD = lin('#80776a'), YELLOW = lin('#c79a2a'), BLACK = lin('#232323');
+const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = lin('#e6e4dd'), FRAME = lin('#eceae3'), BLUE = lin('#3f7f92'), RUBBLE = lin('#7d776b'), OLD = lin('#7c786f'), YELLOW = lin('#c79a2a'), BLACK = lin('#232323');
 const CORNER = 485422545, LONG = 4854225451, A = [395.11, 169.62], Z = [427.26, 179.26], N = [398, 159.5], EAVE = 263.8, NARROW = 4.2, WALL = [[385.55, 173.23], [434.45, 187.25], [514.05, 211.31]];
 // Hipped roof over an outline of four corners whose first side is a long one.
 const hip = r => { const p = [0, 1, 2, 3].map(i => [r[2 * i], r[2 * i + 1]]), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], w = mid(p[1], p[2]), e = mid(p[3], p[0]), l = Math.hypot(e[0] - w[0], e[1] - w[1]), k = Math.hypot(p[2][0] - p[1][0], p[2][1] - p[1][1]) / 2, at = t => [w[0] + (e[0] - w[0]) * t, w[1] + (e[1] - w[1]) * t]; return { v: [...p.flatMap(q => [...q, 0]), ...at(k / l), k, ...at(1 - k / l), k], p: [[1, 4, 5, 0], [2, 4, 1], [3, 5, 4, 2], [0, 5, 3]] }; };

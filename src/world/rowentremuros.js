@@ -1,10 +1,11 @@
 // Rúa de Entremuros and the south half of Rúa da Algalia de Abaixo with its side lanes, from street pictures of 2015 to 2026 on Mapillary. Format of the tables in terrace.js.
+import { Frame } from '../engine/geometry.js';
 import { planTerrace, terrace } from './terrace.js';
-const WHITE = '#dddbd3', OLD = '#c9c7bf', STONE = '#958b79', GREY = '#8f8a7f', GRAN = '#a39a8a', GREEN = '#23392f', GAL = '#e6e5e0', BROWN = '#4a261c', DARK = '#2b2f2e', BASE = '#8a8f98';
+const WHITE = '#dddbd3', OLD = '#c9c7bf', STONE = '#958b79', GREY = '#8f8a7f', GRAN = '#a39a8a', GREEN = '#23392f', GAL = '#e6e5e0', BROWN = '#4a261c', DARK = '#2b2f2e', BASE = '#8c8e91';
 const under = (at, w, v0, v1, c = GRAN) => at.map(u => [u - w / 2, u + w / 2, v0, v1, c, 'ashlar']);
 const E = {
   // South-west side, from the south-east end
-  192521838: [[395.4, -186.9, 6, WHITE, { g: 3, G: 'D.3:1.25#23392f B.73:.9#5a4630', U: ['w2:1'], at: [[.3, .73]], t: 's', p: [.7, '#a3a29d'], a: under([.3, .73], .22, 3.05, 3.9) }], [384.4, -175.1, 3.4, OLD, { g: 3.1, G: 'B.12:.9', U: [], p: [.5, '#8b8576', 'rubble'] }], [389.7, -171.8, 4.4, OLD, { g: 4, G: '', U: [], p: [.7, '#8b8576', 'rubble'] }]],
+  192521838: [[398.1, -183.7, 6, WHITE, { g: 3, G: 'W.5:.95#23392f', U: ['w1:1'], t: 's', p: [.7, '#a3a29d'] }], [395.4, -186.9, 6, WHITE, { g: 3, G: 'D.3:1.25#23392f B.73:.9#5a4630', U: ['w2:1'], at: [[.3, .73]], t: 's', p: [.7, '#a3a29d'], a: under([.3, .73], .22, 3.05, 3.9) }], [384.4, -175.1, 3.4, OLD, { g: 3.1, G: 'B.12:.9', U: [], p: [.5, '#8b8576', 'rubble'] }], [389.7, -171.8, 4.4, OLD, { g: 4, G: '', U: [], p: [.7, '#8b8576', 'rubble'] }]],
   192521876: [391.7, -190.5, 0, '#9d917c', { g: 3.1, m: 'ashlar', G: 'D.3:1.05#23392f B.76:.85#23392f', U: ['w2:1', 'w2:1'], t: 's', f: GREEN }],
   1255379399: [387.1, -195.1, 0, '#9d917c', { g: 3.1, m: 'ashlar', G: 'D.15:1#23392f B.47:.8#23392f D.82:1.05#1d2a26', U: ['w3:1', 'w3:1'], t: 's', f: GREEN }],
   192521866: [382.3, -200.2, 0, WHITE, { g: 2.9, G: 'D.2:1.05#1c6a35 L.74:1.05', U: ['w2:1', 'w2:.9'], t: 's', p: [.7, BASE], a: under([.27, .73], .2, 2.95, 3.6) }],
@@ -13,11 +14,23 @@ const E = {
   192521862: [363.3, -218, 0, WHITE, { g: 3.3, G: 'B.18:1.3 B.48:1.3 D.82:1#23392f', U: ['w3:1', 'w3:1'], t: 's', p: [1.3, BASE] }],
   192521886: [356.3, -223.3, 0, WHITE, { g: 3, G: 'B.18:.9 D.52:1.1#23392f W.82:.8', U: ['w3:1'], t: 's' }],
   192521857: [347.9, -228.7, 0, WHITE, { g: 2.9, G: 'D.16:1.1#23392f B.42:.85 D.72:1#4b3a2c', U: ['w3:1'], t: 's' }],
+  // From the café at the mouth up to the bend: old white houses with green windows on the left
+  192521873: [[400.5, -171.5, 0, OLD, { g: 3, G: 'B.3:.95#23392f D.72:1.05#1c3a2b', U: ['r2:1.05', 'w2:.95'], t: 's', f: '#2a6a4a', p: [1, BASE] }], [396.9, -168.5, 0, OLD, { g: 3, G: '', U: ['0', '0'], p: [1.1, BASE] }], [392.3, -171.5, 0, OLD, { g: 3, G: '', U: ['0', '0'], p: [.6, BASE] }]],
+  192521884: [399.7, -178, 0, WHITE, { g: 2.9, G: 'W.14:.6#23392f D.5:.95#1c4a35 W.82:.75#23392f', U: ['w3:.85', 'b2:1'], t: 's', p: [.8, BASE] }],
   // North-east side, from the north-west end
   1244224718: [370, -215.4, 0, '#cfcdc6', { g: 3.2, G: 'D.1:.95#23392f L.38:.95 L.6:.95 B.87:1.3', U: ['r4:1', 'w4:1'], p: [1.4, '#a9a8a3'] }],
   1244224716: [377.6, -208.8, 0, '#7f7d77', { g: 3.4, m: 'rubble', G: '', U: ['b1:1'], at: [[.86]] }],
   1244224719: [384, -203, 0, WHITE, { g: 3.1, G: 'L.14:.95 D.42:1#2a3a34 L.77:1.25', U: ['r3:1'], p: [1.1, '#b9b6ae'] }],
   1255413609: [388.2, -167.9, 0, OLD, { g: 3, G: 'B.5:.9#23392f', U: ['w1:.95'], t: 's', f: '#2f6a4c', p: [1.2, BASE] }],
+  192521845: [388.6, -198.7, 0, WHITE, { g: 3.1, G: 'L.28:.95 L.72:.95', U: ['w2:1', 'w2:1', 'w2:1'], t: 's', p: [1.1, '#9d9c98'] }],
+  192521848: [392.4, -195.1, 0, WHITE, { g: 3.1, G: 'L.3:.95 D.75:1.3#1c2e28', U: ['w2:1', 'w2:1', 'w2:1'], t: 's', p: [.9, BASE] }],
+  192521846: [397.6, -190.1, 0, WHITE, { g: 3.1, G: 'D.85:1.25#1c4a35', U: ['w3:1.05', 'w3:1.05', '0'], at: [[.2, .5, .85], [.2, .5, .85]], t: 's', p: [.9, BASE], y: [[0, 1, 2, 2, GAL, .55]] }],
+  192521870: [402.7, -185.1, 0, WHITE, { g: 3.1, G: 'D.26:1.25#1c4a35 D.76:1.15#1a2a26', U: ['r2:1.05', '0'], t: 's', p: [.8, BASE], y: [[0, 1, 1, 1, GAL, .5]] }],
+  192521832: [408.2, -169.2, 0, WHITE, { g: 3.2, G: 'B.5:1.7#5a2f22', U: ['b1:1.15', 'b1:1.15', 'w1:1.1'], t: 's', f: '#5a2f22', p: [.9, '#a3a29d'] }],
+  192521883: [409.2, -164.1, 0, WHITE, { g: 3.2, G: 'D.2:1#e2e2de D.5:.95#e2e2de d.8:1.1#e2e2de', U: ['r2:1', 'b2:1.05', '0'], t: 's', p: [.8, BASE], y: [[0, 1, 2, 2, GAL, .55]] }],
+  // Rounded house of old masonry where the lane divides: two outlines, one inside the other
+  541432325: [[404.25, -176, 0, '#a59a85', { g: 3.1, m: 'rubble', G: 'W.1:.6 W.27:.7 D.5:1.05#7a4e2a D.8:1.1#dcdcd6', U: ['w3:.95'], at: [[.2, .5, .8]], t: 's', a: [[0, 1, 0, .55, GRAN, 'ashlar']] }], [403.7, -182.5, 0, '#a59a85', { g: 3.1, m: 'rubble', G: '', U: ['w1:.95'], t: 's' }]],
+  541432329: [[404.8, -176.3, 0, '#a59a85', { g: 3.1, m: 'rubble', G: '', U: ['0'] }], [403.95, -182.05, 0, '#a59a85', { g: 3.1, m: 'rubble', G: '', U: ['w1:.95'] }]],
   // Corner with the road at San Roque: guest house over a basement that opens on the descending pavement
   1235557051: [[328.7, -254, 0, WHITE, { g: 2.9, G: 'D.13:1 W.38:.85 D.62:1', U: ['w4:1.1', '0', '0'], t: 's', p: [.7, '#a3a29d'], y: [[0, 1, 1, 2, GAL, .6]], a: under([.125, .375, .625, .875], .17, 2.95, 3.7) }], [323.1, -252.3, 0, WHITE, { g: 3.6, G: 'L.42:1.4 D.82:1.1#23392f', U: ['r2:1.25', '0'], t: 's', p: [.8, GRAN, 'ashlar'], y: [[0, 1, 1, 1, GAL, .6]], a: [[0, .17, 0, 6.8, GRAN, 'ashlar']] }]],
 };
@@ -43,4 +56,7 @@ const A = {
   193327472: [192.3, -224.6, 0, WHITE, { g: 3, G: 'D.34:1.2#2b2f2e L.85:.95', U: ['ww:1.2', 'rr:1.1'], at: [[.34, .85], [.34, .85]], t: 's', p: [.5, GRAN, 'ashlar'], a: [[.955, 1, 0, 8.3, GRAN, 'ashlar']] }],
 };
 export const planRowEntremuros = W => { planTerrace(W, E); planTerrace(W, A); };
-export const rowEntremuros = (B, K, W, c) => terrace(B, K, W, c, E), rowAbaixo = (B, K, W, c) => terrace(B, K, W, c, A);
+// Basement openings of no. 12, just above the pavement: granite frame, dark inside, upright bars
+const VENTS = [[397.6 + 3.2 * -.72, -190.1 + 3.2 * -.69], [397.6 + .5 * -.72, -190.1 + .5 * -.69]];
+const vents = (B, K, W, c) => { const n = [-.7, .71], t = [.71, .7]; for (const [x, z] of VENTS) { const f = new Frame(B, [x, W.ground(x + n[0] * .5, z + n[1] * .5), z], [t[0], 0, t[1]], [n[0], 0, n[1]]); f.box('ashlar', -.55, .2, -.1, .55, .95, .05, c, ''); f.rect('paint', -.35, .35, .35, .8, .055, [.01, .01, .012, 0]); for (let u = -.25; u < .3; u += .12) f.box('iron', u - .01, .35, .05, u + .01, .8, .08, [.02, .02, .02, 0], ''); } };
+export const rowEntremuros = (B, K, W, c) => { terrace(B, K, W, c, E); vents(B, K, W, c); }, rowAbaixo = (B, K, W, c) => terrace(B, K, W, c, A);

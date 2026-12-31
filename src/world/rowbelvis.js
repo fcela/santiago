@@ -17,9 +17,9 @@ const T = {
     [622.6, -44.3, 0, WHITE, { g: 2.7, G: '', U: ['w2:.95'], at: [[.3, .75]], t: 's', f: GAL, p: [.45, BASE, 'fine'] }]],
   // Ground floor faced with irregular flat stones
   97405071: [
-    [602.3, -50.7, 0, WHITE, { g: 3, gm: 'rubble', gc: '#b7a48c', G: 'D.08:.8#1f3a30 G.47:2.5#1f3a30 D.9:.95#1f3a30', U: ['w4:.95'], t: WHITE, f: GAL }],
-    [600.5, -54.6, 0, WHITE, { g: 3, gm: 'rubble', gc: '#b7a48c', G: '', U: ['0'] }],
-    [600.4, -45.8, 0, WHITE, { g: 3, gm: 'rubble', gc: '#b7a48c', G: '', U: ['w1:.9'], t: WHITE, f: GAL }]],
+    [602.3, -50.7, 0, WHITE, { g: 3, gm: 'rubble', gc: '#aea090', G: 'D.08:.8#1f3a30 G.47:2.5#1f3a30 D.9:.95#1f3a30', U: ['w4:.95'], t: WHITE, f: GAL }],
+    [600.5, -54.6, 0, WHITE, { g: 3, gm: 'rubble', gc: '#aea090', G: '', U: ['0'] }],
+    [600.4, -45.8, 0, WHITE, { g: 3, gm: 'rubble', gc: '#aea090', G: '', U: ['w1:.9'], t: WHITE, f: GAL }]],
   97404950: [599.2, -40.3, 0, '#c9cbca', { g: 3.2, G: 'D.86:1.1#1f3a30', U: ['0'], t: 's', p: [1.1, '#77746e', 'plaster'], a: [[0, 1, 3.1, 3.3, '#85827b']] }],
   97404980: [593.6, -18, 0, '#d9dee4', { g: 3.4, G: 'W.24:.65#8c8d8b W.46:.8#8c8d8b D.8:1.35#dcdcd6', U: ['w3:.8', 'w3:.8'], t: '#cfc4ab', f: '#8c8d8b', p: [1.05, '#cfc4ab', 'plaster'] }],
   // Rúa de Belvís, opposite the raised pavement

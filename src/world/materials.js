@@ -44,7 +44,8 @@ export function makeMaterials(T, noise, W, street) {
   const band = (x, w, a, b) => clamp(min(x.add(w.mul(.5)), b).sub(max(x.sub(w.mul(.5)), a)).div(w), 0, 1), either = (a, b) => a.oneMinus().mul(b.oneMinus()).oneMinus(), wide = x => max(fwidth(x).mul(1.2), 1e-4);
   const M = {
     ashlar: stone(.42, .82), slabs: stone(.62, 1.05, { age: .12, edge: .008, spread: .2 }), fine: stone(.36, 1.1, { gap: .003, edge: .006, spread: .2, rough: .3 }), trim: stone(3.2, 1.35, { gap: .003, edge: .006, spread: .16, rough: .34 }), carved: stone(9, 9, { gap: .0005, edge: .001, spread: .1, rough: .55, age: 1.1 }),
-    rubble: mapped(T.rubble, .42, c => c.mul(tint.rgb).mul(3.1), 1),
+    // The scanned stones are sandy yellow; those of Santiago are grey-brown in the street pictures
+    rubble: mapped(T.rubble, .42, c => mix(c, vec3(dot(c, vec3(.3, .59, .11))).mul(vec3(1.02, 1, .95)), .55).mul(tint.rgb).mul(3), 1),
     plaster: make({}, () => { const p = uv(), n = tex(T.plaster.n, p.mul(.36)), big = N(p.mul(.045).add(tint.a.mul(7))); let c = tint.rgb.mul(mix(float(.86), float(1.05), big.r)); const [col, r] = rained(age(c, .62), float(.93), .6); return { color: col, rough: r, normal: slope(n.x.mul(2).sub(1), n.y.mul(2).sub(1), .3) }; }),
     // Curved clay tiles: one tile is 20 cm across and 38 cm long.
     roof: make({}, () => { const p = uv(), a = p.x.div(.205), i = floor(a), f = fract(a), v = p.y.div(.38).add(hash(i.add(500)).mul(.12)), j = floor(v), t = fract(v), far = smoothstep(.015, .11, length(vec2(length(dFdx(p)), length(dFdy(p))))), s = hash(i.mul(17.3).add(j.mul(91.7)).add(2000)), s2 = hash(i.mul(3.1).add(j.mul(37.7)).add(7000)), wave = cos(f.mul(6.2832)), big = N(p.mul(.033).add(tint.a.mul(5))), g = tex(T.grain.c, p.mul(.8)).g.div(.12);

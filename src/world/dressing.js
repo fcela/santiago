@@ -7,6 +7,7 @@ import { freeze } from './city.js';
 import { oldTown } from './ground.js';
 import { lamps } from './materials.js';
 import { post } from './valino.js';
+import { cafes } from './cafes.js';
 import { shell } from '../actors/people.js';
 const lin = (h, a = .5) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, STONE = lin('#a3977c'), RUBBLE = lin('#a3a39c'), IRON = lin('#1b1d1f'), WOOD = lin('#7a4f2e'), HEDGE = lin('#2c3a1e', .3), BRONZE = lin('#5a4a33'), WHITE = lin('#dcdad2'), CELL = 160;
 // Whether a point is within r of a line of points.
@@ -40,6 +41,7 @@ export class Dressing {
     // Wayside crosses: three steps, a tall shaft and a carved crucifix
     for (const [x, z] of P.cross) { const p = W.onRoute(x, z), [f, K] = at(x, z, Math.atan2(p.x - x, p.z - z)); [1.5, 1.1, .75].forEach((r, i) => f.box('ashlar', -r, i * .24, -r, r, i * .24 + .24, r, STONE, '')); f.box('trim', -.4, .72, -.4, .4, 1.35, .4, STONE, ''); f.lathe('trim', [[.3, 1.35], [.2, 1.5], [.17, 1.7], [.14, 4.3], [.22, 4.38], [.3, 4.62], [.32, 4.7], [0, 4.7]], 0, 0, 0, 8, STONE); f.box('trim', -.085, 4.7, -.08, .085, 6.1, .08, STONE, ''); f.box('trim', -.5, 5.45, -.08, .5, 5.62, .08, STONE, ''); K.statue(f, 0, 4.78, .12, .95); W.disc(x, z, 1.4); }
     this.stairs(C.steps, cell);
+    this.cafes = cafes(W, at);
     // Monuments standing beside the route
     for (const [x, z, n] of P.statue) { if (!near(x, z, 45) || W.blocked(x, z) || /Fachada|Órganos|Botafumeiro|Porta|Música|Santiago Matamouros|Fonte|Cervantes/.test(n || '')) continue; const p = W.onRoute(x, z), [f, K] = at(x, z, Math.atan2(p.x - x, p.z - z)); f.box('trim', -.7, 0, -.7, .7, .3, .7, STONE, ''); f.box('fine', -.5, .3, -.5, .5, 1.5, .5, STONE, ''); K.ring(f, -.5, .5, .5, 1.45, scale(CORNICE, .25)); K.statue(f, 0, 1.68, 0, 2.2, { m: 'metal', c: BRONZE, hat: /Templ|Pereg|Estrela|^$/.test(n || ''), staff: /Templ|Pereg|Estrela/.test(n || '') }); W.disc(x, z, .9); }
     // The two bronze pilgrims of Monte do Gozo, who point at the towers

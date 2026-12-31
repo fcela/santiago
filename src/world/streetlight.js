@@ -42,7 +42,7 @@ export class StreetLight {
     const share = max(a.a, .001), near = max(abs(q.x.sub(.5)), abs(q.y.sub(.5))), inside = smoothstep(.49, .4, near).mul(smoothstep(.03, .3, a.a)).mul(this.on); return mix(vec3(this.mean).mul(.9), a.rgb.div(share).mul(max(dot(n, d.xyz.div(share)).mul(2).add(1), 0)), inside);
   }
   // What a mirror with normal `n` shows at this point: colour, and 1 where it is a building or the ground, 0 where it is the sky
-  mirror(n, groundAt, on) {
+  mirror(n, groundAt, on, soft = .01) { // soft: blur of the window pattern, for wet stone
     const { W, stage: S } = this, at = p => p.sub(vec2(W.bounds.x0, W.bounds.z0)).div(vec2(W.width, W.depth)), top = p => texture(this.tops, at(p), 0).r.add(BASE);
     return Fn(() => {
       const dir = reflect(positionWorld.sub(cameraPosition).normalize(), n).toVar(), from = positionWorld.add(normalWorldGeometry.mul(vec3(2.4, .3, 2.4))).toVar(), t = float(1.2).toVar(), dt = float(1.3).toVar(), hit = float(0).toVar(), out = vec4(0).toVar();
@@ -51,7 +51,7 @@ export class StreetLight {
         const b = t.toVar(), a = max(t.sub(dt), 0).toVar(); Loop(4, () => { const m = a.add(b).mul(.5), p = from.add(dir.mul(m)); If(top(p.xz).greaterThan(p.y), () => { b.assign(m); }).Else(() => { a.assign(m); }); });
         const p = from.add(dir.mul(b)).toVar(), q = p.xz.add(dir.xz.mul(1.2)), e = 2, g = vec2(top(q.add(vec2(e, 0))).sub(top(q.sub(vec2(e, 0)))), top(q.add(vec2(0, e))).sub(top(q.sub(vec2(0, e))))), H = top(q), base = groundAt(p.xz), wall = step(1.5, H.sub(base)), w = normalize(g.negate().add(vec2(1e-4))), N = mix(vec3(0, 1, 0), vec3(w.x, 0, w.y), wall);
         const s = S.sunray, shade = float(1).toVar(), o = p.add(N.mul(2.6)); for (const d of [2, 5, 9, 15, 24, 38]) shade.mulAssign(step(top(o.xz.add(s.xz.mul(d))), o.y.add(s.y.mul(d))));
-        const raw = texture(this.walls, at(q), 0).rgb, high = p.y.sub(base), along = mix(p.x, p.z, step(abs(w.y), abs(w.x))), fv = fract(high.div(3.05)), fu = fract(along.div(2.35)), pane = step(.3, fv).mul(step(fv, .82)).mul(step(.3, fu)).mul(step(fu, .7)).mul(wall).mul(smoothstep(75, 30, b));
+        const raw = texture(this.walls, at(q), 0).rgb, high = p.y.sub(base), along = mix(p.x, p.z, step(abs(w.y), abs(w.x))), fv = fract(high.div(3.05)), fu = fract(along.div(2.35)), pane = smoothstep(.3 - soft, .3 + soft, fv).mul(smoothstep(.82 + soft, .82 - soft, fv)).mul(smoothstep(.3 - soft, .3 + soft, fu)).mul(smoothstep(.7 + soft, .7 - soft, fu)).mul(1 - soft * 2).mul(wall).mul(smoothstep(75, 30, b));
         const tile = smoothstep(1.3, .7, top(p.xz.add(dir.xz.mul(3.4))).sub(p.y)).mul(wall), c = mix(mix(raw.mul(raw), vec3(.02, .025, .03), pane.mul(.85)), vec3(.2, .1, .065), tile);
         const lit = step(hash(floor(along.div(2.35)).mul(13.1).add(floor(high.div(3.05)).mul(47.7)).add(9000)), .42).mul(pane).mul(on); out.assign(vec4(vec3(1, .5, .17).mul(lit).mul(2.2).add(c.mul(S.sunlight.mul(max(dot(N, s), 0)).mul(shade).div(Math.PI).add(S.skylight.mul(mix(float(.8), float(.5), wall))).add(this.mean))), 1));
       }); return out;

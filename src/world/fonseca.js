@@ -4,6 +4,7 @@
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { CORNICE, Carver, scale } from './baroque.js';
+import { on } from './chapels.js';
 import { door, random, sash, sides, surround, wall } from './houses.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, GREEN = lin('#2c4038'), BLUE = lin('#24485c'), DOOR = lin('#1c2a26'), LIME = lin('#d9d2c0', .3), TILE = [.95, .9, .86, .2], WOOD = lin('#6b4a30'), BRONZE = lin('#23282a');
 const ID = 2716460, TOWER = 543787958, FLOOR = 249.86, EAVE = 14, CREST = 8.45, DEEP = 3.6, RANGE = 9, AXIS = 21.7;
@@ -12,6 +13,7 @@ const LE = Math.hypot(EAST[1][0] - EAST[0][0], EAST[1][1] - EAST[0][1]), T = [(E
 const OUT = YARD.map((c, i) => { const o = [...c]; for (const q of [YARD[(i + 1) % 4], YARD[(i + 3) % 4]]) { const l = Math.hypot(c[0] - q[0], c[1] - q[1]); o[0] += (c[0] - q[0]) / l * DEEP; o[1] += (c[1] - q[1]) / l * DEEP; } return o; });
 const inside = (r, x, z) => { let k = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) k = !k; return k; };
 const HALL = [at(AXIS - 2.2, -.6), at(AXIS + 2.2, -.6), at(AXIS + 2.2, -9.4), at(AXIS - 2.2, -9.4)], GATE = [at(AXIS - 1.2, .6), at(AXIS + 1.2, .6), at(AXIS + 1.2, -.7), at(AXIS - 1.2, -.7)], BACK = [at(AXIS - 1.2, -8.8), at(AXIS + 1.2, -8.8), at(AXIS + 1.2, -9.8), at(AXIS - 1.2, -9.8)];
+const SOUTH = [[-1.46, 167.94], [39.86, 169.65]];
 const PATH = [[25, 132.4], [10.5, 133.3]], BEDS = [[13.2, 127.8], [22.2, 127.3], [13.7, 138.3], [22.8, 137.6]];
 // Levels the courtyard and plants it. Runs before the ground is painted.
 export function garden(W) {
@@ -20,7 +22,7 @@ export function garden(W) {
 }
 export function planFonseca(W) {
   for (const b of W.buildings) {
-    if (b.id === ID) { b.sides = sides(b, W); b.h = FLOOR + 8.7 - b.y; b.look = { m: 's', up: 'ww', f: 'w', plain: 1 }; b.fit = 1; b.done = 1; b.flush = i => i === 2; b.skip = s => s.ring === 1 || [[s.ax, s.az], [s.bx, s.bz]].every(p => p[0] > 38 && p[1] > 106 && p[1] < 153.2); }
+    if (b.id === ID) { b.sides = sides(b, W); b.h = FLOOR + 8.7 - b.y; b.look = { m: 's', up: 'ww', f: 'w', plain: 1 }; b.fit = 1; b.done = 1; b.flush = i => i === 2; b.skip = s => s.ring === 1 || on([SOUTH[0], SOUTH[1]])(s) || [[s.ax, s.az], [s.bx, s.bz]].every(p => p[0] > 38 && p[1] > 106 && p[1] < 153.2); }
     if (b.id === TOWER) { b.skip = () => true; b.done = 1; b.fit = 1; b.roof = null; }
   }
   const free = (r, v) => { const xs = r.map(p => p[0]), zs = r.map(p => p[1]); for (let x = Math.min(...xs); x <= Math.max(...xs); x += .2) for (let z = Math.min(...zs); z <= Math.max(...zs); z += .2) if (inside(r, x, z)) { const c = W.cell(x, z); if (c >= 0) W.solid[c] = v; } };
@@ -32,7 +34,18 @@ export function planFonseca(W) {
 function face(B, m, P, uv, c, up = [0, 1, 0]) { const [a, b, d] = P, e = b.map((v, i) => v - a[i]), g = d.map((v, i) => v - a[i]), n = [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]]; if (n[0] * up[0] + n[1] * up[1] + n[2] * up[2] < 0) { P = [...P].reverse(); uv = [...uv].reverse(); } B.poly(m, P, uv, c); }
 const level = (B, m, R, y, c, up) => face(B, m, R.map(p => [p[0], y, p[1]]), R.map(p => [p[0], p[1]]), c, [0, up, 0]);
 const facing = (B, P, Q, C, y) => { const f = Frame.wall(B, ...P, ...Q, y), m = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2]; const g = f.n[0] * (C[0] - m[0]) + f.n[2] * (C[1] - m[1]) > 0 ? f : Frame.wall(B, ...Q, ...P, y); return g; };
-export function fonseca(B, K, W, c) {
+// South side, on the Travesa de Fonseca, from panoramas of October 2026: white plaster with a granite pier at the corner of Rúa do Franco, two rows of windows with granite aprons,
+// small barred windows below, an arched door. The first seven columns of windows are placed from the pictures; the four nearest the west end are spaced evenly.
+function south(B, K, W, c) {
+  const y = 249.1, f = Frame.wall(B, ...SOUTH[0], ...SOUTH[1], y), L = f.length, H = FLOOR + 8.7 - y, R = random(77), LIMEWASH = lin('#e8e6df'), JOIN = lin('#3c5a48'), IRONS = lin('#22302b'), stone = lin('#a3937a'), cols = [3.4, 6.7, 10, 12.9, 15.4, 18.4, 22, 26.2, 30.2, 34.2, 38.2].map(d => L - d);
+  const gate = { u: cols[6] - .85, v: W.ground(18, 171) - y, w: 1.7, h: 3.1, arch: .85 }, low = cols.filter((_, i) => i !== 6).map(u => ({ u: u - .47, v: 1.25, w: .94, h: .95 })), mid = cols.map(u => ({ u: u - .52, v: 4.15, w: 1.04, h: 1.45 })), top = cols.map(u => ({ u: u - .52, v: 7.05, w: 1.04, h: 1.4 }));
+  wall(f, 'plaster', 0, L, -3, 3, [...low, gate], LIMEWASH, { depth: .4 }); wall(f, 'plaster', 0, L, 3, 6.2, mid, LIMEWASH, { depth: .3 }); wall(f, 'plaster', 0, L, 6.2, H, top, LIMEWASH, { depth: .3 });
+  door(f, gate, DOOR, R); surround(f, gate, stone, .26, .05, false);
+  for (const h of low) { sash(f, h, JOIN, R, { back: .3, leaves: 2, rows: 2 }); surround(f, h, stone, .24, .03); for (let i = 0; i < 5; i++) f.box('iron', h.u + h.w * (i + .5) / 5 - .012, h.v, -.06, h.u + h.w * (i + .5) / 5 + .012, h.v + h.h, -.035, IRONS, ''); for (let i = 0; i < 5; i++) f.box('iron', h.u, h.v + h.h * (i + .5) / 5 - .012, -.07, h.u + h.w, h.v + h.h * (i + .5) / 5 + .012, -.045, IRONS, ''); }
+  for (const [hs, foot] of [[mid, 3.4], [top, 6.4]]) for (const h of hs) { sash(f, h, JOIN, R, { back: .2, leaves: 2, rows: 4 }); surround(f, h, stone, .2, .03, false); f.box('ashlar', h.u - .2, foot, 0, h.u + h.w + .2, h.v, .03, stone, ''); f.box('trim', h.u - .28, h.v + h.h + .2, 0, h.u + h.w + .28, h.v + h.h + .27, .14, stone, ''); }
+  f.box('ashlar', L - 1.75, -.6, 0, L, H, .05, stone, ''); f.box('ashlar', L - 9.5, -.8, 0, L - 1.75, .55, .3, stone, ''); for (const [a, e] of [[0, gate.u - .28], [gate.u + gate.w + .28, L - 9.5]]) f.box('ashlar', a, -3, 0, e, .12, .08, stone, ''); f.mould('trim', scale(CORNICE, .35), 0, L, H - .28, stone, false);
+}
+export function fonseca(B, K, W, c) { south(B, K, W, c);
   const R = random(ID), f = Frame.wall(B, ...EAST[0], ...EAST[1], FLOOR), m = AXIS, L = LE;
   front(B, K, f, c, R, m, L); portal(f.shift(m, 0, 0), K, c); tower(B, K, W, c, R); cloister(B, K, c, R);
   // Entrance hall between the door and the cloister

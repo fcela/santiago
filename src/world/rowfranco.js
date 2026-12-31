@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { drawGroundFloors, groundFloors } from './groundfloor.js';
 import { wall } from './houses.js';
+import { text } from './lettering.js';
 import { planTerrace } from './terrace.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; };
 const WHITE = '#e9e8e3', W = '#e4e2da', GREEN = '#1f4632', DEEP = '#17301f', DARK = '#1d2321', STONE = '#9a8f7c', GOLD = '#a2947a', G = (p, q) => [.02, .98, p, q, WHITE, .6];
@@ -13,8 +14,10 @@ const F = groundFloors([
   [193319773, 44.3, 169.3, 3.1, 2.8, 'S.36:1.2#4a2e22 O.8:.85', { U: ['w2:.85', 'r2:.85'], B: [1], f: '#6a4030' }],
   [193319735, 43.2, 172.9, 4.4, 3.2, `d.28:1.15${GREEN} d.73:1.15${GREEN}`],
   [193319733, 42, 176.8, 3.8, 2.8, 'd.28:1.1#d9d7cf S.72:1.2#d9d7cf', { p: W, l: W, base: [.45, GREEN], U: ['w2:.9', 'w2:.85'], f: '#25402f' }],
-  [193319749, 41.1, 180.8, 4.3, 3.1, 'O.42:1.3', { p: W, l: W, U: ['w1:.9', 'w1:.9'], at: [[.42], [.42]], n: [[.2, .64, 2.72, 3, '#c9c6bb']] }],
-  [193319769, 38.2, 197.7, 10.2, 3.6, `S.2:1.7${WHITE} S.53:1.7${WHITE} d.85:1.6${WHITE}`, { U: ['b3:1.15', '0'], at: [[.2, .53, .85]], y: [G(1, 1)] }],
+  [193319749, 41.1, 180.8, 4.3, 3.1, 'O.42:1.3', { p: W, l: W, U: ['w1:.9', 'w1:.9'], at: [[.42], [.42]], n: [[.2, .64, 2.66, 3.02, '#d6d3c8']], a: [[.93, 1, 0, 8.2, STONE, 'ashlar']] }],
+  [193319749, 46.4, 183.8, 11.5, 3.1, 'S.22:1.1 D.42:.95 O.6:1 O.87:.95', { m: 'p', p: '#dbdad4', l: '#dbdad4', U: ['w3:1', 'w3:1'], at: Array(2).fill([.22, .57, .87]), a: [[0, .035, 0, 8.2, STONE, 'ashlar'], ...[.22, .57, .87].flatMap(u => [[u - .045, u + .045, 3.15, 3.75, STONE, 'ashlar'], [u - .045, u + .045, 5.65, 6.35, STONE, 'ashlar']])] }],
+  [193319769, 38.2, 197.7, 10.2, 3.6, `S.2:1.7${WHITE} S.53:1.7${WHITE} d.85:1.6${WHITE}`, { U: ['b3:1.15', '0'], at: [[.2, .53, .85]], y: [[.1, .98, 1, 1, WHITE, .6]], a: [[0, .085, 0, 12, STONE, 'ashlar']] }],
+  [193319769, 44.2, 193.4, 10.6, 3.6, `d.16:1.1${WHITE} d.5:1.2${WHITE} S.86:1.7${WHITE}`, { m: 'p', p: W, U: ['b3:1.15', '0'], at: [[.16, .5, .86]], y: [[.02, .915, 1, 1, WHITE, .6]], a: [[.93, 1, 0, 12, STONE, 'ashlar']] }],
   [193319763, 36.7, 205.3, 5.1, 2.9, 'S.17:.95#8a4a24 O.48:1.05 O.8:1.2', { m: 's', c: GOLD, U: ['wrw:.8', 'w3:.8'], f: '#5c2f28' }],
   [193319770, 36.1, 210.1, 4.6, 3, 'S.42:1.15#dfe4e2 O.82:.95', { U: ['wrw:.8', 'r3:.8', 'r3:.8'], B: [1] }],
   [193319737, 35.9, 214.9, 5, 3, `S.3:1.05#2f5a78 D.73:1.05${DARK}`, { U: ['r2:.95', '0', '0'], y: [G(1, 2)] }],
@@ -53,10 +56,22 @@ const F = groundFloors([
   [1254353090, 11.1, 301.3, 7.1, 2.7, `V.23:1.4#4a221c O.54:1.2 B.82:.5${DARK}`, { m: 'p', p: W, k: 'rubble', U: ['w2:1.05', 'w2:.9'], at: Array(2).fill([.27, .68]), f: '#25402f' }],
   [1254353088, 8.6, 308.2, 7.6, 3.4, `D.15:1.1${DEEP} S.5:2.4${DEEP} D.85:1.2${DEEP}`, { m: 'p', p: '#c4baa6', U: ['r3:1.1', 'w3:1.15', 'w3:1.1', 'w3:1.1'], at: Array(4).fill([.15, .5, .85]) }],
 ], STONE);
+// Terrace of the restaurant Dakar in the small square: two white parasols with its name, white tables and chairs. The number of tables is approximate.
+const SHADES = [[44.7, 186.5], [45.1, 190.3]], TABLES = [[43.4, 185.7], [45.9, 186], [43.2, 188.1], [45.6, 188.3], [48, 187.1], [44.2, 190.3]], CREAM = lin('#e6e2d8'), CHAIR = lin('#dcdad2'), INK = lin('#1e1d1c'), POLE = lin('#24262a');
+function dakar(B, K, W) {
+  const A = [.153, .988], at = (x, z) => new Frame(B, [x, W.ground(x, z), z], [-A[0], 0, A[1]], [-A[1], 0, -A[0]]); // u runs south along the street, w towards it
+  for (const [x, z] of SHADES) { const f = at(x, z), R = 1.85, E = 2.45, T = 3.35, V = .32, P = [[-R, R], [R, R], [R, -R], [-R, -R]]; f.lathe('paint', [[.3, 0], [.3, .1], [.035, .12], [.032, T], [0, T + .06]], 0, 0, 0, 10, POLE);
+    P.forEach((p, i) => { const q = P[(i + 1) % 4], a = f.p(p[0], E, p[1]), b = f.p(q[0], E, q[1]), t = f.p(0, T, 0), a1 = f.p(p[0], E - V, p[1]), b1 = f.p(q[0], E - V, q[1]); for (const l of [[a, b, t], [b, a, t]]) B.poly('paint', l, [[0, 0], [1, 0], [.5, 1]], CREAM); B.quad('paint', a1, b1, b, a, 0, 0, 1, 1, CREAM); B.quad('paint', b1, a1, a, b, 0, 0, 1, 1, CREAM); K.rod(f, [0, T - .04, 0], [p[0] * .98, E - .03, p[1] * .98], .012, 'metal', 4, POLE); });
+    const g = f.shift(0, 0, R); text(K, g, 'RESTAURANTE', -1.45, E - .22, .13, { c: INK, r: .009 }); text(K, g, 'DAKAR', .05, E - .24, .19, { c: INK, r: .015 }); W.disc(x, z, .3); }
+  TABLES.forEach(([x, z], i) => { const f = at(x, z); f.lathe('paint', [[.22, .02], [.2, .05], [.03, .07], [.03, .71]], 0, 0, 0, 8, CHAIR); f.box('paint', -.38, .71, -.38, .38, .74, .38, CHAIR, ''); f.box('paint', -.15, .741, -.1, .06, .745, .2, lin('#c9b78e'), 'b'); W.disc(x, z, .4);
+    for (const [u, w] of i % 3 ? [[0, .72], [0, -.72]] : [[0, .72], [0, -.72], [.74, 0]]) { const m = Math.hypot(u, w), n = [u / m, w / m], g = [-n[1], n[0]], q = (a, v, b) => [u + g[0] * a + n[0] * b, v, w + g[1] * a + n[1] * b]; f.lathe('paint', [[0, .43], [.23, .43], [.24, .46], [0, .47]], u, 0, w, 10, CHAIR); for (const a of [-.16, .16]) for (const b of [-.14, .16]) K.rod(f, q(a * 1.2, 0, b * 1.2), q(a, .44, b), .014, 'paint', 5, CHAIR);
+      for (let k = 0; k < 7; k++) { const h = t => { const e = (t - 3.5) / 3.5 * 1.45; return [Math.sin(e) * .27, Math.cos(e) * .25]; }, [a, b] = h(k), [c, d] = h(k + 1), T = t => .8 - Math.abs(t - 3.5) * .035, l = [q(a, .47, b * .9), q(c, .47, d * .9), q(c, T(k + 1), d * 1.1), q(a, T(k), b * 1.1)].map(p => f.p(...p)); B.quad('paint', ...l, 0, 0, 1, 1, CHAIR); B.quad('paint', l[1], l[0], l[3], l[2], 0, 0, 1, 1, CHAIR); } const p = f.p(u, 0, w); W.disc(p[0], p[2], .22); } });
+}
 const YARD = [[29.8, 250.4], [27.8, 257.9]];
 export function planRowFranco(W) { planTerrace(W, F.T); for (let i = 0; i <= 8; i++) W.disc(YARD[0][0] + (YARD[1][0] - YARD[0][0]) * i / 8, YARD[0][1] + (YARD[1][1] - YARD[0][1]) * i / 8, .6); }
 export function rowFranco(B, K, W, c) {
-  drawGroundFloors(B, K, W, c, F);
+  drawGroundFloors(B, K, W, c, F); dakar(B, K, W);
+  { const b = W.buildings.find(b => b.id === 193319749), [p, q] = b.terrace[0].e, f = Frame.wall(B, ...p, ...q, Math.min(W.ground(...p), W.ground(...q))), L = f.length; text(K, f, 'TORQUES', L * .42 - .72, 2.93, .24, { c: lin('#5d5a53'), w: .1 }); }
   // Wall of the restaurant yards at number 29: a wide low arch and a narrower one, stone coping
   { const y = Math.min(...YARD.map(p => W.ground(...p))), f = Frame.wall(B, ...YARD[0], ...YARD[1], y), L = f.length, holes = [{ u: 1.2, v: .1, w: 3, h: 2.55, arch: .55 }, { u: 5.35, v: .1, w: 1.45, h: 2.5, arch: .6 }]; wall(f, 'rubble', 0, L, -1, 3.5, holes, c, { depth: .4 });
     f.box('trim', -.02, 3.5, -.42, L + .02, 3.64, .05, c, ''); for (const h of holes) { f.rect('paint', h.u, h.v, h.u + h.w, h.v + h.h, -.4, lin(h.w > 2 ? '#241c15' : '#4a3a26')); for (let i = 0; i < 12; i++) { const m = h.u + h.w / 2, r = h.w / 2 + .1, s = h.v + h.h - h.arch, q = j => [m - Math.cos(Math.PI * j / 12) * r, s + Math.sin(Math.PI * j / 12) * (h.arch + .1), .01]; K.rod(f, q(i), q(i + 1), .045, 'trim', 5); } } }

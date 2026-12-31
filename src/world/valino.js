@@ -1,21 +1,25 @@
-// The modern stretch before San Lázaro, from photographs of 2016: glass shops with dark blue panels between four blocks clad in grey stone with
-// dark red top floors, the paved footway in front of them, street lamps, and cars in the mapped parking bays.
+// The modern stretch before San Lázaro, from photographs of 2016 and street panoramas of 2026: glass shops with blue panels in front of eight concrete blocks with blind
+// ends, glazed corners and maroon canopies, the paved footway in front of them, street lamps, and cars in the mapped parking bays.
 import * as THREE from 'three/webgpu';
 import { Builder, Frame } from '../engine/geometry.js';
 import { random, wall } from './houses.js';
 import { freeze } from './city.js';
-const lin = (h, a = .45) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, BLUE = lin('#1a2745'), NAVY = lin('#121b30'), STONE = lin('#a5a59c', .3), JOINT = lin('#6d6e69'), RED = lin('#54201f'), STEEL = lin('#5c6166'), DARK = lin('#1a1d20'), MAROON = lin('#5b2a26');
-const SHOPS = [420651558, 420651562, 420651563, 420651564], BLOCKS = [130069166, 130069167, 130069169, 130069171], TOP = 14.9;
+const lin = (h, a = .45) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, BLUE = lin('#3a4a7c'), NAVY = lin('#2a3760'), STONE = lin('#b4b3ae', .2), JOINT = lin('#6d6e69'), RED = lin('#7a2434'), TEAL = lin('#3f6763', .8), SHUTTER = lin('#7c7870'), STEEL = lin('#5c6166'), DARK = lin('#1a1d20');
+const SHOPS = [420651558, 420651562, 420651563, 420651564], LONG = [130069166, 130069167, 130069169, 130069171], BLOCKS = [...LONG, 130069163, 130069164, 130069168, 130069170];
+// Eaves and underside of the overhanging end above the street, measured on the panoramas
+const size = id => LONG.includes(id) ? { top: 19.4, soffit: 7.2, floors: 4 } : { top: 16.2, soffit: 6.6, floors: 3 };
 const PAINT = ['#d9dadb', '#d9dadb', '#8d9196', '#2a2d31', '#24324d', '#7a1f1e', '#b9bcbf', '#55606a'];
 const pairs = r => Array.from({ length: r.length / 2 }, (_, i) => [r[2 * i], r[2 * i + 1]]), inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
+const canopy = b => String(b.id).endsWith('4948607');
 // Before the ground is drawn: the footway reaches from the shops to the kerb, and the outlines get the heights of the photographs.
 export function pave(W) {
   W.areas.push({ k: 'square', s: 'paving_stones', n: '', r: [[2648, -645.6, 2570, -644.4, 2567.6, -640.7, 2509, -638.9, 2507, -640.6, 2488, -639.8, 2447, -641, 2415, -638.9, 2386, -639, 2352, -640.4, 2350, -618, 2371, -619, 2650, -622]], a: 6500 });
-  for (const b of W.buildings) { if (SHOPS.includes(b.id)) { b.skip = () => true; b.done = 1; b.fit = 1; b.roof = null; b.h = 5.3; } if (BLOCKS.includes(b.id)) { b.skip = () => true; b.done = 1; b.fit = 1; b.roof = null; b.h = TOP; } }
+  for (const b of W.buildings) { if (SHOPS.includes(b.id)) { b.skip = () => true; b.done = 1; b.fit = 1; b.roof = null; b.h = 5.3; } if (BLOCKS.includes(b.id)) { b.skip = () => true; b.done = 1; b.fit = 1; b.roof = null; b.h = size(b.id).top; } if (canopy(b)) { b.skip = () => true; b.done = 1; b.fit = 1; b.roof = null; b.h = .3; } }
 }
 export function valino(scene, W, M) {
   const out = [], put = (x, z, draw) => { const B = new Builder(x, W.ground(x, z), z); draw(B); const g = B.build(M); scene.add(g); freeze(g); out.push({ g, x, z, on: null }); };
   for (const b of W.buildings) if (b.done && (SHOPS.includes(b.id) || BLOCKS.includes(b.id))) { const r = pairs(b.r[0]), x = r.reduce((s, p) => s + p[0], 0) / r.length, z = r.reduce((s, p) => s + p[1], 0) / r.length; put(x, z, B => (SHOPS.includes(b.id) ? shop : block)(B, b, r, W, [x, z])); }
+  for (const b of W.buildings) if (LONG.includes(b.id)) { const r = pairs(b.r[0]), z = Math.min(...r.map(p => p[1])), p = r.find(p => p[1] === z); put(p[0] - 14, z + 8, B => shelter(B, p[0] - 26, z + 5.2, p[0] - 4.5, z + 12.6, W)); }
   const lots = W.areas.filter(a => a.k === 'parking').map(a => pairs(a.r[0])).filter(p => W.onRoute(...p[0]).d < 60 && p[0][0] > 1500); for (const p of lots) put(p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length, B => lot(B, p, W));
   return { parts: out, update(x, z) { for (const o of out) { const d = Math.hypot(o.x - x, o.z - z), v = d < 650, c = d < 90; if (v !== o.g.visible) o.g.visible = v; if (c !== o.on) { o.on = c; for (const m of o.g.children) m.layers[c ? 'enable' : 'disable'](1); } } } };
 }
@@ -24,22 +28,31 @@ const walls = function* (B, r, W) { for (let i = 0; i < r.length; i++) { const a
 function shop(B, b, r, W) {
   const R = random(b.id); for (const [f, y, L] of walls(B, r, W)) {
     const H = b.y + b.h - y, V = H - 1.45, n = Math.max(1, Math.round(L / 3)), s = L / n, hs = []; if (L < 2) { f.rect('paint', 0, -1, L, H, 0, BLUE); continue; } for (let i = 0; i < n; i++) hs.push({ u: s * i + .32, v: .28, w: s - .64, h: V - .28 }); wall(f, 'paint', 0, L, -1, H, hs, BLUE, { depth: .3, reveal: 'paint', rc: NAVY });
-    hs.forEach((h, i) => { const k = R(); if (k < .16) { f.rect('paint', h.u, h.v, h.u + h.w, h.v + h.h, -.12, MAROON); return; } f.rect(k < .75 ? 'pane' : 'display', h.u, h.v, h.u + h.w, h.v + h.h, -.24, k < .75 ? [1, 1, 1, R()] : [1, 1, 1, R()]); for (const e of [0, .5, 1]) f.box('paint', h.u + e * (h.w - .06), h.v, -.24, h.u + e * (h.w - .06) + .06, h.v + h.h, -.16, DARK); f.box('paint', h.u, h.v + h.h - .75, -.24, h.u + h.w, h.v + h.h - .69, -.16, DARK); if (i % 4 === 1) f.box('paint', h.u + h.w * .5 + .1, h.v + .9, -.16, h.u + h.w * .5 + .14, h.v + 1.7, -.1, STEEL); });
+    hs.forEach((h, i) => { const k = R(); if (k < .16) { f.rect('paint', h.u, h.v, h.u + h.w, h.v + h.h, -.12, SHUTTER); for (let v = h.v + .12; v < h.v + h.h; v += .12) f.box('paint', h.u, v, -.12, h.u + h.w, v + .02, -.105, STEEL, ''); return; } f.rect(k < .75 ? 'pane' : 'display', h.u, h.v, h.u + h.w, h.v + h.h, -.24, k < .75 ? [1, 1, 1, R()] : [1, 1, 1, R()]); for (const e of [0, .5, 1]) f.box('paint', h.u + e * (h.w - .06), h.v, -.24, h.u + e * (h.w - .06) + .06, h.v + h.h, -.16, DARK); f.box('paint', h.u, h.v + h.h - .75, -.24, h.u + h.w, h.v + h.h - .69, -.16, DARK); if (i % 4 === 1) f.box('paint', h.u + h.w * .5 + .1, h.v + .9, -.16, h.u + h.w * .5 + .14, h.v + 1.7, -.1, STEEL); });
     for (let v = V + .48; v < H - .1; v += .48) f.box('paint', 0, v - .012, 0, L, v + .012, .008, NAVY, ''); for (let i = 0; i <= n * 2; i++) f.box('paint', Math.min(L - .02, s * i / 2), V, 0, Math.min(L, s * i / 2 + .02), H, .008, NAVY, ''); f.box('metal', -.03, H - .06, -.2, L + .03, H + .05, .05, STEEL, '');
     for (let u = 2.2; u < L - 2; u += 5.7) { f.box('iron', u - .02, H - .5, 0, u + .02, H - .46, .7, DARK, ''); f.box('iron', u - .16, H - .58, .6, u + .16, H - .44, .85, DARK, ''); }
   }
 }
-// Four storeys: tall window at the street end, long bands of windows on the sides, set-back red attic.
+// Concrete block: the ends hang over the street without windows, the set-back corners beside them are glazed from the first floor up, the long sides have bands of windows.
 function block(B, b, r, W, m) {
+  const { top, soffit, floors } = size(b.id), grid = (f, h, step) => { f.rect('glass', h.u, h.v, h.u + h.w, h.v + h.h, -.22, TEAL); const n = Math.max(1, Math.round(h.w / 1.2)), k = Math.max(1, Math.round(h.h / step)); for (let i = 0; i <= n; i++) f.box('paint', h.u + h.w * i / n - .03, h.v, -.22, h.u + h.w * i / n + .03, h.v + h.h, -.14, DARK, ''); for (let i = 0; i <= k; i++) f.box('paint', h.u, h.v + h.h * i / k - .03, -.22, h.u + h.w, h.v + h.h * i / k + .03, -.14, DARK, ''); };
   for (const [f, y, L] of walls(B, r, W)) {
-    const H = b.y + TOP - y, G = 4.2, each = (H - G - 1) / 3, hs = []; if (L > 25) for (let k = 0; k < 3; k++) for (const [p, q] of [[.06, .44], [.52, .94]]) hs.push({ u: L * p, v: G + .95 + each * k, w: L * (q - p), h: 1.15 }); else if (L > 8) hs.push({ u: L * .36, v: G + .4, w: L * .34, h: H - G - 2.2 });
-    f.rect('fine', 0, -1.5, L, G, -.9 * (L > 8 ? 1 : 0), lin('#4a4b49')); if (L > 8) { for (let u = 1; u < L - 2; u += 3.4) f.rect('pane', u, .3, u + 2.6, 3.4, -.86, [1, 1, 1, .8]); for (let u = .3; u < L; u += 6.8) f.box('fine', u, -1.5, -.55, u + .45, G, -.1, STONE, ''); B.quad('fine', f.p(0, G, -.95), f.p(L, G, -.95), f.p(L, G, 0), f.p(0, G, 0), 0, 0, L, 1, lin('#77776f')); }
-    wall(f, 'fine', 0, L, G, H, hs, STONE, { depth: .3 }); for (const h of hs) { f.rect('pane', h.u, h.v, h.u + h.w, h.v + h.h, -.26, [1, 1, 1, .8]); const n = Math.round(h.w / 1.15); for (let i = 0; i <= n; i++) f.box('paint', h.u + h.w * i / n - .025, h.v, -.26, h.u + h.w * i / n + .025, h.v + h.h, -.18, DARK); if (h.h > 3) for (let v = h.v; v < h.v + h.h; v += 1.05) f.box('paint', h.u, v, -.26, h.u + h.w, v + .05, -.18, DARK); }
-    for (let v = G + .75; v < H; v += .75) for (let p = 0; p <= 1; p++) { const cut = hs.filter(h => v > h.v && v < h.v + h.h); let u = 0; for (const h of cut) { f.box('fine', u, v - .01, 0, h.u, v + .01, .005, JOINT, ''); u = h.u + h.w; } f.box('fine', u, v - .01, 0, L, v + .01, .005, JOINT, ''); break; }
+    const H = b.y + top - y, S = b.y + soffit - y, long = L > 25, G = long ? 4.2 : S, each = (H - S - .9) / floors, hs = [];
+    if (long) for (let k = long && L > 40 ? -1 : 0; k < floors; k++) for (const [p, q] of [[.05, .47], [.51, .95]]) hs.push({ u: L * p, v: S + .9 + each * k, w: L * (q - p), h: 1.25 }); else if (L < 8) hs.push({ u: L * .16, v: G + .7, w: L * .76, h: H - G - 2 });
+    const V = hs.filter(h => h.v > G + .2);
+    f.rect('fine', 0, -1.5, L, G, long ? -.9 : -1.6, lin('#77746c')); if (long) { for (let u = 1; u < L - 3; u += 3.4) f.rect('pane', u, .3, u + 2.6, 3.4, -.86, [1, 1, 1, .8]); for (let u = .3; u < L; u += 6.8) f.box('fine', u, -1.5, -.55, u + .45, G, -.1, STONE, ''); } else if (L > 8) for (const u of [.3, L / 2, L - .3]) f.box('paint', u - .14, -1.5, -.5, u + .14, G, -.22, RED, '');
+    B.quad('paint', f.p(0, G, -1.65), f.p(L, G, -1.65), f.p(L, G, 0), f.p(0, G, 0), 0, 0, L, 1, long ? lin('#77776f') : RED, [0, -1, 0]);
+    wall(f, 'plaster', 0, L, G, H, V, STONE, { depth: .3 }); for (const h of V) grid(f, h, long ? 1.3 : each / 2);
+    for (let v = G + 1.05; v < H; v += 1.05) { let u = 0; for (const h of V.filter(h => v > h.v - .02 && v < h.v + h.h + .02)) { f.box('paint', u, v - .012, 0, h.u, v + .012, .006, JOINT, ''); u = h.u + h.w; } f.box('paint', u, v - .012, 0, L, v + .012, .006, JOINT, ''); }
     f.box('metal', -.03, H - .05, -.25, L + .03, H + .08, .06, STEEL, '');
   }
-  const q = r.map(p => [m[0] + (p[0] - m[0]) * .8, m[1] + (p[1] - m[1]) * .93]), y = b.y + TOP; for (let i = 0; i < q.length; i++) { const a = q[(i + 1) % q.length], c = q[i], f = Frame.wall(B, ...a, ...c, y); if (f.length < .1) continue; f.rect('paint', 0, -.1, f.length, 2.9, 0, RED); if (f.length > 8) for (let u = 1.5; u < f.length - 2; u += 4.2) f.rect('pane', u, .9, u + 2, 2.1, .02, [1, 1, 1, .7]); }
-  for (const t of THREE.ShapeUtils.triangulateShape(q.map(p => new THREE.Vector2(...p)), [])) { const o = t.map(i => [q[i][0], y + 2.9, q[i][1]]); if ((o[1][0] - o[0][0]) * (o[2][2] - o[0][2]) - (o[2][0] - o[0][0]) * (o[1][2] - o[0][2]) > 0) o.reverse(); B.poly('paint', o, o.map(p => [p[0], p[2]]), RED, [0, 1, 0]); }
+  const flat = (q, y, c) => { for (const t of THREE.ShapeUtils.triangulateShape(q.map(p => new THREE.Vector2(...p)), [])) { const o = t.map(i => [q[i][0], y, q[i][1]]); if ((o[1][0] - o[0][0]) * (o[2][2] - o[0][2]) - (o[2][0] - o[0][0]) * (o[1][2] - o[0][2]) > 0) o.reverse(); B.poly('paint', o, o.map(p => [p[0], p[2]]), c, [0, 1, 0]); } };
+  const y = b.y + top; flat(r, y - .02, lin('#8b8a84')); let e = null; for (const w of walls(B, r, W)) if (!e || w[2] > e[2]) e = w; const [f, y0, L] = e; f.box('paint', 1, y - y0 - .1, -9.5, L - 1, y - y0 + 1.1, -2.2, RED);
+}
+// Walkway beside each long block: a flat maroon roof on two rows of square posts.
+function shelter(B, x0, z0, x1, z1, W) {
+  const y = Math.max(W.ground(x0, z0), W.ground(x1, z0), W.ground(x0, z1), W.ground(x1, z1)) + 3.5, f = new Frame(B, [x0, y, z0], [1, 0, 0], [0, 0, 1]); f.box('paint', 0, 0, 0, x1 - x0, .55, z1 - z0, RED);
+  for (const z of [z0 + .7, z1 - .7]) for (let x = x0 + .8; x < x1; x += 5) { const g = W.ground(x, z); f.box('paint', x - x0 - .13, g - y - .3, z - z0 - .13, x - x0 + .13, 0, z - z0 + .13, RED, ''); W.disc(x, z, .25); }
 }
 // Tall post with a flat lamp over the road and a small one over the footway.
 export function post(B, x, z, W, dx = 0, dz = -1) { if (W.blocked(x, z)) return; const f = new Frame(B, [x, W.ground(x, z) - .05, z], [dz, 0, -dx], [dx, 0, dz]); f.lathe('iron', [[.12, 0], [.12, .5], [.075, .55], [.05, 7.9], [0, 7.92]], 0, 0, 0, 10, DARK); f.box('iron', -.03, 7.7, 0, .03, 7.78, .7, DARK, ''); f.box('iron', -.17, 7.72, .5, .17, 7.86, 1.25, DARK, ''); f.box('iron', -.02, 4.2, -.5, .02, 4.26, 0, DARK, ''); f.box('iron', -.13, 4.2, -.9, .13, 4.3, -.4, DARK, ''); W.disc(x, z, .2); }

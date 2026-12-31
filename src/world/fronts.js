@@ -10,7 +10,7 @@ export const FRONTS = {
   // Rúa de San Lázaro: set-back attic of the house with the arch and its neighbour; low houses behind O Tangueiro. From panoramas of 2026
   1270424722: 'p#d6bd85 ww w 3', 1270424723: 'p#a8736a ww w 2',
   // Rúa das Fontiñas: block with a curved corner; Rúa da Fonte dos Concheiros 2A. From street pictures
-  187718926: '#d9d8d2 ww w', 187718981: 'p#d5d6d3 ww w 5',
+ 187718981: 'p#d5d6d3 ww w 5',
   // Rúa do Home Santo, by the start of Rúa da Angustia, from pictures taken from cars in 2022; backs assumed
   1244667364: '#d9d8d2 www', 1244667362: '#cfc9c2 www w 2', 1244667359: '#dfe1e2 www w 2', 1244667339: 'p#cdc4ad w w 4', 1244667336: 'p#d9d6bd w ge 4', 1244667337: 'p#d9d6bd w w 3',
   // Rúa da Ponte de San Lázaro 10, from a photograph in a business directory
@@ -18,7 +18,7 @@ export const FRONTS = {
   // Avenida de Xoán Carlos I, south side; the other sides of the two buildings are assumed
   544336869: '#b9bcb9 wwwww', 544336871: 's Bwg',
   // Rúa das Fontiñas, by house number, from photographs of shops in a business directory: nos. 82, 37 and 43 to 47 (upper storeys of the last two outside the photographs)
-  1105831499: 'p#8ea2c2 ww w 6', 1105831512: 's#d0cbc2 bw', 187718993: 's#c6b9ad ww',
+  1105831499: 'p#8ea2c2 ww w 6', 187718993: 's#c6b9ad ww',
   // Rúa de San Pedro, north side, from east to west
   97225176: 'p wg', 97225171: 'p Bg', 97225162: 's mw', 97225215: 'p ddg', 1235846197: 'p dd', 97225195: 'p wg', 97225177: 'p w', 97225161: 'p w', 97225166: 'p rr', 97225178: 'p w', 97225173: 'p w', 96960069: 'p m', 96960041: 'p dd', 97225181: 'p wB', 97225186: 'p w', 97225213: 'p w', 97225222: 'p dd', 1235846199: 'p w', 97225182: 'p wB', 97225209: 'p wB', 97225226: 's bbB', 97225172: 's mm', 1235846204: 's mB', 1235846202: 's ww', 97225216: 's ww', 97225179: 'p ww', 97225205: 'p ww', 97225218: 'p dd', 97225180: 'p wB', 97404760: 'p ww', 97404791: 's ww', 97405057: 's mm',
   97225189: 's ww k', 97225190: 's bb', 97225168: 'p rr k', 97225183: 'p dg', 97225169: 's r', 97225224: 'p w k', 97225165: 'p dd k', 97225188: 's dd g', 97225192: 's dB k',

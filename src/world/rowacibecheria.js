@@ -2,7 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { balcony, railing, sides } from './houses.js';
-import { planTerrace, terrace } from './terrace.js';
+import { planTerrace, terrace, walkway } from './terrace.js';
 const lin = (h, a = .2) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; };
 const WHITE = '#e9e8e3', BLACK = '#1c1e20', TEAL = '#4f8080', WARM = '#a2947a', GREY = '#968c7a';
 const T = {
@@ -25,14 +25,7 @@ export function planRowAcibecheria(W) {
   // The passage goes through the walls between the houses, and into the arcade of the town hall
   for (const [id, a, e] of [...PASS, [193316501, [234.9, -67.1], [260.1, -70.3]]]) { const b = W.buildings.find(q => q.id === id), same = (x, z, p) => Math.hypot(x - p[0], z - p[1]) < .3; b.sides ||= sides(b, W); b.cut ||= new Map(); const y = Math.max(W.ground(...a), W.ground(...e)) + (id === 193316501 ? 4.3 : 4.2), d = DEEP + .1;
     for (const n of b.sides) { if (id !== 193316498 && same(n.bx, n.bz, a) && !same(n.ax, n.az, e)) b.cut.set(n, [n.len - d, n.len, y]); if (id !== 193316501 && same(n.ax, n.az, e) && !same(n.bx, n.bz, a)) b.cut.set(n, [0, d, y]); } }
-  planTerrace(W, T); const level = new Map(), key = (x, z) => Math.floor(x * 2) + ',' + Math.floor(z * 2), piers = [];
-  for (const [id, a, b] of PASS) {
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-t[1], t[0]], at = (u, w) => [a[0] + t[0] * u + n[0] * w, a[1] + t[1] * u + n[1] * w], g = p => W.ground(p[0] + n[0] * .5, p[1] + n[1] * .5), ya = g(a) + .14, yb = g(b) + .14;
-    for (let u = -.2; u <= L + .2; u += .2) for (let w = -DEEP + .3; w <= .2; w += .2) { const [x, z] = at(u, w), c = W.cell(x, z); if (c >= 0) W.solid[c] = 0; if (w < .05) level.set(key(x, z), ya + (yb - ya) * Math.max(0, Math.min(1, u / L))); }
-    const [m, w] = PIER[id]; for (const [p, q] of [[0, m * L - w / 2], [m * L + w / 2, L]]) for (let u = p; u <= q; u += .2) for (const k of [-.1, -.35]) piers.push(at(u, k));
-  }
-  for (const [x, z] of piers) { const c = W.cell(x, z); if (c >= 0) W.solid[c] = 1; }
-  W.floors.push((x, z) => level.get(key(x, z)) ?? null);
+  planTerrace(W, T); walkway(W, PASS.map(([id, a, b]) => [a, b, [PIER[id]]]), DEEP);
 }
 export function rowAcibecheria(B, K, W, c) {
   terrace(B, K, W, c, T); const F = {};

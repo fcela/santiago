@@ -5,12 +5,12 @@
 // r carved coats of arms [from, to, v0, v1, seed]
 // w awnings [from, to, height of the front edge, colour, depth]
 // R roller shutter, D door, d glazed door, W window, L window with a low rail, B window with bars, S shop window, O dark opening, A arch to a porch, H arch one can walk through. U: one entry for each floor above, "type count:width"; types: w window, r tall window behind a rail,
-// b tall window with a balcony, q balcony set back into the front, 0 none; several letters give the bays one by one, as in "wbw". t: colour of the painted bands round the openings, "s" for granite; f: colour of the joinery; p: [height, colour] of the base.
+// b tall window with a balcony, q balcony set back into the front, 0 none; several letters give the bays one by one, as in "wbw", and so do several widths, as in "wqw:1.5,4,1". t: colour of the painted bands round the openings, "s" for granite; f: colour of the joinery; p: [height, colour] of the base.
 // y: glazed galleries [from, to, first floor, last floor, colour], from and to as shares of the front; j: metres the upper floors stand out; a: other strips of colour or stone [u0, u1, v0, v1, colour, material].
 // n: shop signs [from, to, lower and upper edge above the pavement, colour].
 // e: panels repeated on several storeys, for cladding, spandrels and planters [from, to, first floor, last floor, colour, lower and upper edge as shares of the storey, material, depth].
 // l: level of a terrace in front of the house, in metres above the lower end of the front; doors and windows of the ground floor stand on it.
-// P: an arcade in front of the ground floor { at: [[position, width]…], d: depth, s: height where the arches start, flat: 1 for beams instead of arches, c: colour of the wall behind, open: [1, 1] for an arch at the left and right end of the passage }; G then describes the wall behind it.
+// P: an arcade in front of the ground floor { at: [[position, width]…], d: depth, s: height where the arches start, flat: 1 for beams instead of arches, c: colour of the wall behind, open: [1, 1] for an arch at the left and right end of the passage, 2 for no wall there, o: width of those arches }; G then describes the wall behind it.
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { on } from './chapels.js';
@@ -33,7 +33,7 @@ function house(B, K, W, c, id, e, top, color, o) {
       if (!P.flat) for (let s = 0, r = h.w / 2 + .13, m = h.u + h.w / 2, N = 14; s < N; s++) { const p = Math.PI * s / N, q = Math.PI * (s + 1) / N; K.rod(f, [m - Math.cos(p) * r, h.spring + Math.sin(p) * r, .01], [m - Math.cos(q) * r, h.spring + Math.sin(q) * r, .01], .045, 'trim', 5); } }
     const a = ground(0) + .14, b = ground(L) + .14, at = (u, v, w) => f.p(u, v, w); B.quad('slabs', at(0, a, 0), at(L, b, 0), at(L, b, -d), at(0, a, -d), 0, 0, L, d, c, [0, 1, 0]); B.quad('plaster', at(0, g - .1, -d), at(L, g - .1, -d), at(L, g - .1, 0), at(0, g - .1, 0), 0, 0, L, d, lin('#d8d5cc'), [0, -1, 0]);
     // Ends with an arch, so that the passage goes on into the next house; the arch shows on both faces
-    for (const e of [0, 1]) if (P.open?.[e]) { const u = e ? L - .02 : .02, y0 = f.o[1], F = [at(u, 0, 0), at(u, 0, -d)], v = (e ? b : a), w = Math.min(P.o ?? 1.7, d - .7), h = { u: .5, v, w, h: 2.95, arch: w / 2 }; for (const [i, j] of [[0, 1], [1, 0]]) wall(Frame.wall(B, F[i][0], F[i][2], F[j][0], F[j][2], y0), 'ashlar', 0, d, -1, g, [i ? { ...h, u: d - .5 - w } : h], c, { depth: .02 }); }
+    for (const e of [0, 1]) if (P.open?.[e] === 1) { const u = e ? L - .02 : .02, y0 = f.o[1], F = [at(u, 0, 0), at(u, 0, -d)], v = (e ? b : a), w = Math.min(P.o ?? 1.7, d - .7), h = { u: .5, v, w, h: 2.95, arch: w / 2 }; for (const [i, j] of [[0, 1], [1, 0]]) wall(Frame.wall(B, F[i][0], F[i][2], F[j][0], F[j][2], y0), 'ashlar', 0, d, -1, g, [i ? { ...h, u: d - .5 - w } : h], c, { depth: .02 }); }
     for (const [u, k, e] of [[0, 1, 0], [L, -1, 1]]) if (!P.open?.[e]) { const m = [f.t[0] * k, 0, f.t[2] * k], q = [at(u, -1, 0), at(u, -1, -d), at(u, g, -d), at(u, g, 0)]; if (k < 0) q.reverse(); B.poly('plaster', q, k > 0 ? [[0, 0], [d, 0], [d, g], [0, g]] : [[0, g], [d, g], [d, 0], [0, 0]], lin('#b9b2a3'), m); } };
   // Ground floor
   const P = o.P, f0 = f; if (P) porch(f0, P); const q0 = P ? f.shift(0, 0, -(P.d ?? 2.6)) : f;
@@ -49,7 +49,7 @@ function house(B, K, W, c, id, e, top, color, o) {
   // Floors above
   const U = o.U || [], F = o.j ? f.shift(0, 0, o.j) : f, k = U.length, S = k ? (H - g) / k : 0, holes = [], hung = o.y || [], hid = (u, i) => hung.some(([a, b, p, q]) => u > a * L - .3 && u < b * L + .3 && i >= p && i <= q);
   if (o.j) { f.box('trim', 0, g - .12, -.1, L, g, o.j, c, ''); for (const u of [0, L - .04]) f.box(mat, u, g, 0, u + .04, H, o.j, wc, ''); }
-  U.forEach((s, i) => { const [, ts, m, w] = /^([a-z0]+)(\d*)(?::([\d.]+))?$/.exec(s), N = ts.length > 1 ? ts.length : +m || 0, wide = +(w || 1), v = g + i * S; for (let q = 0; q < N; q++) { const t = ts[q] || ts[0], u = (o.at?.[i]?.[q] ?? (q + .5) / N) * L; if (t === 'q') holes.push({ t, u: u - wide / 2, w: wide, v: v + .06, h: S - .5 }); else if (!hid(u, i)) holes.push({ t, u: u - wide / 2, w: wide, v: v + (t === 'w' ? Math.min(.95, S * .33) : .12), h: t === 'w' ? Math.min(1.35, S * .52) : Math.min(2.15, S * .8) }); } });
+  U.forEach((s, i) => { const [, ts, m, w] = /^([a-z0]+)(\d*)(?::([\d.,]+))?$/.exec(s), N = ts.length > 1 ? ts.length : +m || 0, wides = (w || '1').split(','), v = g + i * S; for (let q = 0; q < N; q++) { const t = ts[q] || ts[0], wide = +(wides[q] || wides[0]), u = (o.at?.[i]?.[q] ?? (q + .5) / N) * L; if (t === 'q') holes.push({ t, u: u - wide / 2, w: wide, v: v + .06, h: S - .5 }); else if (!hid(u, i)) holes.push({ t, u: u - wide / 2, w: wide, v: v + (t === 'w' ? Math.min(.95, S * .33) : .12), h: t === 'w' ? Math.min(1.35, S * .52) : Math.min(2.15, S * .8) }); } });
   wall(F, mat, 0, L, g, H, holes, wc, { depth: .16, ...(band ? { reveal: 'plaster', rc: band } : {}) });
   // Balconies set back into the front: sides, floor, ceiling and a glazed door 1.1 m behind the rail
   for (const h of holes) if (h.t === 'q') { const a = h.u, b = h.u + h.w, s = h.v, t = h.v + h.h, k = wc.map((q, i) => i < 3 ? q * .8 : q), D = -1.2, door = { u: a + h.w * .18, v: s + .02, w: h.w * .64, h: Math.min(2.1, h.h - .2) }; F.box('plaster', a - .06, s - .08, D, a, t, -.16, k, ''); F.box('plaster', b, s - .08, D, b + .06, t, -.16, k, ''); F.box('slabs', a, s - .08, D, b, s, -.16, c, ''); F.box('plaster', a, t, D, b, t + .06, -.16, k, ''); F.box('plaster', a, s, D - .06, b, t, D, k, ''); sash(F.shift(0, 0, D + .2), door, fc, R, { rows: 3, back: .15 }); railing(F, a + .02, b - .02, s, -.1, -.1, .95, IRON, .12); }
@@ -60,8 +60,19 @@ function house(B, K, W, c, id, e, top, color, o) {
   for (const [a, b, v0, v1, seed] of o.r || []) K.relief(F, a * L, v0, b * L, v1, .03, seed || 5);
   for (const [a, b, v0, v1, col, m] of o.a || []) (v0 < g ? f : F).box(m || 'plaster', a * L, v0, 0, b * L, Math.min(v1, H), .03, lin(col), '');
   // Shop signs: [from, to, lower and upper edge above the pavement, colour]
-  for (const [a, b, v0, v1, col] of o.n || []) { const s = ground((a + b) / 2 * L); f.box('fine', a * L, s + v0, 0, b * L, s + v1, .12, lin(col), ''); }
+  for (const [a, b, v0, v1, col] of o.n || []) { const s = ground((a + b) / 2 * L); f.box('paint', a * L, s + v0, 0, b * L, s + v1, .12, lin(col), ''); }
   // Panels storey by storey: [from, to, first floor, last floor, colour, lower and upper edge as shares of the storey, material, how far they stand out]
   for (const [a, b, i0, i1, col, lo = 0, hi = .28, m, out = .05] of o.e || []) for (let i = i0; i <= i1; i++) F.box(m || 'plaster', a * L, g + (i + lo) * S, 0, b * L, Math.min(H, g + (i + hi) * S), out, lin(col), '');
   F.mould('trim', [[.02, -.16], [.1, -.1], [.16, -.03], [.16, 0], [0, 0]], 0, L, H, c, true, 0);
+}
+// Makes the passages behind arches walkable. runs: [left end, right end, [[position, width] of each arch]] of the fronts, as [x, z].
+export function walkway(W, runs, deep = 2.7) {
+  const level = new Map(), key = (x, z) => Math.floor(x * 2) + ',' + Math.floor(z * 2), piers = [];
+  for (const [a, b, arches] of runs) {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-t[1], t[0]], at = (u, w) => [a[0] + t[0] * u + n[0] * w, a[1] + t[1] * u + n[1] * w], g = p => W.ground(p[0] + n[0] * .5, p[1] + n[1] * .5), ya = g(a) + .14, yb = g(b) + .14;
+    for (let u = -.2; u <= L + .2; u += .2) for (let w = -deep + .3; w <= .2; w += .2) { const [x, z] = at(u, w), c = W.cell(x, z); if (c >= 0) W.solid[c] = 0; if (w < .05) level.set(key(x, z), ya + (yb - ya) * Math.max(0, Math.min(1, u / L))); }
+    let p = 0; for (const [m, w] of [...arches, [1, 0]]) { const q = m === 1 ? L : m * L - w / 2; for (let u = p; u <= q; u += .2) for (const k of [-.1, -.35]) piers.push(at(u, k)); p = m * L + w / 2; }
+  }
+  for (const [x, z] of piers) { const c = W.cell(x, z); if (c >= 0) W.solid[c] = 1; }
+  W.floors.push((x, z) => level.get(key(x, z)) ?? null);
 }

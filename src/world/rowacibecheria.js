@@ -41,7 +41,7 @@ export function rowAcibecheria(B, K, W, c) {
   // No. 4: painted board over the window and the plate under it
   { const f = F[193131589], L = f.length; f.box('paint', .34 * L - .4, .42, 0, .34 * L + .25, .9, .02, lin('#dfe6e2'), ''); }
   // No. 6: carved wooden panel over the door, iron grille of the door, white frame of the shop window, stone guards at the corners
-  { const f = F[193126900], L = f.length, m = .78 * L, wood = lin('#6e4630'), iron = lin(BLACK); K.c = wood; f.box('wood', m - .75, 2.72, 0, m + .72, 3.25, .06, wood, ''); K.relief(f, m - .7, 2.76, m + .67, 3.21, .07, 11); K.c = c;
+  { const f = F[193126900], L = f.length, m = .78 * L, wood = lin('#6e4630'), iron = lin(BLACK); K.c = wood; f.box('wood', m - .75, 2.72, 0, m + .72, 3.25, .06, wood, ''); K.relief(f, m - .7, 2.76, m + .67, 3.21, .02, 11); K.c = c;
     for (let u = m - .6; u < m + .62; u += .12) f.box('iron', u - .008, .9, -.16, u + .008, 2.6, -.13, iron, ''); for (const v of [.9, 1.75, 2.5]) f.box('iron', m - .66, v, -.165, m + .66, v + .03, -.12, iron, ''); for (const k of [-.32, .32]) f.lathe('metal', [[0, 0], [.05, .02], [.05, .08], [0, .1]], m + k, .5, -.1, 10, lin('#9a7b3a'));
     const l = .3 * L; for (const [a, b, p, q] of [[l - .86, l - .75, .75, 2.75], [l + .75, l + .86, .75, 2.75], [l - .86, l + .86, .72, .85], [l - .86, l + .86, 2.62, 2.75]]) f.box('paint', a, p, 0, b, q, .05, lin(WHITE), '');
     for (const u of [m - .92, L + .02]) f.lathe('trim', [[.17, -.2], [.17, .5], [.13, .62], [0, .68]], u, 0, .1, 10, c); }

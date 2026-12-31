@@ -93,6 +93,7 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 - Rúa de Alfredo Brañas, the last fronts of Rúa do Hórreo above Rúa da República de El Salvador and two fronts of Praza de Galicia follow street pictures of 2016 to 2024 on Mapillary (`src/world/rowbranas.js`).
 - The front of the Igrexa de San Pedro, its square and the clipped bushes follow street pictures of 2024 on Mapillary (`src/world/sanpedro.js`).
 - Six houses behind the square of San Pedro (Ruela das Fontiñas) and ten in Rúa de Belvís, with the walled corner beside the old school, follow street pictures of 2017 and 2024 on Mapillary (`src/world/rowbelvis.js`).
+- The café at Porta da Mámoa and the block beside it, the narrow corner house of Rúa da Ensinanza with its neighbour, the long building of Rúa dos Xasmíns, and the apartment block and the brown hall on Rúa de Domingo García-Sabell follow street pictures of 2015 to 2026 on Mapillary (`src/world/corners.js`); the sides away from the streets are filled in after the sides that are seen.
 - Rúa do Pexigo de Abaixo, Rúa do Pexigo de Arriba and Rúa de Entrepexigos follow street pictures of November 2017 on Mapillary (`src/world/rowpexigo.js`).
 - Rúa da Poza de Bar follows street pictures of February 2024 on Mapillary (`src/world/rowpoza.js`).
 - Rúa da Trisca and the top of Corredoira das Fraguas follow street pictures of November 2017 on Mapillary (`src/world/rowtrisca.js`).

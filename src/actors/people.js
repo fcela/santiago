@@ -18,7 +18,7 @@ export async function loadPeople() {
   const [bodies, clips] = await Promise.all([Promise.all(Array.from({ length: 8 }, (_, i) => loadBody(`./actors/p${i}.glb`))), Promise.all(['m', 'f'].map(async s => { const j = await (await fetch(`./actors/clips_${s}.json`)).json(); for (const c of Object.values(j.clips)) { const a = new Int16Array(bytes(c.q).buffer); c.q = Float32Array.from(a, v => v / 32767); const n = c.n - 1; c.y = []; for (let i = 0; i < c.n; i++) c.y.push((c.p[i * 3] - c.p[0] - (c.p[n * 3] - c.p[0]) * i / n) / 100, c.p[i * 3 + 1] / 100, (c.p[i * 3 + 2] - c.p[2] - (c.p[n * 3 + 2] - c.p[2]) * i / n) / 100); } return j; }))]);
   return { bodies, clips };
 }
-const CLOTH = weave(); CLOTH.repeat.set(5, 5); CLOTH.colorSpace = THREE.NoColorSpace;
+const GRIP = V(0, 0, 1), CLOTH = weave(); CLOTH.repeat.set(5, 5); CLOTH.colorSpace = THREE.NoColorSpace;
 const std = (color, roughness = .85, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...o });
 const STRAW = std('#c9ad74', .95), FELT = std('#4a3b2c', .95), SHELL = std('#efe6d8', .45), RED = std('#a3161c', .6), STICK = std('#7a5634', .8), STRAP = std('#25272a', .8), MAT = std('#5d7a86', .9), PACKS = ['#8a2f2a', '#2f5674', '#41603a', '#b8862b', '#4b4f57', '#7a4263'].map(c => { const m = std(c, .82, { normalMap: CLOTH }); m.normalScale.set(.7, .7); return m; }); for (const m of [MAT, FELT, STRAP]) { m.normalMap = CLOTH; m.normalScale.set(.45, .45); }
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); return o; };
@@ -52,13 +52,34 @@ export class Person {
     const y = c.y; v1.set(y[a * 3] + (y[b * 3] - y[a * 3]) * k * (b ? 1 : 0), y[a * 3 + 1] + (y[b * 3 + 1] - y[a * 3 + 1]) * k, y[a * 3 + 2] + (y[b * 3 + 2] - y[a * 3 + 2]) * k * (b ? 1 : 0)).multiplyScalar(100); if (w >= 1) this.root.position.copy(v1); else this.root.position.lerp(v1, w);
   }
   // Walks at `speed` metres a second; clips are played at the pace that keeps the feet from sliding.
-  move(speed, dt) {
-    const C = this.set.clips, s = Math.abs(speed), n = s < .15 ? 'idle' : s < 1.35 ? 'walk' : s < 2 ? 'brisk' : 'run'; if (this.gait(n) || this.gait(this.now)) this.play(n, .25); const g = this.gait(this.now); this.tick(dt * (g ? Math.min(2.4, Math.max(.3, s) / C[this.now].move) * Math.sign(speed || 1) : 1), dt); if (this.staff) this.walkStaff(g);
+  move(speed, dt, height = null) {
+    const C = this.set.clips, s = Math.abs(speed), n = s < .12 ? 'idle' : s < 1.35 ? 'walk' : s < (this.now === 'run' ? 2.3 : 2.6) ? 'brisk' : 'run'; if (this.gait(n) || this.gait(this.now)) this.play(n, .25); const g = this.gait(this.now); this.tick(dt * (g ? Math.min(2.4, Math.max(.3, s) / C[this.now].move) * Math.sign(speed || 1) : 1), dt); if (height) this.plant(height, dt); if (this.staff) this.walkStaff(g, height, dt);
   }
   tick(dt, real = dt) { this.t += dt; if (this.before && this.fade < 1) { this.fade = Math.min(1, this.fade + real / this.blend); if (this.gait(this.before) && this.gait(this.now)) this.tb = this.t / this.set.clips[this.now].dur * this.set.clips[this.before].dur; else this.tb += real; this.sample(this.before, this.tb, 1); this.sample(this.now, this.t, this.fade * this.fade * (3 - 2 * this.fade)); } else { this.before = null; this.sample(this.now, this.t, 1); } }
-  // The staff is planted ahead, passed, and lifted forward again once every two steps.
-  walkStaff(g) {
-    if (this.staff.visible === false) return; const c = this.set.clips[this.now], p = g ? ((this.t / c.dur + .1) % 1 + 1) % 1 : .3, st = g ? c.move * c.dur : 0, stance = p < .62, k = stance ? p / .62 : (p - .62) / .38, z = .42 + (stance ? .5 - k : k - .5) * st * .62, y = stance ? 0 : Math.sin(k * Math.PI) * .14, hz = .3 + (z - .42) * .45, tip = v4.set(-.36, y, z), hand = v5.set(-.33, 1.1 * this.scale + y * .6, hz), d = v6.copy(hand).sub(tip).normalize(); this.staff.position.copy(tip); this.staff.quaternion.setFromUnitVectors(v3.set(0, 1, 0), d); this.group.updateMatrixWorld(true); this.reach('R', 'arm', this.group.localToWorld(hand.clone()), v3.set(-.5, -.6, -.6).transformDirection(this.group.matrixWorld).clone());
+  // The staff is planted ahead, passed, and lifted forward again once every two steps; a runner carries it level at the side. The hand closes round it, thumb towards the top.
+  walkStaff(g, height, dt) {
+    if (this.staff.visible === false) return; const G = this.group, c = this.set.clips[this.now], p = g ? ((this.t / c.dur + .1) % 1 + 1) % 1 : .3, st = g ? c.move * c.dur : 0, stance = p < .62, k = stance ? p / .62 : (p - .62) / .38, z = .42 + (stance ? .5 - k : k - .5) * st * .62, hz = .3 + (z - .42) * .45, tip = v4.set(-.36, stance ? 0 : Math.sin(k * Math.PI) * .14, z), hand = this.all.Bip01_R_Hand;
+    this.carry = (this.carry || 0) + ((this.now === 'run' ? 1 : 0) - (this.carry || 0)) * Math.min(1, dt * 6); if (height) { const w = G.localToWorld(v1.copy(tip)); tip.y += Math.max(-.3, Math.min(.3, height(w.x, w.z) - G.getWorldPosition(v2).y)); } G.updateMatrixWorld(true);
+    const o = this.carry, grip = v5.set(-.33, 1.12 * this.scale + (stance ? 0 : tip.y * .5), hz), d = v6.copy(grip).sub(tip).normalize(), down = GRIP.clone(); if (o > .01) { const w = G.worldToLocal(V().setFromMatrixPosition(hand.matrixWorld)); grip.lerp(w.add(v1.set(.02, -.07, .02)), o); d.lerp(v1.set(.04, .3, 1).normalize(), o).normalize(); down.set(0, -o, 1 - o); }
+    // Hand space: x along the fingers, y out of the palm, z towards the thumb
+    down.addScaledVector(d, -down.dot(d)).normalize(); const palm = V().crossVectors(d, down); this.staff.quaternion.setFromUnitVectors(v3.set(0, 1, 0), d); this.staff.position.copy(grip).addScaledVector(d, -(1.12 + (.86 - 1.12) * o)); const wrist = V().copy(grip).addScaledVector(down, -.085).addScaledVector(palm, -.03);
+    this.reach('R', 'arm', G.localToWorld(wrist), v3.set(-.5, -.6, -.6).transformDirection(G.matrixWorld).clone()); const q = G.getWorldQuaternion(Q()).multiply(q1.setFromRotationMatrix(m1.makeBasis(down, palm, d))); hand.parent.getWorldQuaternion(q2); hand.quaternion.copy(q2.invert().multiply(q)); hand.updateMatrixWorld(true); this.fist(d.transformDirection(G.matrixWorld).clone());
+  }
+  // Fingers of the right hand closed round a stick; worked out once for each person
+  fist(axis) {
+    const names = [0, 1, 2, 3, 4].flatMap(f => ['', 1, 2].map(j => `Bip01_R_Finger${f}${j}`)).filter(n => this.all[n]); if (!this.closed) { this.closed = {}; for (const n of names) this.turnWorld(this.all[n], q1.setFromAxisAngle(axis, /Finger0/.test(n) ? .25 : n.length === 14 ? .75 : n.endsWith('1') ? 1.15 : .8).clone()); for (const n of names) this.closed[n] = this.all[n].quaternion.clone(); } for (const n of names) this.all[n].quaternion.copy(this.closed[n]);
+  }
+  // Keeps a foot at its place in the street while it carries weight, and sets both on the ground under them: slopes, kerbs, steps. `height(x, z)`: height of the street.
+  plant(height, dt) {
+    const G = this.group; G.updateMatrixWorld(true); const E = G.matrixWorld.elements, x0 = E[12], y0 = E[13], z0 = E[14], F = this.feet ||= ['L', 'R'].map(s => ({ s, foot: this.all[`Bip01_${s}_Foot`], toe: this.all[`Bip01_${s}_Toe0`], x: 0, z: 0, ox: 0, oz: 0, up: 0, held: false, ankle: V(), tip: V() })); let low = 0;
+    if (Math.hypot(x0 - (this.px ?? 1e9), z0 - this.pz) > .6) for (const f of F) { f.held = false; f.ox = f.oz = f.up = 0; } this.px = x0; this.pz = z0;
+    for (const f of F) {
+      f.ankle.setFromMatrixPosition(f.foot.matrixWorld); f.tip.setFromMatrixPosition(f.toe.matrixWorld); const x = f.tip.x, z = f.tip.z, h = f.tip.y - y0; f.rest = Math.min(f.rest ?? 1, Math.max(.01, h)); const down = h < f.rest + (f.held ? .035 : .02);
+      if (down) { if (!f.held) { f.held = true; f.x = x + f.ox; f.z = z + f.oz; } f.ox = f.x - x; f.oz = f.z - z; if (Math.hypot(f.ox, f.oz) > .16) f.held = false; } else f.held = false; if (!f.held) { const k = Math.exp(-dt * 11); f.ox *= k; f.oz *= k; }
+      const g = Math.max(-.35, Math.min(.35, height(x + f.ox, z + f.oz) - y0)); f.up += (g - f.up) * Math.min(1, dt * 18); low = Math.min(low, f.up);
+    }
+    this.low = (this.low || 0) + (low - (this.low || 0)) * Math.min(1, dt * 10); this.root.position.y += this.low * 100; G.updateMatrixWorld(true); const pole = V(0, .1, 1).transformDirection(G.matrixWorld);
+    for (const f of F) { const q = f.foot.getWorldQuaternion(Q()); this.reach(f.s, 'leg', f.ankle.clone().add(v6.set(f.ox, f.up, f.oz)), pole); f.foot.parent.getWorldQuaternion(q2); f.foot.quaternion.copy(q2.invert().multiply(q)); f.foot.updateMatrixWorld(true); }
   }
   turnWorld(b, d) { b.parent.getWorldQuaternion(q2); b.getWorldQuaternion(q3); q3.premultiply(d); b.quaternion.copy(q2.invert().multiply(q3)); b.updateMatrixWorld(true); }
   // Bends an arm or leg so that hand or ankle is at `to`, with the elbow or knee towards `pole` (world directions).

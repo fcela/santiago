@@ -40,7 +40,7 @@ const F = groundFloors([
   // End house on the north side: plain gable towards the small square
   [97230264, 744, -160.9, 11.4, 2.8, ``, { m: 'p', l: '#dad8d1', p: '#dad8d1', t: '#cfcdc7', U: ['w2:.95', 'w3:.8'], at: [[.32, .62], [.3, .5, .66]], base: [1.1, '#8f9499'] }],
   // Rúa do Rosario, the street above: the other fronts of the same row, from west to east; openings from east to west. Its houses have one storey less here, as the street lies two metres higher
-  [97230324, 670.2, -149.4, 7.1, 3, `B.25:1.05 D.55:1#6b5a48 B.82:.9`, { m: 's', k: 'rubble', c: '#8a7a60', U: [], f: '#33302b' }],
+  [97230324, 670.2, -149.4, 7.1, 3, `B.25:1.05 D.55:1#6b5a48 B.82:.9`, { m: 's', k: 'rubble', c: '#7d7568', U: [], f: '#33302b' }],
   [97230336, 677.4, -151, 7.6, 3, `B.2:1.15 B.52:1 D.84:.95#dcdcd8`, { ...white, c: '#a79d8f', U: ['w3:1.05'], at: [[.2, .52, .84]], apron: 1, base: [.8, '#a0968a', GRAN] }],
   [97230342, 684.2, -152.4, 6.2, 3, `D.18:1${WHITE} B.55:.75 B.85:.7`, { ...white, c: '#a79d8f', U: ['w2:1.05'], at: [[.32, .78]], f: '#7a4034', base: [.8, '#a0968a', 'rubble'] }],
   [97230249, 690.2, -153.7, 6.2, 3, `D.3:1.05#26332f D.72:1.05#26332f`, { m: 'p', l: '#e6e0d4', p: '#e6e0d4', U: ['w2:.95'], at: [[.3, .72]], f: '#6b6259', apron: 1 }],

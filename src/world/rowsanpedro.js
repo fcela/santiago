@@ -1,13 +1,22 @@
 // Upper half of Rúa de San Pedro, from no. 60 or so to the cross at the top: ground floors and corrected floors above from a drive of 11 September 2024 on Mapillary. Rows as in groundfloor.js.
 import { drawGroundFloors, groundFloors } from './groundfloor.js';
 import { planTerrace } from './terrace.js';
-const WHITE = '#e9e8e3', BLACK = '#1d2022', GREEN = '#1f4a3a', NAVY = '#26344f', BLUE = '#34556b', BROWN = '#5a3a2a', MAROON = '#6b2428', PALE = '#d9d8cf', STONE = '#a29379', LIGHT = '#bdb7aa', CREAM = '#ddd2b2', W = '#e4e2da';
+const GRAN = 'ashlar', WHITE = '#e9e8e3', BLACK = '#1d2022', GREEN = '#1f4a3a', NAVY = '#26344f', BLUE = '#34556b', BROWN = '#5a3a2a', MAROON = '#6b2428', PALE = '#d9d8cf', STONE = '#a29379', LIGHT = '#bdb7aa', CREAM = '#ddd2b2', W = '#e4e2da';
 const white = { m: 'p', l: W, p: W };
 const F = groundFloors([
   // North side, from west to east
-  [97225169, 669.7, -89.8, 4.2, 2.9, `S.3:1.5${WHITE} D.76:1${PALE}`, { U: ['br:1'] }],
-  [97225183, 674.3, -90.6, 5, 2.9, `D.16:.95#4b4f50 D.6:.95#4b4f50`, white],
-  [97225168, 680.6, -91.7, 7.8, 2.9, `D.2:1.05#4b4f50`, { ...white, U: ['r3:.9', 'r3:.9'] }],
+  // From no. 51 to no. 71; the pictures of 2024 are recorded here about 5 m too far west, so the order comes from sharper ones of 2016 and 2017
+  [97225218, 626, -82, 4.5, 2.9, `S.36:1.35#8a9ab0 D.79:.95#2a2f36`, { ...white, t: '#8c93a0', U: ['w2:.95', 'w2:.95'], at: [[.36, .8], [.36, .8]], base: [.85, '#8c93a0'] }],
+  [97225205, 629.6, -82.6, 2.9, 2.9, ``, { ...white, h: 7.8, U: ['0', '0'], base: [.85, '#8c93a0'] }],
+  [97225179, 634.6, -83.6, 7.3, 2.9, `D.3:1.2#2a2422 D.68:1.2#2a2422`, { ...white, t: '#8c93a0', U: ['w2:1.05', 'w2:1.05'], at: [[.34, .72], [.34, .72]], w: [[.2, .5, 2.45, '#5e1f2c', .7], [.5, .82, 2.45, '#5e1f2c', .7]], base: [.85, '#8c93a0'] }],
+  [97225216, 640.2, -84.6, 3.9, 2.9, `D.24:.95${PALE} W.7:1.2${WHITE}`, { m: 's', c: '#a8997c', U: ['w2:.95', 'w2:.9'], f: WHITE }],
+  [97225192, 645.7, -85.6, 7.3, 3, `D.15:1.1${BLACK} W.5:1.15#20382f D.83:1.1#20382f`, { m: 'p', l: W, p: W, U: ['r3:1.15', 'b3:1.05'], B: [1], f: '#23282c', base: [.7, STONE, GRAN] }],
+  [97225188, 651.7, -86.7, 4.8, 3, `D.27:1.3#25262a B.72:1.2`, { m: 's', c: '#8b8272', U: ['r2:1.15', 'r2:1.15'], f: '#2b3a36', w: [[.04, .98, 2.6, '#b9b5a8', 1]] }],
+  [97225165, 657.8, -87.8, 7.7, 3, `S.24:2.7${BLACK} D.6:1#4b535e D.85:1.05#2a2f36`, { ...white, t: '#b4b7ba', U: ['r2:1', 'r2:1'], at: [[.26, .78], [.26, .78]], f: '#23282c', base: [.9, '#8c93a0'] }],
+  [97225224, 664.6, -89, 6.2, 2.7, `D.16:1#1f5a34 B.52:1.3 B.84:.85`, { ...white, h: 5.7, t: W, U: ['w3:.85'], at: [[.18, .52, .84]], f: '#5b5248', base: [.8, '#8c93a0'] }],
+  [97225169, 669.7, -89.8, 4.2, 2.8, `D.24:1.05#2a2c2c B.7:1.05`, { m: 's', c: '#a8946c', U: ['w2:.9'], f: '#3f5f66' }],
+  [97225183, 674.3, -90.6, 5, 2.9, `d.3:1.45${WHITE} D.78:1${PALE}`, { m: 's', c: '#9c8c74', U: ['r2:1.05', '0'], at: [[.32, .8], []], f: WHITE, y: [[.02, .98, 1, 1, WHITE, .12]], w: [[0, 1, 5.75, '#6b4a3c', .55]] }],
+  [97225168, 680.6, -91.7, 7.8, 2.9, `D.14:.95#8b8f8c D.44:1.05#2c2f30 D.74:1.4#4b4f50`, { ...white, t: W, U: ['r3:.9', 'r3:.9'], f: '#33383a' }],
   [97225190, 686.2, -93.1, 4.6, 2.9, `S.3:1.3${BLACK} D.76:1.05${BLACK}`, { U: ['r2:1', 'r2:1'] }],
   [97225189, 690.1, -94, 3.4, 2.9, `D.3:1${BLACK} D.74:.95${BROWN}`],
   [1235846202, 695.6, -95.4, 8, 3, `G.36:2.7#243b33 D.84:1.1${BLACK}`, { apron: 1, ...white, U: ['w3:1', 'w3:1'] }],
@@ -57,8 +66,17 @@ const F = groundFloors([
   [98959376, 699.4, -88.7, 3.9, 3, `D.28:1.05${GREEN} W.74:1.1${GREEN}`],
   [98959361, 693.3, -87.2, 8.8, 3.2, `W.12:1${BLACK} S.4:1.5${WHITE} D.62:1.15${WHITE} D.87:1.2${BLACK}`],
   [98959431, 684.9, -85.4, 8.5, 3.2, `D.14:1.1${BLACK} D.38:1.1${BLACK} D.62:1.1${GREEN} R.86:1.6#b79a5a`, { m: 's', U: ['r4:1', '0'], B: [0], y: [[.02, .98, 1, 1, WHITE, .6]] }],
-  [98959351, 676.8, -83.6, 8, 3.1, `D.14:1.1${BROWN} S.45:1.7${BLACK} D.84:1.2${MAROON}`, { l: W, U: ['wbw:1'] }],
-  [98959364, 669.8, -82.6, 6, 3, `D.33:1.3${BLACK} G.84:1.6${BLACK}`, { m: 'p', p: W, l: W, U: ['r2:1', '0'], y: [[.02, .98, 1, 1, WHITE, .6]] }]
+  [98959351, 676.8, -83.6, 8, 3.1, `D.14:1.1${BROWN} S.45:1.7${BLACK} D.84:1.2${MAROON}`, { m: 'p', p: W, k: GRAN, U: ['wwb:1.05', '0'], y: [[.02, .98, 1, 1, WHITE, .75]], a: [[0, 1, 2.9, 3.1, STONE, GRAN]], base: [.7, STONE, GRAN] }],
+  [98959364, 669.8, -82.6, 6, 3, `D.33:1.3${BLACK} R.82:1.7${BLACK}`, { ...white, t: W, h: 6.6, U: ['r2:1.05'], at: [[.24, .76]], f: '#2a2320' }],
+  [98959501, 664.5, -81.3, 4.9, 3.1, `D.12:.8${MAROON} D.35:.85${MAROON} S.6:1.05${MAROON} D.86:1.15#3a2420`, { m: 's', c: '#94836b', U: ['b3:.95'], at: [[.17, .5, .83]], B: [0] }],
+  [97262896, 658.2, -79.7, 8.1, 3.1, `B.17:1.7 D.5:1.35#4a2c24 D.82:1.3#3f78a8`, { m: 's', c: '#8d7f6a', U: ['b3:1.05', '0'], y: [[.02, .98, 1, 1, WHITE, .6]] }],
+  [97262952, 652, -78.2, 4.5, 3, `D.24:1#1d2022 S.66:1.7#1d2022`, { m: 's', c: '#93846d', U: ['w2:.95', 'w2:.95'], at: [[.27, .72], [.27, .72]], f: '#3c505c', n: [[.42, .97, 2.6, 3.1, '#25282a']] }],
+  [97262960, 647.2, -77, 5.6, 3, `D.3:1.05${WHITE} D.76:1.2#6f7f78`, { m: 'p', l: W, p: W, U: ['w2:1', 'b2:1.05'], B: [1], base: [.6, '#a3a59f'] }],
+  [97262877, 642.3, -75.8, 4.4, 2.5, `W.3:1.05${WHITE} D.72:1${PALE}`, { ...white, t: W, U: ['w2:.75'], at: [[.38, .62]], f: WHITE, base: [.7, STONE, GRAN] }]
 ], STONE);
-export const planRowSanPedro = W => planTerrace(W, F.T);
+export function planRowSanPedro(W) {
+  planTerrace(W, F.T);
+  // The height survey gives two trees on the north pavement; the pictures of 2016 and 2024 show none
+  W.trees = W.trees.filter(t => Math.hypot(t[0] - 643, t[1] + 85) > 1.5 && Math.hypot(t[0] - 661, t[1] + 88) > 1.5);
+}
 export const rowSanPedro = (B, K, W, c) => drawGroundFloors(B, K, W, c, F);

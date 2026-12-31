@@ -1,4 +1,5 @@
 // The ground: 120 m tiles. Around the player each tile has painted maps of its surfaces; far tiles use one map of the whole area.
+import { GARDENS } from './praza.js';
 import { square as sanPedroSquare } from './sanpedro.js';
 import { belvisCobbles } from './rowbelvis.js';
 import { trompasPavement, trompasRoad } from './rowtrompas.js';
@@ -72,6 +73,7 @@ export class Ground {
       line(r.p, r.w, old && !CAR.test(r.k) ? surf(r.s, 'slab') === 'sett' ? 'sett' : 'slab' : surf(r.s, /path|track/.test(r.k) ? 'gravel' : /footway|pedestrian|steps/.test(r.k) ? 'paver' : 'asphalt'));
     }
     for (const a of W.areas) if (a.k === 'square') fill(a.r, /Obradoiro/.test(a.n) ? 'flag' : surf(a.s, oldTown(a.r[0][0], a.r[0][1]) ? 'slab' : 'paver'));
+    for (const p of GARDENS) fill([p.flat()], 'grass');
     fill([sanPedroSquare], 'sett'); fill([belvisCobbles], 'sett'); fill([trompasRoad], 'concrete'); fill([trompasPavement], 'slab'); fill([ensinanzaCorner], 'slab'); line(arzuaPavement, 4.4, 'slab'); line([502, -606, 505, -619, 507.5, -624, 516, -626], 4, 'slab'); line(arzuaRoad, 5.7, 'concrete'); for (const [p, w] of lugoGrass) line(p, w, 'grass');
     for (const p of [[-34, 13, 26, 5], [-12, -40, -5, 66], [8, -42, 16, 62], [-36, -30, 28, -38], [-30, 60, 30, 54]]) line(p, 2.6, 'slab'); // granite strips across the square
     return jobs;
@@ -80,7 +82,7 @@ export class Ground {
   green(x, z) { const i = Math.floor((x - this.W.bounds.x0) / 2), j = Math.floor((z - this.W.bounds.z0) / 2); return i >= 0 && j >= 0 && i < this.maskW && this.mask[j * this.maskW + i] > 0 && !this.W.blocked(x, z) && this.W.way(x, z) > .6; }
   geometry(a, b, step) {
     const W = this.W, T = W.terrain, x0 = W.bounds.x0 + a * TILE, z0 = W.bounds.z0 + b * TILE; let n = TILE / T.step / step, N = n + 1; const P = [], Q = [], I = [], h = (i, j) => W.heights[Math.min(T.nz - 1, Math.max(0, j)) * T.nx + Math.min(T.nx - 1, Math.max(0, i))];
-    if (step === 1 && W.cuts.some(({ b: q }) => q[0] < x0 + TILE && q[2] > x0 && q[1] < z0 + TILE && q[3] > z0)) { const e = T.step / 4; n *= 4; N = n + 1; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = x0 + i * e, z = z0 + j * e; P.push(i * e, W.ground(x, z), j * e); const v = new THREE.Vector3(W.ground(x - e, z) - W.ground(x + e, z), 2 * e, W.ground(x, z - e) - W.ground(x, z + e)).normalize(); Q.push(v.x, v.y, v.z); } } // a finer mesh where a street has an exact profile
+    const cut = step === 1 ? W.cuts.filter(({ b: q }) => q[0] < x0 + TILE && q[2] > x0 && q[1] < z0 + TILE && q[3] > z0) : []; if (cut.length) { const k = Math.max(...cut.map(c => c.fine || 4)), e = T.step / k; n *= k; N = n + 1; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = x0 + i * e, z = z0 + j * e; P.push(i * e, W.ground(x, z), j * e); const v = new THREE.Vector3(W.ground(x - e, z) - W.ground(x + e, z), 2 * e, W.ground(x, z - e) - W.ground(x, z + e)).normalize(); Q.push(v.x, v.y, v.z); } } // a finer mesh where a street has an exact profile
     else for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const g = a * TILE / T.step + i * step, k = b * TILE / T.step + j * step; P.push(i * step * T.step, h(g, k), j * step * T.step); const v = new THREE.Vector3(h(g - 1, k) - h(g + 1, k), 2 * T.step, h(g, k - 1) - h(g, k + 1)).normalize(); Q.push(v.x, v.y, v.z); }
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * N + i; I.push(k, k + N, k + 1, k + 1, k + N, k + N + 1); }
     const edge = []; for (let i = 0; i <= n; i++) edge.push(i); for (let j = 1; j <= n; j++) edge.push(j * N + n); for (let i = n - 1; i >= 0; i--) edge.push(n * N + i); for (let j = n - 1; j >= 0; j--) edge.push(j * N); const s = P.length / 3; for (const e of edge) { P.push(P[e * 3], P[e * 3 + 1] - 4, P[e * 3 + 2]); Q.push(Q[e * 3], Q[e * 3 + 1], Q[e * 3 + 2]); } for (let i = 0; i < edge.length - 1; i++) I.push(edge[i], edge[i + 1], s + i, edge[i + 1], s + i + 1, s + i);

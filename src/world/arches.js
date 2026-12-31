@@ -1,0 +1,51 @@
+// Arcades of Rúa do Vilar, west side, read house by house from panoramas of 15 October 2026 on Mapillary.
+//   id: { p, m, k, g, a, u, b, wood }
+// p: piers from left to right as seen from the street, q square or r round, with their width in metres; the arches share the rest of the front equally.
+// m: 1 for a moulded arch, 0 for plain wedge stones; k: 1 for keystones; g: height of the floor above; a: greatest height of the curve; wood: 1 for a ceiling of boards.
+// b: openings of the wall behind, "type.position:width#colour" (S shop window, D door, O dark opening, B small barred window); u: number of small windows above them.
+import * as THREE from 'three/webgpu';
+const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, DARK = lin('#17181a'), IRON = lin('#1f2122');
+export const PORCH = {
+  193319748: { p: 'q.75 q.6', m: 1, g: 5.4, a: 2.1, u: 2, b: 'S.42:2#3a2a22 D.76:1#2b1f1a' },
+  537825433: { p: 'q.8 r.5 q.35', b: 'S.32:1.4#1c2b26 O.55:.85 D.8:1.1#1f3029' },
+  537825434: { p: 'q.55 q.5 q.5 q.5', m: 1, k: 1, u: 3, b: 'D.09:.95#2a2320 S.35:1.6#d8d6cc S.65:1.5#1f5a3a D.9:.95#2a2320' },
+  193319766: { p: 'q.6 q.5 q.5 q.6', m: 1, k: 1, u: 4, b: 'S.13:1.3#d8d6cc D.29:.9#1f4a35 O.47:1.2 S.66:1.3#1f4a35 S.86:1.2#d8d6cc' },
+  193319771: { p: 'q.6 q.55 q.6', m: 1, k: 1, u: 3, b: 'O.2:1.1 S.5:1.6#8a8a80 S.81:1.2#8a8a80' },
+  193319739: { p: 'q.5 q.5 q.5', m: 1, k: 1, b: 'S.28:1.6#2a2420 S.72:1.6#2a2420' },
+  193319747: { p: 'q1 q.75 q.6', u: 2, b: 'S.32:1.7#1d1d1d D.72:1.1#26343c' },
+  1234133313: { p: 'q.9 r.58 r.58 q1.6 r.58 r.58 q.5', m: 1, wood: 1, b: 'D.09:1.3#2a1c16 O.26:1.4 B.5:.75 B.6:.75 D.74:1.5#5a2a2c D.91:1.2#6a3a2a' },
+  193319741: { p: 'q.9 r.65 q.5', m: 1, b: 'D.24:1#1a1a1a S.5:1.3#2a2a2a S.79:1.3#2a2a2a' },
+  1234133322: { p: 'q.8 q.8', a: 1.25, b: 'D.18:.9#2a1c16 O.4:1 S.7:1.6#2a2320' },
+  193319738: { p: 'q.55 q.6 q.6', m: 1, k: 1, b: 'S.15:1.1#2a2320 S.39:1.2#2a2320 D.64:1.1#1a1a1a D.87:1#2a1c16' },
+  193319729: { p: 'q.6 q.6 q.6 q.6 q.6 q.6 q.6', m: 1, k: 1 }, // behind scaffolding in the pictures: the arches show through the net, the wall behind does not
+  193321793: { p: 'q.6 r.5 q.6', m: 1, k: 1, b: 'O.2:1.05 S.62:2#101010' },
+  193321791: { p: 'q.6 r.5 q.6', m: 1, k: 1, b: 'S.24:1.2#1a1712 S.47:1.2#1a1712 D.76:1.05#1a1712' },
+  193321792: { p: 'q.6 q.5', a: 1.35, b: 'S.38:1.6#8a6a30 D.77:.95#1a1712' },
+  193321788: { p: 'q.5 r.58 r.58 q1', m: 1, b: 'D.18:1#1a1f22 D.52:1.2#1a1f22 D.82:1#2a2320' },
+  193321801: { p: 'q.9 q.6', a: 1.35, b: 'S.37:1.3#8a8070 S.66:1.3#8a8070' },
+};
+// Piers and arches along a front of length L: [[from, to, 'q' or 'r'] …] and [[from, width] …]
+export function layout(L, S) { const T = S.p.split(' ').map(t => [t[0], +t.slice(1)]), w = (L - T.reduce((s, t) => s + t[1], 0)) / (T.length - 1), piers = [], open = []; let u = 0; for (const [i, [k, d]] of T.entries()) { piers.push([u, u + d, k]); u += d; if (i < T.length - 1) { open.push([u, w]); u += w; } } return { piers, open, w }; }
+export const openings = (L, S) => (S.b || '').split(' ').filter(Boolean).map(t => { const [, k, at, w, c] = /^(\w)(\.\d+):([\d.]+)(#\w+)?$/.exec(t), wide = Math.min(+w, L - .4), u = Math.max(.2, Math.min(L - wide - .2, +at * L - wide / 2)); return { k, u, w: wide, v: k === 'B' ? 1.5 : .04, h: k === 'B' ? .85 : 2.6, c: c && lin(c) }; }).concat(Array.from({ length: S.u || 0 }, (_, i) => ({ k: 'U', u: L * (i + .5) / S.u - .42, w: .84, v: 2.98, h: S.g ? 1.3 : .74 })));
+// Street side of the arcade: piers, columns, arches with their mouldings. `wall` is the wall builder of houses.js.
+export function porch(f, L, G, S, c, wall) {
+  const { piers, open, w } = layout(L, S), top = G - (S.k ? .42 : .34), arch = Math.min(w / 2, S.a || 1.6), spring = top - arch, D = .6;
+  wall(f, 'ashlar', 0, L, spring, G, open.map(([u]) => ({ u, v: spring, w, h: arch + .001, arch })), c, { depth: D });
+  for (const [i, [a, b, k]] of piers.entries()) {
+    const m = (a + b) / 2, r = (b - a) / 2;
+    if (k === 'r') { f.box('ashlar', m - r * 1.12, -.6, -.3 - r * 1.12, m + r * 1.12, .16, -.3 + r * 1.12, c, 'b'); f.lathe('ashlar', [[r * 1.1, .16], [r * 1.14, .23], [r * 1.05, .3], [r * .9, .36], [r * .88, .5], [r * .8, spring - .42], [r * .9, spring - .4], [r * .9, spring - .35], [r * .8, spring - .33], [r * .84, spring - .24], [r * 1.12, spring - .13]], m, 0, -.3, 16, c); f.box('trim', a - .09, spring - .13, -.68, b + .09, spring, .08, c, ''); continue; }
+    f.box('ashlar', a, -.6, -D, b, spring, 0, c, 'b'); const p = i ? a - .05 : 0, q = i < piers.length - 1 ? b + .05 : L;
+    f.box('trim', p, spring - .2, -D - .03, q, spring - .09, .05, c, ''); f.box('trim', p - (i ? .05 : 0), spring - .09, -D - .06, q + (i < piers.length - 1 ? .05 : 0), spring, .1, c, ''); f.box('trim', p, -.6, -D - .03, q, .62, .055, c, ''); if (S.m && b - a < .9) f.box('trim', a + .12, .78, 0, b - .12, spring - .34, .02, c, '');
+  }
+  for (const [u] of open) {
+    const m = u + w / 2, N = 20, P = (r, k, o) => { const t = Math.PI * k / N; return f.p(m - Math.cos(t) * (w / 2 + r), spring + Math.sin(t) * (arch + r), o); };
+    const band = (r0, r1, o) => { for (let k = 0; k < N; k++) { f.B.quad('trim', P(r0, k, o), P(r0, k + 1, o), P(r1, k + 1, o), P(r1, k, o), k * .2, 0, k * .2 + .2, r1 - r0, c, f.n); const t = Math.PI * (k + .5) / N, n = f.t.map((x, j) => -x * Math.cos(t) + (j === 1 ? Math.sin(t) : 0)); f.B.quad('trim', P(r1, k, o), P(r1, k + 1, o), P(r1, k + 1, 0), P(r1, k, 0), k * .2, 0, k * .2 + .2, o, c, n); } };
+    if (S.m) { band(0, .1, .035); band(.1, .2, .065); band(.2, .29, .1); } else band(0, .36, .012);
+    if (S.k) { const q = .13; f.box('trim', m - q, top - .06, -.1, m + q, G - .04, .17, c, ''); f.box('trim', m - q - .05, G - .1, -.05, m + q + .05, G - .02, .2, c, ''); }
+  }
+}
+// Barred or plain dark openings and the small windows with a rail in the wall behind the arches
+export function behind(q, h) {
+  if (h.k === 'O' || h.k === 'B') q.rect('paint', h.u, h.v, h.u + h.w, h.v + h.h, -.18, DARK);
+  if (h.k === 'B') for (let u = h.u + .08; u < h.u + h.w; u += .12) q.box('iron', u - .01, h.v, -.06, u + .01, h.v + h.h, -.04, IRON, '');
+}

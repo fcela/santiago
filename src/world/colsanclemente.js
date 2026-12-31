@@ -1,12 +1,38 @@
 // Colexio de San Clemente (1602), front on the Alameda, from street pictures of 2015 and 2016 on Mapillary: long wall of squared granite with barred windows below and tall white ones above,
-// and in the middle a portal of two storeys with paired fluted columns, a pediment and finials with balls.
+// and in the middle a portal of two storeys with paired fluted columns, a pediment and finials with balls. The other outer sides are white plaster: the east side from the same street pictures,
+// the west side from an aerial photograph of 2009 on Wikimedia Commons, the wings and the recess to the north from photographs of 2013 on archiweb.cz.
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { level, on } from './chapels.js';
 import { random, sash, surround, wall } from './houses.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, ID = 1436074, E = [[-120.9, 337.1], [-62.2, 329.3]], EAVE = 9.2, WALL = lin('#a5967b'), WHITE = lin('#ecebe6'), IRON = lin('#1f2122'), WOOD = lin('#4a3628');
-export function planColClemente(W) { const b = W.buildings.find(b => b.id === ID); if (!b) return; const s = b.skip, t = on(E); b.h = level(W, E) + EAVE - b.y; b.skip = (...a) => t(...a) || !!s?.(...a); b.fit = b.done = 1; }
+// White sides: ends, positions of the windows as metres from the left end, then the rows as [height of the sill below the eave, height, width]; g is the row beside the ground.
+const every = (n, L) => Array.from({ length: n }, (_, i) => L * (i + .5) / n), HIGH = [3.75, 2.55, 1.15], MID = [6.7, 1.75, 1.05], TOP = [3, 1.75, 1.05], LOW = [10.3, 1.7, 1];
+const REST = [
+  [[-62.2, 329.3], [-71.4, 261.9], every(15, 68), [HIGH, [8.35, 2.75, 1.2]], 1],
+  [[-129.8, 269.8], [-120.9, 337.1], [2.4, 7, 11.5, 16, 20.5, 25, 29.5, 34.7, 38.6, 43, 46, 49, 52, 55.7, 59.8, 62.2, 65.3], [[2.9, 1.6, 1.1], [7, 2, 1.1, 2]], 2],
+  [[-71.4, 261.9], [-84.8, 263.7], every(3, 13.5), [TOP, MID, LOW]],
+  [[-84.8, 263.7], [-83.6, 272.7], every(2, 9.1), [TOP, MID]],
+  [[-83.6, 272.7], [-116.7, 277.2], [2, 6.4, 9.4, 15.2, 18.2, 24, 27, 31.4], [TOP, MID, [10.6, 2, 1.1, 2]]],
+  [[-116.7, 277.2], [-117.9, 268.2], every(2, 9.1), [TOP, MID]],
+  [[-117.9, 268.2], [-129.8, 269.8], every(3, 12), [TOP, MID, LOW]],
+];
+export function planColClemente(W) { const b = W.buildings.find(b => b.id === ID); if (!b) return; const s = b.skip, t = [E, ...REST.map(q => [q[0], q[1]])].map(on); b.h = level(W, E) + EAVE - b.y; b.skip = (...a) => t.some(q => q(...a)) || !!s?.(...a); b.fit = b.done = 1; }
+function white(B, W, c, eave) {
+  const PLASTER = lin('#e9e8e4'), R = random(1602);
+  for (const [a, b, at, rows, foot] of REST) {
+    const y = W.ground(...[0, 1].map(i => (a[i] + b[i]) / 2)), f = Frame.wall(B, ...a, ...b, y), L = f.length, T = eave - y, g = u => { const p = f.p(u, 0, .7); return W.ground(p[0], p[2]) - y; }, low = Math.min(g(.5), g(L - .5)) - 1, holes = [];
+    for (const [sill, h, w, step] of rows) at.forEach((u, i) => { const v = T - sill; if (step && i % step || v < g(u) + .45) return; holes.push({ u: u - w / 2, w, v, h }); });
+    wall(f, 'plaster', 0, L, low, T, holes, PLASTER, { depth: .22 });
+    for (const h of holes) { sash(f, h, WHITE, R, { rows: h.h > 2 ? 4 : 3, back: .14 }); surround(f, h, c, .2, .03, false); f.box('trim', h.u - .2, h.v - (foot ? .7 : .22), 0, h.u + h.w + .2, h.v, .03, c); }
+    // Granite foot in level lengths that step with the street, then the corner stones and the eave
+    if (foot === 1) for (let u = 0; u < L; u += 8.5) { const e = Math.min(L, u + 8.5); f.box('ashlar', u, low, 0, e, Math.max(g(u + .1), g(e - .1)) + 1.05, .09, c); }
+    for (let v = low, i = 0; v < T - .4; v += .42, i++) for (const s of [0, 1]) { const k = i % 2 ? .42 : .68; f.box('trim', s ? L - k : 0, v, 0, s ? L : k, v + .42, .02, c); }
+    f.mould('trim', [[.03, -.3], [.1, -.2], [.26, -.06], [.3, 0], [0, .02]], 0, L, T, c);
+  }
+}
 export function colClemente(B, K, W, c) {
+  white(B, W, c, level(W, E) + EAVE);
   const y = level(W, E), f = Frame.wall(B, ...E[0], ...E[1], y), L = f.length, m = L / 2, R = random(ID); K.c = c;
   // Six bays on each side of the portal
   const at = [...[0, 1, 2, 3, 4, 5].map(i => 2.6 + i * 4.35), ...[0, 1, 2, 3, 4, 5].map(i => L - 2.6 - i * 4.35)], low = at.map(u => ({ u: u - .55, w: 1.1, v: 1.75, h: 1.75 })), high = at.map(u => ({ u: u - .62, w: 1.24, v: 5.15, h: 2.9 }));

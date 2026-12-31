@@ -7,7 +7,7 @@ export async function loadSurfaces(size = 1024) {
   const array = async (kind, srgb) => {
     const data = new Uint8Array(size * size * 4 * SURFACES.length);
     await Promise.all(SURFACES.map(async (n, i) => { const r = await fetch(`./tex/${n}_${kind}.webp`); if (!r.ok) throw new Error('missing surface ' + n); const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(size, size).getContext('2d', { willReadFrequently: true }); c.drawImage(b, 0, 0, size, size); data.set(c.getImageData(0, 0, size, size).data, i * size * size * 4); }));
-    const t = new THREE.DataArrayTexture(data, size, size, SURFACES.length); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
+    const t = new THREE.DataArrayTexture(data, size, size, SURFACES.length); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 16; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
   };
   const [c, n] = await Promise.all([array('c', true), array('n')]); return Object.fromEntries(SURFACES.map((k, i) => [k, { c: { map: c, layer: i }, n: { map: n, layer: i } }]));
 }

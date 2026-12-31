@@ -1,8 +1,9 @@
-// Rúa das Hortas, from street panoramas of January 2017 on Mapillary: nos. 1 to 31 on the south side, nos. 12 to 48 on the north side.
+// Rúa das Hortas, from street panoramas of January 2017 on Mapillary: the south side as far as the fourth house beyond the Ruela de San Clemente, the north side as far as the long white house opposite, and the walls of the lane.
 // Format of the tables in terrace.js; a height of 0 keeps the eave that the map of the city gives.
 import { planTerrace, terrace } from './terrace.js';
 const STONE = '#8d8475', WHITE = '#e0dfda', TEAL = '#2c6152';
 const under = (at, w, v0, v1, m = '#a39a8a') => at.map(c => [c - w / 2, c + w / 2, v0, v1, m, 'ashlar']), band = v => [0, 1, v, v + .2, '#a39a8a', 'ashlar'];
+const CORNER = 543776205, REAR = 5437762051, SPLIT = [[-212.55, 35.73], [-218.22, 38.07]];
 const T = {
   // South side, from Praza do Obradoiro down
   543776184: [-112, -11.65, 0, WHITE, { g: 2.9, G: 'D.2:1#3a2f27 W.5:1 D.8:1#3a2f27', U: ['w3:.95', 'w3:.95', '0'], t: 's', y: [[.03, .97, 2, 2, '#e6e5e0', .55]], a: under([.167, .5, .833], .17, 3, 3.75) }],
@@ -22,6 +23,14 @@ const T = {
   543776196: [-189.95, 17.15, 0, WHITE, { g: 2.9, G: 'D.13:1#dadbd6 W.38:.95 D.63:1#55504a W.88:.95', U: ['r3:.95', 'r3:.95'], t: 's', a: under([.167, .5, .833], .15, 5.65, 5.85), p: [.8, '#a3a8ad'] }],
   543776199: [-195.4, 19.45, 0, '#ddd8c9', { g: 2.9, G: 'W.27:.9 W.73:.9', U: ['r2:.9', 'r2:.9'], t: '#cfc9b8', f: '#6d5b48' }],
   543776193: [-199.55, 21.2, 0, '#958c7e', { g: 3, m: 'ashlar', G: 'B.3:1.15 D.75:1.1#2f2a26', U: ['r2:1', 'r2:1'], t: 's', f: '#2c2b29' }],
+  543776202: [[-212.7, 26.7, 0, WHITE, { g: 2.9, G: 'D.2:1.05#4a2420 B.58:1.05', U: ['w2:1', 'w2:1'], at: [[.2, .58], [.2, .58]], t: 's', a: [...under([.2, .58], .27, 2.8, 3.85, '#857562'), [0, 1, 5.75, 5.85, '#6d6a62']], p: [.35, '#77736a'] }], [-213.45, 30.7, 0, WHITE, { G: '', U: ['0', '0'] }], [-211, 36.5, 0, WHITE, { G: '', U: ['0', '0'] }]],
+  543776200: [-203.1, 22.7, 0, '#93836f', { g: 2.8, m: 'ashlar', G: 'B.28:.8 D.72:1#2a2521', U: ['w2:.85'], t: 's' }],
+  543776201: [[-207.6, 24.5, 0, WHITE, { g: 2.75, G: 'L.17:.9 D.54:1.25#231d1a', U: ['b2:1'], at: [[.17, .54]], t: 's', f: '#2c3640', a: [[.86, 1, 0, 5.8, '#8c7b64', 'ashlar'], [0, .86, 2.75, 2.92, '#8c7b64', 'ashlar'], [0, .86, 0, .4, '#7d705d', 'ashlar']], s: 1 }], [-208, 44.2, 0, WHITE, { g: 2.7, G: 'D.72:.8#2e2925', U: ['w1:.9', '0'], at: [[.75]], t: 's', a: under([.75], .16, 2.75, 3.6, '#857562') }]],
+  543776205: [[-218.9, 28.4, 8.3, WHITE, { g: 2.9, G: 'B.43:1.45 D.84:.95#2a2320', U: ['w2:1.05', 'w2:.9'], at: [[.47, .84], [.47, .84]], t: 's', f: '#26282a', a: [...under([.47, .84], .19, 2.75, 3.7, '#857562'), ...under([.47, .84], .17, 5.6, 6.35, '#857562'), [0, .05, 0, 8.2, '#857562', 'ashlar']] }], [-214.3, 31.5, 0, WHITE, { G: '', U: ['0', '0'], a: [[.94, 1, 0, 8.2, '#857562', 'ashlar'], [.76, .9, 2.5, 3.3, '#8d7c66', 'ashlar']] }]],
+  [REAR]: [[-210.8, 39.9, 0, WHITE, { G: '', U: [] }], [-212, 45.2, 0, WHITE, { G: '', U: [] }], [-216.6, 42.2, 0, WHITE, { G: '', U: [] }]],
+  201205498: [-224.2, 30.8, 5.9, WHITE, { g: 2.8, G: 'D.2:1#2c2620 W.68:1', U: ['w2:.9'], at: [[.25, .72]], t: 's', f: '#4a4039', a: [band(2.75)], s: 1 }],
+  543776207: [-229.1, 32.9, 5.8, WHITE, { g: 2.8, G: 'D.25:1.1#3a2c24 D.72:1.1#4a372a', U: ['r2:1.05'], t: 's', a: [band(2.75), [0, .07, 0, 5.7, '#958a79', 'ashlar'], [.93, 1, 0, 5.7, '#958a79', 'ashlar']] }],
+  543776208: [-233.8, 34.7, 5.8, '#a1947f', { g: 2.8, m: 'ashlar', G: 'D.25:1.1#4a372a D.72:1.1#4a372a', U: ['r2:1.15'], t: 's', a: [[0, 1, 2.55, 3.05, WHITE]] }],
   // North side
   542929729: [-116.45, -20.65, 0, '#bbb5a6', { g: 2.9, G: 'D.2#3a332c W.5:.95 W.8:.95', U: ['w3:.95', 'r3:.95', 'w3:.95'], t: 's' }],
   1162794636: [-123.25, -17.75, 0, '#8b8271', { g: 3.1, m: 'ashlar', G: 'd.2:1.4#2a3032 O.53:1.35 d.84:1.4#2a3032', U: ['wbw:1.1', 'w3:1'], t: 's' }],
@@ -42,5 +51,18 @@ const T = {
   1162794651: [-206.05, 16.75, 0, '#99907f', { g: 3, m: 'ashlar', G: 'd.2:.95#e6e6e1 G.68:2.2#20282c', U: ['w2:1.1', 'r2:1'], at: [[.27, .72], [.27, .72]], t: 's' }],
   1162794652: [-210.25, 18.45, 0, '#877b68', { g: 2.8, m: 'ashlar', G: 'D.25:.85#e2e2dd B.73:.8', U: ['w2:.8', 'w2:.75'], t: 's' }],
   1162794653: [-214.25, 20, 0, '#dfd0c8', { g: 2.9, gc: '#dab8af', G: 'B.32:1.5 D.8:1.05#e4e4e0', U: ['r2:1.15', '0'], at: [[.32, .8]], t: 's', y: [[.03, .97, 1, 1, '#e8e7e2', .55]] }],
+  1162794654: [-219.2, 22.4, 0, '#dddfd8', { g: 2.9, G: 'R.27:1.05#6f8791 D.77:.95#4a221d', U: ['w2:.95', 'w2:.95'], at: [[.27, .75], [.27, .75]], t: 's', p: [.55, '#8a8070'], s: 1 }],
+  1162794655: [-222.9, 24.2, 5.9, '#75685a', { g: 2.8, m: 'ashlar', G: 'B.28:.8 D.76:1#2b2a27', U: ['w2:.85'], at: [[.28, .74]], t: 's', f: '#7a4330' }],
+  1162794656: [-228.6, 25.8, 5.9, '#e3e3de', { g: 2.8, G: 'B.2:.95 B.52:1.05 D.86:1#3f5f78', U: ['rbr:1'], at: [[.2, .52, .86]], t: '#5d7a90', f: '#2b3338', p: [.8, '#6f89a0'] }],
+  1162794657: [-235.8, 29.8, 5.2, '#e4e3dc', { g: 2.6, G: 'W.18:.7 D.45:.95#4a3d33 W.68:.75 D.8:.9#5a4a3c', U: ['w4:.7'], at: [[.18, .45, .69, .81]], p: [.5, '#9ba0a2'] }],
 };
-export const planHortas = W => planTerrace(W, T), hortas = (B, K, W, c) => terrace(B, K, W, c, T);
+// Roof with one ridge over four corners; it runs from the middle of the first side to the middle of the third
+const ridge = (r, k) => ({ v: [r[0], r[1], 0, r[2], r[3], 0, r[4], r[5], 0, r[6], r[7], 0, (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, k, (r[4] + r[6]) / 2, (r[5] + r[7]) / 2, k], p: [[0, 4, 5, 3], [1, 2, 5, 4], [0, 1, 4], [2, 3, 5]] });
+// One outline of the map holds the three-storey corner house and the one-storey rooms behind it, along the lane.
+export function planHortas(W) {
+  const b = W.buildings.find(b => b.id === CORNER); if (b) { const back = { ...b, id: REAR, r: [[...SPLIT[0], -209.11, 44.08, -214.96, 46.27, ...SPLIT[1]]], h: W.ground(-211, 40) + 2.7 - b.y, sides: null, tint: { c: WHITE, m: 'plaster' } }; back.look = { m: 'p', up: 'n', f: 'w', plain: 1 }; back.roof = ridge(back.r[0], 1); back.fit = back.done = 1; b.r = [[-216.03, 27.26, ...SPLIT[0], ...SPLIT[1], -221.75, 29.63]]; b.sides = null; b.roof = ridge(b.r[0], 1.5); W.buildings.push(back); }
+  // Ruela de San Clemente: a plastered garden wall on one side, an old rubble wall on the other
+  W.barriers.push({ k: 'wall', h: 1.7, p: [-210.3, 46.2, -205.6, 54.8], c: [.72, .71, .67, 0] }, { k: 'wall', h: 2.5, p: [-207, 47.7, -200.5, 59.6], m: 'rubble' });
+  planTerrace(W, T);
+}
+export const hortas = (B, K, W, c) => terrace(B, K, W, c, T);

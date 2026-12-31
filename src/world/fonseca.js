@@ -43,7 +43,7 @@ function south(B, K, W, c) {
   door(f, gate, DOOR, R); surround(f, gate, stone, .26, .05, false);
   for (const h of low) { sash(f, h, JOIN, R, { back: .3, leaves: 2, rows: 2 }); surround(f, h, stone, .24, .03); for (let i = 0; i < 5; i++) f.box('iron', h.u + h.w * (i + .5) / 5 - .012, h.v, -.06, h.u + h.w * (i + .5) / 5 + .012, h.v + h.h, -.035, IRONS, ''); for (let i = 0; i < 5; i++) f.box('iron', h.u, h.v + h.h * (i + .5) / 5 - .012, -.07, h.u + h.w, h.v + h.h * (i + .5) / 5 + .012, -.045, IRONS, ''); }
   for (const [hs, foot] of [[mid, 3.4], [top, 6.4]]) for (const h of hs) { sash(f, h, JOIN, R, { back: .2, leaves: 2, rows: 4 }); surround(f, h, stone, .2, .03, false); f.box('ashlar', h.u - .2, foot, 0, h.u + h.w + .2, h.v, .03, stone, ''); f.box('trim', h.u - .28, h.v + h.h + .2, 0, h.u + h.w + .28, h.v + h.h + .27, .14, stone, ''); }
-  f.box('ashlar', L - 1.75, -.6, 0, L, H, .05, stone, ''); f.box('ashlar', L - 9.5, -.8, 0, L - 1.75, .55, .3, stone, ''); for (const [a, e] of [[0, gate.u - .28], [gate.u + gate.w + .28, L - 9.5]]) f.box('ashlar', a, -3, 0, e, .12, .08, stone, ''); f.mould('trim', scale(CORNICE, .35), 0, L, H - .28, stone, false);
+  f.box('ashlar', L - 1.75, -.6, 0, L, H, .05, stone, ''); f.box('ashlar', 0, -3, 0, 1.9, H, .05, stone, ''); f.box('ashlar', L - 9.5, -.8, 0, L - 1.75, .55, .3, stone, ''); for (const [a, e] of [[0, gate.u - .28], [gate.u + gate.w + .28, L - 9.5]]) f.box('ashlar', a, -3, 0, e, .12, .08, stone, ''); f.mould('trim', scale(CORNICE, .35), 0, L, H - .28, stone, false);
 }
 export function fonseca(B, K, W, c) { south(B, K, W, c);
   const R = random(ID), f = Frame.wall(B, ...EAST[0], ...EAST[1], FLOOR), m = AXIS, L = LE;

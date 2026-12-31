@@ -2,7 +2,7 @@
 import { square as sanPedroSquare } from './sanpedro.js';
 import { belvisCobbles } from './rowbelvis.js';
 import * as THREE from 'three/webgpu';
-import { Fn, abs, clamp, cos, dFdx, dFdy, dot, float, floor, fract, hash, length, max, min, mix, mod, mx_worley_noise_vec2, normalWorldGeometry, positionWorld, sin, smoothstep, step, texture, vec2, vec3, normalize, transformNormalToView, If, vec4 } from 'three/tsl';
+import { Fn, abs, clamp, cos, dFdx, dFdy, dot, float, floor, fract, hash, length, max, min, mix, mod, mx_worley_noise_vec2, normalWorldGeometry, positionWorld, sin, smoothstep, step, texture, vec2, vec3, normalize, transformNormalToView, If, vec4, frameId, interleavedGradientNoise, screenCoordinate, sqrt } from 'three/tsl';
 import { clock, lamps, rgb, tex, wet } from './materials.js';
 import { fresnel, rings } from './streetlight.js';
 import { pavement } from './rowconde.js';
@@ -119,7 +119,9 @@ export class Ground {
       c = c.mul(mix(float(1), float(.5), damp)).mul(mix(float(1), float(.72), pool)); const rough = mix(mix(r0, r0.mul(.42), damp), float(.03), pool), g = normalWorldGeometry, flat = pool.oneMinus();
       const drops = rings(w, clock).mul(pool).mul(far.oneMinus()).mul(.16), N1 = normalize(vec3(g.x.sub(nn.x.mul(flat)).add(drops.x), g.y, g.z.sub(nn.y.mul(flat)).add(drops.y)));
       // The houses are reflected in standing water, and more faintly in wet stone; dry paving does not look for them
-      const wetness = max(pool, damp.mul(hard).mul(.75)).toVar(), M1 = normalize(vec3(g.x.sub(nn.x.mul(flat).mul(.22)).add(drops.x), g.y, g.z.sub(nn.y.mul(flat).mul(.22)).add(drops.y))), seen = Fn(() => { const o = vec4(0).toVar(); If(wetness.greaterThan(.02), () => { o.assign(street.mirror(M1, groundAt, lamps, .17)); }); return o; })().toVar();
+      // Wet stone scatters what it reflects: each pixel looks in a slightly different direction in every frame, and the averaging over frames makes a blur of it
+      const turn = float(frameId.mod(61)), seed = floor(screenCoordinate.x).add(floor(screenCoordinate.y).mul(4099)), spin = hash(seed.add(turn.mul(7919))).mul(Math.PI * 2), reach = sqrt(fract(interleavedGradientNoise(screenCoordinate.xy).add(turn.mul(.618034)))).mul(flat.mul(.045).add(.004)), scatter = vec2(cos(spin), sin(spin)).mul(reach);
+      const wetness = max(pool, damp.mul(hard).mul(.75)).toVar(), M1 = normalize(vec3(g.x.sub(nn.x.mul(flat).mul(.22)).add(drops.x).add(scatter.x), g.y, g.z.sub(nn.y.mul(flat).mul(.22)).add(drops.y).add(scatter.y))), seen = Fn(() => { const o = vec4(0).toVar(); If(wetness.greaterThan(.02), () => { o.assign(street.mirror(M1, groundAt, lamps, .17)); }); return o; })().toVar();
       return { color: c, rough, normal: transformNormalToView(N1), ao: openSky.mul(mix(float(1), float(.6), joints)), shut: mix(float(1), float(.6), joints), seen, shine: fresnel(M1, .045).mul(wetness).mul(1.5).min(1), hide: wetness };
     });
   }

@@ -10,7 +10,7 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 - Two lines to follow, chosen on the start screen: the French Way as OpenStreetMap has it, along the main road of San Lázaro and Rúa dos Concheiros, and the city's official line, which takes Avenida de Fernando de Casas Novoa and Rúa da Angustia instead.
 - Greet other pilgrims (`F`), change the view (`V`), open the credencial (`C`), return to the route (`R`). `Esc` lists all keys.
 - `H`, or the button "Keys and help", lists all the keys.
-- `P`, or the button "Report a mistake", takes a still of the view. Mark the thing that is wrong, describe it, and the game saves a PNG that carries the position, the building's number and your note, and opens a GitHub issue with the same text. Add the picture to the issue and send it.
+- `P`, or the button "Report a mistake", takes a still of the view. Mark the thing that is wrong, describe it, and the game saves and copies a PNG that carries the position, the building's number and your note. The second button opens a GitHub issue with the same text: paste the picture into it and send it.
 - `T` turns on turbo: three times the speed, without tiring.
 - `M` opens a large map. Click any point, or search a street, building or monument, to go there. A journey with such a jump gives no certificate.
 - `G` starts a flying camera: `W A S D`, `E` up, `Q` down, `Shift` faster, drag to look.

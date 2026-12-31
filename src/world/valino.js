@@ -4,22 +4,30 @@ import * as THREE from 'three/webgpu';
 import { Builder, Frame } from '../engine/geometry.js';
 import { random, wall } from './houses.js';
 import { freeze } from './city.js';
-const lin = (h, a = .45) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, BLUE = lin('#3a4a7c'), NAVY = lin('#2a3760'), STONE = lin('#b4b3ae', .2), JOINT = lin('#6d6e69'), RED = lin('#7a2434'), TEAL = lin('#3f6763', .8), SHUTTER = lin('#7c7870'), STEEL = lin('#5c6166'), DARK = lin('#1a1d20');
+import { evergreen } from './dressing.js';
+const lin = (h, a = .45) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, BLUE = lin('#3b5479'), NAVY = lin('#2c3f5e'), STONE = lin('#b4b3ae', .2), JOINT = lin('#6d6e69'), RED = lin('#7a2434'), TEAL = lin('#3f6763', .8), SHUTTER = lin('#7c7870'), STEEL = lin('#5c6166'), DARK = lin('#1a1d20');
 const SHOPS = [420651558, 420651562, 420651563, 420651564], LONG = [130069166, 130069167, 130069169, 130069171], BLOCKS = [...LONG, 130069163, 130069164, 130069168, 130069170];
 // Eaves and underside of the overhanging end above the street, measured on the panoramas
 const size = id => LONG.includes(id) ? { top: 19.4, soffit: 7.2, floors: 4 } : { top: 16.2, soffit: 6.6, floors: 3 };
+// Open way, 12 m wide, through the easternmost shop building to the court behind it
+const PASSAGE = [[2614.9, -634.3], [2627.1, -634.7], [2627.1, -624], [2614.9, -623.5]];
+// Tree clipped by nature to a tall cone, in front of the open way
+const LIME = [2627.6, -639.2];
 const PAINT = ['#d9dadb', '#d9dadb', '#8d9196', '#2a2d31', '#24324d', '#7a1f1e', '#b9bcbf', '#55606a'];
 const pairs = r => Array.from({ length: r.length / 2 }, (_, i) => [r[2 * i], r[2 * i + 1]]), inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 const canopy = b => String(b.id).endsWith('4948607');
 // Before the ground is drawn: the footway reaches from the shops to the kerb, and the outlines get the heights of the photographs.
 export function pave(W) {
   W.areas.push({ k: 'square', s: 'paving_stones', n: '', r: [[2648, -645.6, 2570, -644.4, 2567.6, -640.7, 2509, -638.9, 2507, -640.6, 2488, -639.8, 2447, -641, 2415, -638.9, 2386, -639, 2352, -640.4, 2350, -618, 2371, -619, 2650, -622]], a: 6500 });
+  W.trees = W.trees.filter(t => Math.hypot(t[0] - LIME[0], t[1] - LIME[1]) > 2); for (const t of W.trees) if (Math.hypot(t[0] - 2614.47, t[1] + 637.54) < 1) t[2] = 7; W.disc(...LIME, .35);
+  W.fill(PASSAGE.flat(), 0); for (const x of [2617.6, 2620.9, 2624.2]) for (const z of [-633.2, -625.6]) W.disc(x, z, .25);
   for (const b of W.buildings) { if (SHOPS.includes(b.id)) { b.skip = () => true; b.done = 1; b.fit = 1; b.roof = null; b.h = 5.3; } if (BLOCKS.includes(b.id)) { b.skip = () => true; b.done = 1; b.fit = 1; b.roof = null; b.h = size(b.id).top; } if (canopy(b)) { b.skip = () => true; b.done = 1; b.fit = 1; b.roof = null; b.h = .3; } }
 }
 export function valino(scene, W, M) {
   const out = [], put = (x, z, draw) => { const B = new Builder(x, W.ground(x, z), z); draw(B); const g = B.build(M); scene.add(g); freeze(g); out.push({ g, x, z, on: null }); };
   for (const b of W.buildings) if (b.done && (SHOPS.includes(b.id) || BLOCKS.includes(b.id))) { const r = pairs(b.r[0]), x = r.reduce((s, p) => s + p[0], 0) / r.length, z = r.reduce((s, p) => s + p[1], 0) / r.length; put(x, z, B => (SHOPS.includes(b.id) ? shop : block)(B, b, r, W, [x, z])); }
   for (const b of W.buildings) if (LONG.includes(b.id)) { const r = pairs(b.r[0]), z = Math.min(...r.map(p => p[1])), p = r.find(p => p[1] === z); put(p[0] - 14, z + 8, B => shelter(B, p[0] - 26, z + 5.2, p[0] - 4.5, z + 12.6, W)); }
+  put(...LIME, B => { const [x, z] = LIME, y = W.ground(x, z); new Frame(B, [x, y, z], [1, 0, 0], [0, 0, 1]).lathe('wood', [[.2, -.3], [.15, .6], [.12, 3]], 0, 0, 0, 10, lin('#6a6256')); evergreen(B, x, y + 1.9, z, 2.5, 9.6, lin('#8a9c66', .3)); });
   const lots = W.areas.filter(a => a.k === 'parking').map(a => pairs(a.r[0])).filter(p => W.onRoute(...p[0]).d < 60 && p[0][0] > 1500); for (const p of lots) put(p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length, B => lot(B, p, W));
   return { parts: out, update(x, z) { for (const o of out) { const d = Math.hypot(o.x - x, o.z - z), v = d < 650, c = d < 90; if (v !== o.g.visible) o.g.visible = v; if (c !== o.on) { o.on = c; for (const m of o.g.children) m.layers[c ? 'enable' : 'disable'](1); } } } };
 }
@@ -27,11 +35,18 @@ const walls = function* (B, r, W) { for (let i = 0; i < r.length; i++) { const a
 // One storey: piers and a deep band of dark blue panels, tall panes, some bays closed with dark red boards.
 function shop(B, b, r, W) {
   const R = random(b.id); for (const [f, y, L] of walls(B, r, W)) {
-    const H = b.y + b.h - y, V = H - 1.45, n = Math.max(1, Math.round(L / 3)), s = L / n, hs = []; if (L < 2) { f.rect('paint', 0, -1, L, H, 0, BLUE); continue; } for (let i = 0; i < n; i++) hs.push({ u: s * i + .32, v: .28, w: s - .64, h: V - .28 }); wall(f, 'paint', 0, L, -1, H, hs, BLUE, { depth: .3, reveal: 'paint', rc: NAVY });
+    const H = b.y + b.h - y, V = H - 1.45, n = Math.max(1, Math.round(L / 3)), s = L / n, hs = [], gap = b.id === 420651564 && L > 40 ? PASSAGE.map(([x, z]) => (x - f.o[0]) * f.t[0] + (z - f.o[2]) * f.t[2]) : null, low = gap ? Math.min(...gap) : L, high = gap ? Math.max(...gap) : L, sill = u => gap && f.n[2] < 0 && u > high ? .95 : .28; if (L < 2) { f.rect('paint', 0, -1, L, H, 0, BLUE); continue; } for (const [p, q] of gap ? [[0, low], [high, L]] : [[0, L]]) { const k = Math.max(1, Math.round((q - p) / 3)), e = (q - p) / k, own = []; for (let i = 0; i < k; i++) own.push({ u: p + e * i + .32, v: sill(p + e * i), w: e - .64, h: V - sill(p + e * i) }); wall(f, 'paint', p, q, -1, H, own, BLUE, { depth: .3, reveal: 'paint', rc: NAVY }); hs.push(...own); if (p && f.n[2] < 0) for (const h of own) f.box('fine', h.u, -.1, -.1, h.u + h.w, h.v, .012, STONE, ''); }
+    if (gap) { f.box('paint', low, V, -.3, high, H, 0, BLUE, ''); if (f.n[2] < 0) passage(f, low, high, V, L); }
     hs.forEach((h, i) => { const k = R(); if (k < .16) { f.rect('paint', h.u, h.v, h.u + h.w, h.v + h.h, -.12, SHUTTER); for (let v = h.v + .12; v < h.v + h.h; v += .12) f.box('paint', h.u, v, -.12, h.u + h.w, v + .02, -.105, STEEL, ''); return; } f.rect(k < .75 ? 'pane' : 'display', h.u, h.v, h.u + h.w, h.v + h.h, -.24, k < .75 ? [1, 1, 1, R()] : [1, 1, 1, R()]); for (const e of [0, .5, 1]) f.box('paint', h.u + e * (h.w - .06), h.v, -.24, h.u + e * (h.w - .06) + .06, h.v + h.h, -.16, DARK); f.box('paint', h.u, h.v + h.h - .75, -.24, h.u + h.w, h.v + h.h - .69, -.16, DARK); if (i % 4 === 1) f.box('paint', h.u + h.w * .5 + .1, h.v + .9, -.16, h.u + h.w * .5 + .14, h.v + 1.7, -.1, STEEL); });
     for (let v = V + .48; v < H - .1; v += .48) f.box('paint', 0, v - .012, 0, L, v + .012, .008, NAVY, ''); for (let i = 0; i <= n * 2; i++) f.box('paint', Math.min(L - .02, s * i / 2), V, 0, Math.min(L, s * i / 2 + .02), H, .008, NAVY, ''); f.box('metal', -.03, H - .06, -.2, L + .03, H + .05, .05, STEEL, '');
     for (let u = 2.2; u < L - 2; u += 5.7) { f.box('iron', u - .02, H - .5, 0, u + .02, H - .46, .7, DARK, ''); f.box('iron', u - .16, H - .58, .6, u + .16, H - .44, .85, DARK, ''); }
   }
+}
+// The way through: dark ceiling with beams, blue and glazed sides, maroon posts in two rows, paving
+function passage(f, a, b, V, L) {
+  const D = 10.4, B = f.B, q = (u, v, w) => f.p(u, v, w), CEIL = lin('#35322e'), POST = lin('#532329'); B.quad('paint', q(a, V, -D), q(b, V, -D), q(b, V, 0), q(a, V, 0), 0, 0, 1, 1, CEIL, [0, -1, 0]); for (let w = -2; w > -D; w -= 2) f.box('paint', a, V - .22, w - .12, b, V, w + .12, CEIL, '');
+  for (const [u, s] of [[a, 1], [b, -1]]) { f.box('paint', Math.min(u, u - s * .2), -1, -D, Math.max(u, u - s * .2), V, 0, BLUE, ''); for (let w = -1.2; w > -D + 2; w -= 2.4) { const e = u + s * .02; B.quad('pane', ...(s > 0 ? [q(e, .5, w), q(e, .5, w - 2), q(e, V - .3, w - 2), q(e, V - .3, w)] : [q(e, .5, w - 2), q(e, .5, w), q(e, V - .3, w), q(e, V - .3, w - 2)]), 0, 0, 2, 3, [1, 1, 1, .5], f.t.map(v => v * s)); } }
+  for (const u of [a + 2.9, a + 6.2, a + 9.5]) for (const w of [-1.4, -9]) f.box('paint', u - .15, -1, w - .15, u + .15, V, w + .15, POST, '');
 }
 // Concrete block: the ends hang over the street without windows, the set-back corners beside them are glazed from the first floor up, the long sides have bands of windows.
 function block(B, b, r, W, m) {

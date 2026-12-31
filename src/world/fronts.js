@@ -8,13 +8,13 @@ export const FRONTS = {
   // San Marcos and the foot of Rúa do Gozo, seen at a distance in street pictures of 2015, 2025 and 2026
   1119630770: 'p#dccfa5 w w 4', 1119630778: 'p#d9cdb0 w w 3', 1119630794: 'p#b5575a w w 3', 1112792355: 'p#b59ba0 0', 1112792354: 'p#ddd9ca www w 3',
   // Rúa de San Lázaro: set-back attic of the house with the arch and its neighbour; low houses behind O Tangueiro. From panoramas of 2026
-  1270424722: 'p#d6bd85 ww w 3', 1270424723: 'p#a8736a ww w 2', 1234993359: 'p#cfc6a8 0', 1234993358: 'p#cfc6a8 w w 2',
+  1270424722: 'p#d6bd85 ww w 3', 1270424723: 'p#a8736a ww w 2',
   // Rúa das Fontiñas: block with a curved corner; Rúa da Fonte dos Concheiros 2A. From street pictures
   187718926: '#d9d8d2 ww w', 187718981: 'p#d5d6d3 ww w 5',
   // Rúa do Home Santo, by the start of Rúa da Angustia, from pictures taken from cars in 2022; backs assumed
   1244667364: '#d9d8d2 www', 1244667362: '#cfc9c2 www w 2', 1244667359: '#dfe1e2 www w 2', 1244667339: 'p#cdc4ad w w 4', 1244667336: 'p#d9d6bd w ge 4', 1244667337: 'p#d9d6bd w w 3',
   // Rúa da Ponte de San Lázaro 10, from a photograph in a business directory
-  878857327: 'p#efe5c6 w re 3',
+ 
   // Avenida de Xoán Carlos I, south side; the other sides of the two buildings are assumed
   544336869: '#b9bcb9 wwwww', 544336871: 's Bwg',
   // Rúa das Fontiñas, by house number, from photographs of shops in a business directory: nos. 82, 37 and 43 to 47 (upper storeys of the last two outside the photographs)

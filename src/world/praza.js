@@ -4,6 +4,7 @@ import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { drawGroundFloors, groundFloors } from './groundfloor.js';
 import { random } from './houses.js';
+import { vine } from './parra.js';
 import { planTerrace, walkway } from './terrace.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, STONE = '#a09680', WHITE = '#e4e4df', RED = '#6e3a35';
 const HOUSE = 539736792, NW = [116.7, -62.5], SW = [121.2, -40.4], AT = [...Array(8)].map((_, i) => (i + .5) / 8), PIERS = AT.map(p => [p, 2.02]), LEVEL = 4.35;
@@ -13,6 +14,11 @@ F.T[HOUSE] = [
   [120.4, -63.45, 0, STONE, { ...base, g: LEVEL, G: `S.32:1.7${RED} H.83:1.7`, U: ['d2:1.1', 'w2:.98'] }],
   [125.25, -41.3, 0, STONE, { ...base, g: LEVEL, G: `H.16:1.7 S.55:1.8${RED} D.84:1.1#33291f`, U: ['db:1.1', 'w2:.9'], at: [[.35, .75], [.35, .75]] }]
 ];
+// Tránsito da Quintana: the low café with its stone cornice, the white gable behind it and the house with the awning
+const CAFE = 193133634, GABLE = 193133623, SHOP = 537852588, PALE = '#dedcd6', BLACK = '#1d2022', PLANKS = '#2b332d';
+F.T[CAFE] = [[135.35, -35.15, 0, PALE, { g: 3.5, G: `D.22:1.3${PLANKS} O.61:1 O.86:1`, t: 's', a: [[0, 1, 0, .35, STONE, 'ashlar'], [.425, .455, 0, 3.4, STONE, 'ashlar'], [.965, 1, 0, 3.4, STONE, 'ashlar'], [0, .425, 3.02, 4.6, STONE, 'ashlar'], [.425, 1, 3.32, 4.6, STONE, 'ashlar']] }], [139.8, -28, 0, '#a89c86', { g: 3.5, m: 'ashlar', G: `W.3:1.1#23312a W.75:1.1#23312a`, t: 's' }]];
+F.T[SHOP] = [133.4, -42.5, 0, '#c9c6bd', { g: 3.3, G: `M.17:2${PLANKS} S.7:2.3${BLACK}`, t: 's', s: 1, f: WHITE, U: ['w3:1.35,1.35,.8', 'w3:1.1', 'w3:1.1'], w: [[.52, .9, 2.35, '#6d6b64', 1]], a: [[.3, .5, 2.6, 2.95, STONE, 'ashlar']] }];
+F.T[GABLE] = [143.7, -34.6, 0, PALE, { g: 3.6, G: '', U: ['w2:.75', 'w2:.75', 'w1:.8'], at: [[.62, .8], [.55, .82], [.55]], t: 's', f: '#4f8a90', a: [[.96, 1, 3.6, 11, STONE, 'ashlar']] }];
 // Parapet between the court and the street above it, seat wall, and the edge at the head of the stairs, from east to west
 const EAST = [[114.9, -35.1], [109.7, -56.4]], SEAT = [[109.7, -56.4], [102.2, -54.9]], TURN = [[102.2, -54.9], [100.5, -57.4]], HEAD = [[100.5, -57.4], [89.3, -54.2]], RUN = 2.9, TOP = 264.85, STEPS = 7;
 const court = (x, z) => 261.25 + .03 * (x - 90) + .035 * Math.max(0, -44 - z), clamp = v => Math.max(0, Math.min(1, v)), side = ([[ax, az], [bx, bz]], x, z) => ((x - ax) * (bz - az) - (z - az) * (bx - ax)) / Math.hypot(bx - ax, bz - az);
@@ -24,7 +30,7 @@ const inset = (p, q, x, z) => { const X = q[0] - p[0], Z = q[1] - p[1], t = clam
 // Cypresses at the centres of the mapped rings: x, z, height, radius
 const TALL = [[91.4, -68.8, 9.6, 1.25], [100.3, -70.4, 7.4, .85], [90, -78.6, 7.4, .85], [99, -79.9, 6.6, .8], [121.5, -75.6, 5.4, .7], [120.4, -83.8, 6.6, .8], [131, -77.4, 4.9, .65], [129.4, -85.8, 5.2, .7]];
 export function planPraza(W) {
-  planTerrace(W, F.T); for (const b of W.buildings) if (b.id === HOUSE) b.look.arcade = false; walkway(W, [[NW, SW, PIERS]], 2.6);
+  planTerrace(W, F.T); for (const b of W.buildings) { if (b.id === HOUSE) b.look.arcade = false; if (b.id === CAFE) { b.h = W.ground(135, -35) + 3.45 - b.y; b.roof = null; } } walkway(W, [[NW, SW, PIERS]], 2.6);
   const mine = b => { const n = b.p.length / 2, x = b.p.filter((_, i) => i % 2 === 0).reduce((a, v) => a + v, 0) / n, z = b.p.filter((_, i) => i % 2).reduce((a, v) => a + v, 0) / n; return (b.k === 'retaining_wall' && Math.hypot(b.p[0] - 114.9, b.p[1] + 35.1) < .5) || (b.k === 'fence' && x > 88 && x < 100 && z > -56 && z < -51) || (b.k === 'hedge' && TALL.some(t => Math.hypot(t[0] - x, t[1] - z) < .6)) || (b.k === 'wall' && n > 5 && GARDENS.some(P => P.filter(q => b.p.some((v, i) => i % 2 === 0 && Math.hypot(q[0] - v, q[1] - b.p[i + 1]) < .3)).length > 2)); };
   W.barriers = W.barriers.filter(b => !mine(b));
   W.cuts.push({ fine: 8, b: [84, -58, 115.5, -34], f(x, z, h) {
@@ -42,6 +48,7 @@ export function praza(B, K, W, c) {
   drawGroundFloors(B, K, W, c, F); K.c = c; const R = random(539736792), near = K.fine !== false, up = [0, 1, 0], ground = (x, z) => W.ground(x, z);
   // Glazed attic set back on the roof of the house
   { const b = W.buildings.find(b => b.id === HOUSE), f = Frame.wall(B, ...NW, ...SW, b.y + b.h), L = f.length, u0 = L * .33, u1 = L * .75, w = lin(WHITE); f.box('paint', u0, -.2, -4.2, u1, 1.85, -1.1, w, 'b'); f.box('roof', u0 - .3, 1.85, -4.5, u1 + .3, 2, -.8, lin('#a8694b'), ''); const N = 9; for (let i = 0; i < N; i++) { const a = u0 + .12 + (u1 - u0 - .24) * i / N, e = u0 + .12 + (u1 - u0 - .24) * (i + 1) / N; f.rect('glass', a + .07, .75, e - .07, 1.65, -1.08, [1, 1, 1, R()]); f.box('paint', (a + e) / 2 - .02, .75, -1.08, (a + e) / 2 + .02, 1.65, -1.05, w, ''); } }
+  { const f = Frame.wall(B, 136.8, -27.8, 142.8, -28.1, ground(139.8, -27)); vine(f, .1, f.length - .1, 2.5, 3.7, .05, .4, near ? 1500 : 600, R); }
   // Parapet along the street above the court, its top following the pavement
   const slope = (p, q, yp, yq) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), t = [(q[0] - p[0]) / l, (yq - yp) / l, (q[1] - p[1]) / l]; return [new Frame(B, [p[0], yp, p[1]], t, [-t[2], 0, t[0]]), l]; };
   { const [p, q] = EAST, n = 6, at = k => [p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n], y = P => ground(P[0] + .8, P[1] - .2); for (let k = 0; k < n; k++) { const a = at(k), e = at(k + 1), [f, l] = slope(a, e, y(a), y(e)); f.box('ashlar', 0, -2.6, -.24, l, .72, .24, c, ''); f.box('trim', 0, .72, -.28, l, .86, .28, c, ''); const out = f.n[0] > 0 ? 1 : -1; f.box('slabs', 0, -.4, Math.min(out * .2, out * 1.7), l, .03, Math.max(out * .2, out * 1.7), c, 'b'); } }

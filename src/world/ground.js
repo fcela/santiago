@@ -1,4 +1,5 @@
 // The ground: 120 m tiles. Around the player each tile has painted maps of its surfaces; far tiles use one map of the whole area.
+import { PAVED } from './rowborobo.js';
 import { GARDENS } from './praza.js';
 import { square as sanPedroSquare } from './sanpedro.js';
 import { belvisCobbles } from './rowbelvis.js';
@@ -60,6 +61,7 @@ export class Ground {
     fill([FONTE], 'concrete');
     fill([claraPaving], 'slab'); fill([pavement], 'slab'); // Rúa da Carreira do Conde and the raised edge of the avenue
     fill([[2036, -683, 2054, -679, 2064.5, -675.5, 2075, -668, 2087.7, -656.6, 2097, -649, 2108, -640, 2110, -645, 2090.4, -665, 2091.6, -673.6, 2114, -670, 2124.8, -669, 2166, -665.8, 2166, -671, 2114, -676, 2095, -680, 2076, -683.5, 2050, -690, 2038, -692]], 'slab'); // square and pavement by the chapel of San Lázaro
+    for (const k of ['asphalt', 'gravel', 'slab']) for (const p of PAVED[k]) fill([p], k); // parking bays, tree strip and pavements west of San Lázaro
     for (const [k, p] of aprons(W)) fill([p], k);
     for (const a of W.areas) if (NAME[a.k] && a.k !== 'field' && a.k !== 'wood') fill(a.r, NAME[a.k]);
     const mid = r => { const n = Math.floor(r.p.length / 4) * 2; return oldTown(r.p[n], r.p[n + 1]); }, order = r => /path|track/.test(r.k) ? 0 : /footway|steps|cycleway/.test(r.k) ? 1 : 2;

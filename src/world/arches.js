@@ -2,6 +2,7 @@
 //   id: { p, m, k, g, a, u, b, wood }
 // p: piers from left to right as seen from the street, q square or r round, with their width in metres; the arches share the rest of the front equally.
 // m: 1 for a moulded arch, 0 for plain wedge stones; k: 1 for keystones; g: height of the floor above; a: greatest height of the curve; wood: 1 for a ceiling of boards.
+// plaster: colour of plaster over and between the arches.
 // beam: colour of a timber beam on posts that replaces the arches.
 // b: openings of the wall behind, "type.position:width#colour" (S shop window, D door, O dark opening, B small barred window); u: number of small windows above them.
 import * as THREE from 'three/webgpu';
@@ -24,6 +25,8 @@ export const PORCH = {
   193321784: { p: 'q1.05 r.5', m: 1, a: 1.45, b: 'S.38:1.2#15171a D.78:1.1#1a1712' },
   1254383415: { p: 'q.7 q.8', a: 1.35, b: 'D.22:.95#5a4230 S.52:1.2#3a3d3c D.84:1#1b1a19' },
   1254383414: { p: 'q.8 q.65 q1', a: 1.25, b: 'D.2:1.2#1d1c1a S.5:1.5#26282a D.8:1.1#2a221c' },
+  193321776: { p: 'q.75 q1.1 q.6 q1.3 q1.05', a: 1.38, g: 4.35, plaster: '#dcdbd6', b: 'D.1:1.1#1b1a19 O.3:1.1 D.43:1.2#1d1c1b O.63:1.1 D.86:1.15#1d1c1b' },
+  1234133323: { p: 'q1.05 r.62 q.8', m: 1, b: 'S.28:1.9#1b1a19 S.66:1.7#1b1a19' },
   193321793: { p: 'q.6 r.5 q.6', m: 1, k: 1, b: 'O.2:1.05 S.62:2#101010' },
   193321791: { p: 'q.6 r.5 q.6', m: 1, k: 1, b: 'S.24:1.2#1a1712 S.47:1.2#1a1712 D.76:1.05#1a1712' },
   193321792: { p: 'q.6 q.5', a: 1.35, b: 'S.38:1.6#8a6a30 D.77:.95#1a1712' },
@@ -34,23 +37,23 @@ export const PORCH = {
 export function layout(L, S) { const T = S.p.split(' ').map(t => [t[0], +t.slice(1)]), w = (L - T.reduce((s, t) => s + t[1], 0)) / (T.length - 1), piers = [], open = []; let u = 0; for (const [i, [k, d]] of T.entries()) { piers.push([u, u + d, k]); u += d; if (i < T.length - 1) { open.push([u, w]); u += w; } } return { piers, open, w }; }
 export const openings = (L, S) => (S.b || '').split(' ').filter(Boolean).map(t => { const [, k, at, w, c] = /^(\w)(\.\d+):([\d.]+)(#\w+)?$/.exec(t), wide = Math.min(+w, L - .4), u = Math.max(.2, Math.min(L - wide - .2, +at * L - wide / 2)); return { k, u, w: wide, v: k === 'B' ? 1.5 : .04, h: k === 'B' ? .85 : 2.6, c: c && lin(c) }; }).concat(Array.from({ length: S.u || 0 }, (_, i) => ({ k: 'U', u: L * (i + .5) / S.u - .42, w: .84, v: 2.98, h: S.g ? 1.3 : .74 })));
 // Street side of the arcade: piers, columns, arches with their mouldings. `wall` is the wall builder of houses.js.
-export function porch(f, L, G, S, c, wall) {
+export function porch(f, L, G, S, c, wall, floor) {
   if (S.beam) { // Edge of the floor above, rough beam under it, stone posts with a timber or stone bracket on top
     const C = lin(S.beam, .2), T = lin('#3b2a22', .3), B0 = 3.02; c = [c[0] * .5, c[1] * .47, c[2] * .42, .7]; f.box('plaster', 0, B0 + .46, -.3, L, G, 0, lin('#e6e5e6', .15), ''); f.box('wood', 0, B0 + .34, -.4, L, B0 + .62, .1, C, ''); f.box('wood', 0, B0, -.5, L, B0 + .34, -.04, T, '');
     for (const [a, b, k] of layout(L, S).piers) { if (b - a < .1) continue; const m = (a + b) / 2, r = (b - a) / 2; if (k === 'r') { f.box('ashlar', m - r, -.6, -.5, m + r, B0 - .24, -.5 + r * 2, c, ''); f.box('ashlar', m - r * 1.25, -.6, -.55, m + r * 1.25, .12, -.45 + r * 2, c, ''); for (const [q, v] of [[.62, -.12], [.45, -.24]]) f.box('wood', m - q, B0 + v, -.5, m + q, B0 + v + .12, -.1, T, ''); continue; }
       f.box('ashlar', a, -.6, -.6, b, B0 + .1, .02, c, ''); f.box('ashlar', a - .06, -.6, -.66, b + .05, .42, .07, c, ''); for (const [q, v] of [[.42, -.16], [.28, -.34], [.12, -.5]]) f.box('ashlar', a - q, B0 + v, -.55, a + .02, B0 + v + .18, -.05, c, ''); } return; }
   const { piers, open, w } = layout(L, S), top = G - (S.k ? .42 : .34), arch = Math.min(w / 2, S.a || 1.6), spring = top - arch, D = .6;
-  wall(f, 'ashlar', 0, L, spring, G, open.map(([u]) => ({ u, v: spring, w, h: arch + .001, arch })), c, { depth: D });
+  wall(f, S.plaster ? 'plaster' : 'ashlar', 0, L, spring, G, open.map(([u]) => ({ u, v: spring, w, h: arch + .001, arch })), S.plaster ? lin(S.plaster, .55) : c, { depth: D, ...S.plaster ? { reveal: 'ashlar', rc: c } : {} });
   for (const [i, [a, b, k]] of piers.entries()) {
-    const m = (a + b) / 2, r = (b - a) / 2;
-    if (k === 'r') { f.box('ashlar', m - r * 1.12, -.6, -.3 - r * 1.12, m + r * 1.12, .16, -.3 + r * 1.12, c, 'b'); f.lathe('ashlar', [[r * 1.1, .16], [r * 1.14, .23], [r * 1.05, .3], [r * .9, .36], [r * .88, .5], [r * .8, spring - .42], [r * .9, spring - .4], [r * .9, spring - .35], [r * .8, spring - .33], [r * .84, spring - .24], [r * 1.12, spring - .13]], m, 0, -.3, 16, c); f.box('trim', a - .09, spring - .13, -.68, b + .09, spring, .08, c, ''); continue; }
-    f.box('ashlar', a, -.6, -D, b, spring, 0, c, 'b'); const p = i ? a - .05 : 0, q = i < piers.length - 1 ? b + .05 : L;
-    f.box('trim', p, spring - .2, -D - .03, q, spring - .09, .05, c, ''); f.box('trim', p - (i ? .05 : 0), spring - .09, -D - .06, q + (i < piers.length - 1 ? .05 : 0), spring, .1, c, ''); f.box('trim', p, -.6, -D - .03, q, .62, .055, c, ''); if (S.m && b - a < .9) f.box('trim', a + .12, .78, 0, b - .12, spring - .34, .02, c, '');
+    const m = (a + b) / 2, r = (b - a) / 2, o = floor ? Math.min(0, floor(m, .3)) : 0; // foot of the pier on the sloping pavement
+    if (k === 'r') { f.box('ashlar', m - r * 1.12, o - .6, -.3 - r * 1.12, m + r * 1.12, o + .16, -.3 + r * 1.12, c, 'b'); f.lathe('ashlar', [[r * 1.1, o + .16], [r * 1.14, o + .23], [r * 1.05, o + .3], [r * .9, o + .36], [r * .88, o + .5], [r * .8, spring - .42], [r * .9, spring - .4], [r * .9, spring - .35], [r * .8, spring - .33], [r * .84, spring - .24], [r * 1.12, spring - .13]], m, 0, -.3, 16, c); f.box('trim', a - .09, spring - .13, -.68, b + .09, spring, .08, c, ''); continue; }
+    f.box('ashlar', a, o - .6, -D, b, spring, 0, c, 'b'); const p = i ? a - .05 : 0, q = i < piers.length - 1 ? b + .05 : L;
+    f.box('trim', p, spring - .2, -D - .03, q, spring - .09, .05, c, ''); f.box('trim', p - (i ? .05 : 0), spring - .09, -D - .06, q + (i < piers.length - 1 ? .05 : 0), spring, .1, c, ''); f.box('trim', p, o - .6, -D - .03, q, o + .62, .055, c, ''); if (S.m && b - a < .9) f.box('trim', a + .12, o + .78, 0, b - .12, spring - .34, .02, c, '');
   }
   for (const [u] of open) {
     const m = u + w / 2, N = 20, P = (r, k, o) => { const t = Math.PI * k / N; return f.p(m - Math.cos(t) * (w / 2 + r), spring + Math.sin(t) * (arch + r), o); };
     const band = (r0, r1, o) => { for (let k = 0; k < N; k++) { f.B.quad('trim', P(r0, k, o), P(r0, k + 1, o), P(r1, k + 1, o), P(r1, k, o), k * .2, 0, k * .2 + .2, r1 - r0, c, f.n); const t = Math.PI * (k + .5) / N, n = f.t.map((x, j) => -x * Math.cos(t) + (j === 1 ? Math.sin(t) : 0)); f.B.quad('trim', P(r1, k, o), P(r1, k + 1, o), P(r1, k + 1, 0), P(r1, k, 0), k * .2, 0, k * .2 + .2, o, c, n); } };
-    if (S.m) { band(0, .1, .035); band(.1, .2, .065); band(.2, .29, .1); } else band(0, .36, .012);
+    if (S.m) { band(0, .1, .035); band(.1, .2, .065); band(.2, .29, .1); } else band(0, .36, S.plaster ? .03 : .012);
     if (S.k) { const q = .13; f.box('trim', m - q, top - .06, -.1, m + q, G - .04, .17, c, ''); f.box('trim', m - q - .05, G - .1, -.05, m + q + .05, G - .02, .2, c, ''); }
   }
 }

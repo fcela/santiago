@@ -1,4 +1,4 @@
-// Rúa da Conga: the wall of the garden of San Paio de Antealtares and the south side from the lane to Praza da Fonte Sequelo, and Rúa de Fonseca, south side from Rúa do Franco to Rúa da Raíña, from panoramas of 15 October 2026 on Mapillary. Rows as in groundfloor.js.
+// Rúa da Conga: the wall of the garden of San Paio de Antealtares and the white building above Praza da Fonte Sequelo, and Rúa de Fonseca, south side from Rúa do Franco to Rúa da Raíña, from panoramas of 15 October 2026 on Mapillary. Rows as in groundfloor.js.
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { drawGroundFloors, groundFloors } from './groundfloor.js';
@@ -6,17 +6,6 @@ import { random } from './houses.js';
 import { planTerrace } from './terrace.js';
 const WHITE = '#e9e8e3', W = '#e6e3db', CREAM = '#e4dccd', STONE = '#9c917d', MAROON = '#4a211d', G = (p, q) => [.02, .98, p, q, WHITE, .6];
 const F = groundFloors([
-  // Rúa da Conga, from the lane up to the square
-  [193141453, 193.6, 74.8, 9.4, 3.2, `D.2:1.15${MAROON} D.5:1.15${MAROON} V.8:1.15${MAROON}`, { m: 'p', p: W, l: W, base: [.75, STONE, 'ashlar'], U: ['r3:1.05', '0'], y: [G(1, 1)], a: [[.95, 1, 0, 7, STONE, 'ashlar']] }],
-  [193141459, 200.6, 76, 4.8, 3.2, `O.3:1.05 W.6:.95 W.87:.85`, { m: 'p', p: W, U: ['r2:.9', '0', '0'], at: [[.42, .75]], y: [G(1, 2)] }],
-  [193141454, 206.2, 77.4, 6.9, 3.1, `D.2:1.15${MAROON} S.5:1.15#2c3b36 D.8:1.15${MAROON}`, { m: 'p', p: '#c9c8c3', U: ['r3:.95', '0', '0', '0'], y: [G(1, 3)] }],
-  [193141461, 211.3, 79, 3.7, 3.1, `D.28:1#3e2a1c D.73:1${MAROON}`, { U: ['r2:.95', 'r2:.9', '0', '0'], B: [1], y: [G(2, 3)] }],
-  [193141442, 217.3, 81.5, 9.2, 3.7, `d.18:1.15${MAROON} D.5:1.2${MAROON} D.82:1.2${MAROON}`, { m: 'p', p: W, l: W, base: [1.3, STONE, 'ashlar'], U: ['b3:1.15', 'b3:1.05', 'w3:.95'], a: [[0, 1, 3.55, 3.95, STONE, 'ashlar']] }],
-  [193141442, 224.8, 84.8, 7.2, 3.7, `d.17:1.15${MAROON} d.5:1.2${MAROON} S.83:1.35${MAROON}`, { m: 'p', p: W, U: ['b3:1.15', 'b3:1.05', 'w3:.95'], a: [[0, 1, 3.55, 3.95, STONE, 'ashlar']] }],
-  [193141442, 227.6, 92.1, 7.9, 3.6, `S.2:1.1${MAROON} S.48:1.1${MAROON} d.8:1.6${MAROON}`, { m: 'p', p: W, l: W, base: [.6, STONE, 'ashlar'], U: ['b2:1.3', '0', '0'], y: [G(1, 2)] }],
-  [193141442, 216.3, 100.3, 6.3, 3.6, `R.3:1.4#33473c S.72:1.3${MAROON}`, { m: 'p', p: W, U: ['r2:1.15', 'r2:1.05', 'w2:.95'], a: [[0, 1, 3.45, 3.85, STONE, 'ashlar']] }],
-  [193141442, 220.3, 97.3, 5.2, 3.6, 'W.5:1', { m: 'p', p: W, U: ['r2:1.15', 'r2:1.05', 'w2:.95'], a: [[0, 1, 3.45, 3.85, STONE, 'ashlar']] }],
-  [193141442, 223.7, 95.4, 6.6, 3.3, 'D.28:1.15#1f3a2e W.72:1.05', { m: 'p', p: W, U: ['r2:1.15', 'r2:1.1', 'w2:1', 'w2:.9'], a: [[0, 1, 3.2, 3.5, STONE, 'ashlar']] }],
   // White building between the two arms of the street, above the square
   [539989571, 234.2, 73.9, 19.9, 2.9, 'W.12:.85 D.3:1.35#23322c W.47:1.15 W.73:1.1', { m: 'p', p: WHITE, l: WHITE, U: ['w4:.95'], at: [[.14, .31, .49, .74]], f: '#39434a', a: [[.975, 1, 0, 8.6, STONE, 'ashlar']] }],
   [539989571, 235.7, 88.2, 17.9, 2.2, '', { m: 'p', p: WHITE, l: WHITE, U: ['w4:.95,.95,.95,.5', 'w3:.95'], at: [[.22, .55, .76, .9], [.24, .56, .86]], apron: 1, f: '#39434a', a: [[0, .02, 0, 8.6, STONE, 'ashlar'], [0, 1, 1.95, 2.15, STONE, 'ashlar']] }],

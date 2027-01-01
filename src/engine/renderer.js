@@ -1,6 +1,6 @@
 // Renderer, light, sky and the image pipeline.
 import * as THREE from 'three/webgpu';
-import { pass, mrt, output, normalView, velocity, vec2, vec3, vec4, float, mix, clamp, dot, smoothstep, length, screenUV, uniform, packNormalToRGB, unpackRGBToNormal, sample, positionWorld, cameraPosition, exp, normalize, max, pow, hash, texture, renderOutput, fog, metalness, roughness, viewportSafeUV } from 'three/tsl';
+import { pass, mrt, output, normalView, velocity, vec2, vec3, vec4, float, mix, clamp, dot, smoothstep, length, screenUV, uniform, packNormalToRGB, unpackRGBToNormal, sample, positionWorld, cameraPosition, exp, normalize, max, min, pow, hash, texture, renderOutput, fog, metalness, roughness, viewportSafeUV } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { traa } from './steady.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
@@ -34,6 +34,8 @@ export class Stage {
     const p = this.post = new THREE.RenderPipeline(this.renderer), scene = this.pass = pass(this.scene, this.camera, { samples: 0 }); scene.setMRT(mrt({ output, normal: packNormalToRGB(normalView), velocity }));
     scene.getTexture('normal').type = THREE.UnsignedByteType; const color = scene.getTextureNode('output'), depth = scene.getTextureNode('depth'), normal = sample(u => unpackRGBToNormal(scene.getTextureNode('normal').sample(u))); let c = color;
     if (this.level.ao) { this.ao = ao(depth, normal, this.camera); this.ao.resolutionScale = .5; this.ao.radius.value = .9; this.ao.thickness.value = 1.4; this.ao.samples.value = 12; this.ao.scale.value = 1.15; const a = this.ao.getTextureNode().sample(screenUV).r, lum = dot(color.rgb, vec3(.3, .6, .1)); c = vec4(color.rgb.mul(mix(a, float(1), clamp(lum.mul(.32), 0, .62))), 1); }
+    // The disc of the sun is thousands of times brighter than the stones; held down here, it stays white without veiling everything below it
+    c = vec4(min(c.rgb, vec3(9)), 1);
     const steady = traa(c, depth, scene.getTextureNode('velocity'), this.camera), glow = bloom(steady, .2, .75, 1.35), G = this.grade; let o = steady.rgb.add(glow.rgb);
     const q = screenUV.sub(.5), l = dot(o, vec3(.2126, .7152, .0722)); o = mix(vec3(l), o, G.sat); o = o.mul(mix(vec3(1), vec3(1.01, 1, .99), G.warm)); o = o.mul(float(1).sub(dot(q, q).mul(G.vignette).mul(1.5))); o = mix(o, vec3(1, .97, .9).mul(3), G.flash);
     // AgX keeps bright colours from burning out but leaves the picture flat; a curve through the middle greys gives back the contrast of a photograph

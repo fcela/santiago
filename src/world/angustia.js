@@ -1,4 +1,8 @@
 // Rúa da Angustia and the south end of Rúa do Home Santo, on the Camino, from pictures taken from cars in 2022 and 2024 (Mapillary). East side from north to south, then west side.
+import * as THREE from 'three/webgpu';
+import { Frame } from '../engine/geometry.js';
+import { evergreen } from './dressing.js';
+import { random } from './houses.js';
 import { planTerrace, terrace } from './terrace.js';
 const T = {
   // Home Santo 14 and 12, the long block with blue panels, and the two houses after it
@@ -29,6 +33,17 @@ const T = {
   98959419: [843.2, -204.4, 6.7, '#8f8a80', { g: 2.9, G: 'W.25 D.72#2c5a3c', U: ['w2'], t: 's', p: [.4, '#77736a'] }],
   98959349: [842.7, -199.4, 6.9, '#86867f', { g: 2.8, G: 'D.13:.85#3a3a36 W.62:1.05', gc: '#8d8b83', U: ['w2'], j: .35, p: [.5, '#9a8f84'] }],
   98959335: [843.3, -193.2, 8.7, '#dfe1e2', { G: 'D.12#2c4038 d.42:1#b9b4ab S.8:1.7#e8e7e2', U: ['w2', 'w2'], t: 's', p: [1.1, '#66707e'] }],
+  // Nos. 6 to 2, south of them: a bare party wall behind a net, the wine shop, the laundry, the house with a ground floor of rubble
+  98959346: [844, -186.2, 0, '#8f8a80', { g: 2.9, G: '', U: ['0'], m: 'rubble' }],
+  98959481: [844.8, -179.1, 0, '#e2e1dc', { g: 3, G: 'D.1:1.05#2a2724 R.37:1.6#55585a F.75:1.8#c9c6bd', U: ['w3:1', 'w3:1'], at: [[.17, .5, .83], [.17, .5, .83]], t: 's', p: [.85, '#a9abad'], a: [[0, 1, 3.05, 3.3, '#a59e92', 'slabs']], n: [[.25, .5, 2.5, 2.95, '#cfccc4']] }],
+  98959433: [845.6, -170.4, 0, '#e4e3de', { g: 3, gm: 'ashlar', gc: '#6b635c', G: 'W.12:.8#5a3326 D.36:.95#5a3326 F.58:2#5a3326 D.9:1#e6e6e2', U: ['w3:1.05', 'w3:1.05'], at: [[.17, .5, .83], [.17, .5, .83]], t: 's', w: [[.28, .71, 2.5, '#4a9788', .25]] }],
+  98959417: [846.4, -161.2, 0, '#cbc8c1', { g: 3, gm: 'rubble', gc: '#77716a', G: 'W.13:.8 W.33:.8 W.6:1 D.89:1.05#e6e6e2', U: ['w3:1.05', 'w3:1.05'], at: [[.17, .5, .83], [.17, .5, .83]], t: 's' }],
+  // West side from south to north: nos. 7 to 15
+  97225203: [838.6, -161.8, 0, '#ddd3ba', { g: 3, G: 'F.3:1.6#d9b64a D.79:.95#e6e6e2', U: ['r2:1.05', 'r2:1.05'], at: [[.28, .76], [.28, .76]], t: '#d3bd90', p: [.5, '#cdb78e'], n: [[.06, .6, 2.55, 2.95, '#8f9497']], a: [[0, 1, 5.55, 5.65, '#d3bd90']] }],
+  97225210: [838, -167.3, 0, '#e2e0d9', { g: 2.8, G: 'D.22:.95#1d4634 W.72:1.05#27418c', U: ['w2:1', 'w2:.95'], at: [[.25, .72], [.25, .72]], t: 's', f: '#4a4f4c', a: [[.15, .35, 2.95, 3.65, '#7d7062', 'ashlar'], [.62, .82, 2.95, 3.65, '#7d7062', 'ashlar']] }],
+  97225220: [837.3, -172.9, 0, '#e5e3dd', { g: 2.9, G: 'D.22:1.05#222524 B.74:.9#2c2f30', U: ['b2:1', 'w2:.6'], at: [[.26, .68], [.26, .68]], t: '#d9bfae', p: [.75, '#cbb59c'] }],
+  97225170: [836.8, -178.3, 6.6, '#dedcd6', { g: 2.95, gm: 'ashlar', gc: '#867b6d', G: 'D.13:.8#1c3a33 G.57:2.7#1c3a33', U: ['q1:4.5'], j: .7 }],
+  97225163: [836.1, -183.6, 0, '#e2e2df', { g: 2.9, G: 'd.27:1.5#e6e6e2 B.76:.95#d8d8d4', U: ['w2:.85', 'w2:.85'], at: [[.27, .76], [.27, .76]], t: '#c9c9c6' }],
   // West side: no. 37, the long block, the school of film, nos. 21 to 25 and the shop on the corner
   187719022: [884.8, -310.8, 9.2, '#dcd9cc', { G: 'W.12:1.2 W.36:1.2 D.6#5f7a55 W.85:1.2', U: ['w4', 'w4'], t: '#c9c3a8', p: [1, '#93a6ab'] }],
   1244667345: [879.5, -293.8, 11.2, '#dfddd6', { g: 3.2, G: 'G.07:2.7 D.17:.9#8c8e8c D.3:.9#8c8e8c M.41:2.6#cfccc4 D.54:.9#77797a M.66:2.8#7a868b D.79:.9#8c8e8c G.9:2.8', gc: '#a9a69d', U: ['w8', 'w8', 'w8'], t: '#b3b0a7', p: [.4, '#938f86'] }],
@@ -41,4 +56,26 @@ const T = {
   187719018: [852.2, -234.4, 8.8, '#dcdcd6', { g: 3.1, G: 'd.12:1 W.5 W.85', U: ['w3', 'w3'], t: '#a3a9a8', p: [1, '#8d979c'] }],
   97262924: [[837.2, -221.5, 10.2, '#dfe0dc', { g: 3.6, G: 'S.2:2.2#b9b0a2 S.5:3#b9b0a2 S.8:1.9#b9b0a2', U: ['b3', 'b3'], t: '#7b8574', p: [.45, '#7b8574'], a: [[0, .025, 0, 11, '#7b8574'], [.975, 1, 0, 11, '#7b8574'], [.115, .285, 2.55, 2.95, '#c8373a'], [.385, .615, 2.55, 2.95, '#c8373a'], [.725, .875, 2.55, 2.95, '#c8373a']] }], [846.7, -226.5, 10.2, '#dfe0dc', { g: 3.6, G: 'D.2:1.1#d9d6cc S.52:1.3#b9b0a2 D.86:1.1#2c4038', U: ['w3', 'w3'], t: '#7b8574', p: [.45, '#7b8574'], a: [[0, .025, 0, 11, '#7b8574']] }]],
 };
-export const planRowAngustia = W => planTerrace(W, T), rowAngustia = (B, K, W, c) => terrace(B, K, W, c, T);
+// The church of A Angustia stands on a rock beside the street. Its east end is a blind gable of rubble; the garden walls on both sides of it rise from the rock.
+const CHURCH = 96960102, EAST = [[834.91, -195.42], [835.86, -189.93]], SOUTH = [[835.86, -189.93], [828.33, -188.6]], ROCK = [[835.95, -186.5], [836, -190], [835.05, -195.4], [834.1, -200.8], [833, -206.4]], lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; };
+export function planRowAngustia(W) {
+  planTerrace(W, T); for (const q of W.barriers) if (q.k === 'wall' && (Math.hypot(q.p[0] - 835.86, q.p[1] + 189.93) < .3 || Math.hypot(q.p[0] - 834.91, q.p[1] + 195.42) < .3)) { q.h = 3.1; q.m = 'rubble'; }
+  for (let i = 1; i < ROCK.length; i++) { const [a, b] = [ROCK[i - 1], ROCK[i]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])); for (let k = 0; k <= n; k++) W.disc(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, .45); }
+  // Broken yellow lines along both kerbs
+  const LINES = [[[840.3, -149], [840.2, -159], [838.8, -170], [837.4, -181.5], [836.9, -190], [835.9, -196], [834.5, -205.5]], [[845.5, -150], [845.5, -157], [844.6, -166], [843, -183], [842.3, -190], [841.4, -198], [841.6, -203.5]]];
+  for (const l of LINES) for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), at = s => [a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L]; for (let s = .2; s < L - .6; s += 2.5) W.city.paint.push(Object.assign([...at(s), ...at(Math.min(L, s + 1.9))], { yellow: 1 })); }
+}
+export function rowAngustia(B, K, W, c) {
+  terrace(B, K, W, c, T); const R = random(15), b = W.buildings.find(b => b.id === CHURCH), top = b.y + b.h;
+  for (const [[p, q], m, k] of [[EAST, 'rubble', '#918c80'], [SOUTH, 'plaster', '#d8cdc2']]) { let f = Frame.wall(B, ...p, ...q, W.ground(...p) - .5); if (f.n[0] * (m === 'rubble' ? 1 : 0) + f.n[2] * (m === 'plaster' ? 1 : 0) < 0) f = Frame.wall(B, ...q, ...p, W.ground(...p) - .5); f.box(m, -.06, 0, -.1, f.length + .06, top - f.o[1] - .12, .14, lin(k, .3), ''); if (m === 'plaster') { f.box('trim', 4.3, 5.2, .14, 5.2, 6.5, .2, c, ''); f.box('pane', 4.42, 5.32, .2, 5.08, 6.38, .205, lin('#ffffff'), ''); } }
+  // Bed rock: slanting blocks at the foot, smaller towards the top
+  for (let i = 1; i < ROCK.length; i++) { const f0 = Frame.wall(B, ...ROCK[i - 1], ...ROCK[i], 0), f = f0.n[0] > 0 ? f0 : Frame.wall(B, ...ROCK[i], ...ROCK[i - 1], 0), N = Math.ceil(f.length / .45), M = 7, H = [1.9, 2.7, 2.2, 1.2][i - 1], noise = (u, v) => Math.sin(u * 2.3 + v * 3.1 + i) * .5 + Math.sin(u * 5.1 - v * 4.3) * .3 + Math.sin(u * 9.7 + v * 8.9) * .2;
+    const pts = [], uv = []; for (let y = 0; y <= M; y++) { const r = [], t = []; for (let x = 0; x <= N; x++) { const u = f.length * x / N, s = y / M, g = f.p(u, 0, .4), e = W.ground(g[0], g[2]), d = Math.max(.02, (1 - s * s) * .42 + noise(u + i * 5, s * 2) * .16 * (1 - s)); r.push(f.p(u, e - .25 + s * (H + noise(u, 7) * .35), y === M ? -.1 : d)); t.push([u * .8, s * H * .8]); } pts.push(r); uv.push(t); } B.grid('rubble', pts, uv, lin('#7b786c', .5)); }
+  for (const [x, z, r] of [[834.9, -187.6, 1], [834.6, -189, .8], [833, -201.4, .7], [832.4, -204.6, .9]]) for (let i = 0; i < 4; i++) evergreen(B, x + (R() - .5) * 1.2, W.ground(836, z) + 2.9, z + (R() - .5) * 1.6, r * (.6 + R() * .4), r * (1 + R() * .7), lin('#5b6b36', .3));
+  { // Party wall of no. 6: yellowish ribbed sheets at the top, a green net over the foot and a slack green cable tube
+    const f = Frame.wall(B, 843.7, -189.5, 844.4, -182.9, Math.min(W.ground(843.2, -189.5), W.ground(843.8, -183))), g = f.n[0] < 0 ? f : Frame.wall(B, 844.4, -182.9, 843.7, -189.5, f.o[1]), q = W.buildings.find(b => b.id === 98959346), L = g.length, H = q.y + q.h - g.o[1];
+    for (let u = 0; u < L - .1; u += .22) g.box('paint', u, H - 2.5, .02, Math.min(L, u + .15), H - .1, .07, lin(u % .66 < .2 ? '#a99d68' : '#b5a972'), ''); g.box('paint', 0, H - 2.5, .01, L, H - .1, .03, lin('#9a8f5e'), '');
+    g.box('plaster', .5, 3.3, .01, 3.1, 5.9, .03, lin('#a59a8a', .8), ''); g.box('plaster', 3.3, 3.5, .01, 5.9, 5.6, .03, lin('#9c8f7c', .8), '');
+    g.box('far', .1, .1, .1, L - .1, 2.5, .13, lin('#3f4c3a'), ''); for (const u of [.2, L / 2, L - .2]) g.box('iron', u - .03, 0, .13, u + .03, 2.7, .18, lin('#6b5a44'), ''); g.box('paint', .1, .02, .1, L - .1, .2, .2, lin('#2b7f92'), '');
+    const at = k => [L * k, 3.1 + 2.4 * (k - .45) ** 2 * (k > .45 ? 3.2 : 1.6), .2]; for (let k = 0; k < 14; k++) K.rod(g, at(k / 14), at((k + 1) / 14), .055, 'paint', 7, lin('#37b53e')); }
+}

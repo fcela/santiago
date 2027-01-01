@@ -6,6 +6,7 @@ import { Builder, Frame } from '../engine/geometry.js';
 import { Carver, CORNICE, scale } from './baroque.js';
 import { door, gallery, railing, random, sash, surround, wall } from './houses.js';
 import { pediment } from './palaces.js';
+import { northFront } from './northfront.js';
 import { planColleges, xerome } from './colleges.js';
 import { fonseca, planFonseca } from './fonseca.js';
 import { froitoso, planFroitoso } from './froitoso.js';
@@ -308,16 +309,7 @@ function pinario(B, K, W, c) {
     const x = P.reduce((s, p) => s + p[0], 0) / 4, z = P.reduce((s, p) => s + p[1], 0) / 4; for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4]; B.poly('roof', [[a[0], f.o[1] + 22.9, a[1]], [b[0], f.o[1] + 22.9, b[1]], [x, f.o[1] + 25.2, z]], [[0, 0], [8.5, 0], [4.2, 4.8]], [.95, .9, .86, .2]); } }
 }
 // North front of the cathedral: twin doors, two storeys of columns, side pediments and a central attic with Saint James.
-function north(B, K, W, c) {
-  const f = front(B, W, EDGE.north, .5), L = f.length, g = f.shift(L / 2, 0, 0), R = random(37), k = L / 2, A = [-8.1, -1.95, 1.95, 8.1], low = A.map(u => Math.abs(u) < 4 ? { u: u - 1.1, v: .3, w: 2.2, h: 5.3, arch: 1.1 } : { u: u - .7, v: 2.6, w: 1.4, h: 3.2, arch: .7 }), high = A.map(u => ({ u: u - .75, v: 11.3, w: 1.5, h: 4, arch: .75 }));
-  wall(g, 'fine', -k, k, -2, 9.4, low, c, { depth: .7 }); wall(g, 'fine', -k, k, 9.4, 19.6, high, c, { depth: .6 }); for (const s of [-1, 1]) B.quad('ashlar', ...(s < 0 ? [[-k, -2, -.6], [-k, -2, 0], [-k, 19.6, 0], [-k, 19.6, -.6]] : [[k, -2, 0], [k, -2, -.6], [k, 19.6, -.6], [k, 19.6, 0]]).map(p => g.p(...p)), 0, 0, .6, 21, c);
-  low.forEach((h, i) => { if (i % 3) { g.rect('glass', h.u, h.v, h.u + h.w, h.v + h.h, -.6, DARK); door(g.shift(0, 0, -.2), { ...h, h: 4.2 }, lin('#2f2a22'), R); for (let j = 1; j < 6; j++) { const a = Math.PI * j / 6; K.rod(g, [h.u + 1.1, 4.55, -.5], [h.u + 1.1 + Math.cos(a) * 1.05, 4.55 + Math.sin(a) * 1.05, -.5], .025, 'iron', 4); } K.relief(g, h.u, 6.1, h.u + 2.2, 8, .04, 50 + i); } else { sash(g, h, lin('#20262a'), R, { back: .5, rows: 6, m: 'iron', bar: .04 }); surround(g, { ...h, h: h.h - .7 }, c, .22, .08); } });
-  high.forEach((h, i) => { sash(g, h, lin('#20262a'), R, { back: .45, rows: 7, m: 'iron', bar: .04 }); surround(g, { ...h, h: h.h - .75 }, c, .26, .1); K.relief(g, h.u - .1, 15.7, h.u + 1.6, 17.6, .03, 60 + i); });
-  const P = [11, 5.7, 4.1]; for (const s of [-1, 1]) for (const u of P) { for (const [a, b, r] of [[.9, 8.3, .42], [9.9, 18, .4]]) { g.box('trim', s * u - .62, a - (a < 1 ? 2 : .5), 0, s * u + .62, a, 1.15, c); K.column(g, s * u, a, b, .58, r, { fluted: false }); K.pilaster(g, s * u, a, b, 0, r, .1); } } for (const [a, b] of [[.9, 8.3], [9.9, 18]]) K.pilaster(g, 0, a, b, 0, .38, .25); K.statue(g, 0, 11.4, .55, 2.2); g.box('trim', -.5, 11.1, 0, .5, 11.4, .95, c);
-  for (const [v, q] of [[8.3, .95], [18, 1.15]]) { g.box('trim', -k, v, 0, k, v + .6, .35, c); g.mould('trim', scale(CORNICE, q), -k, k, v + .55, c, true, .35); for (const s of [-1, 1]) for (const [a, b] of [[10.3, 11.7], [3.5, 6.3]]) { g.box('trim', Math.min(s * a, s * b), v, 0, Math.max(s * a, s * b), v + .6, 1.15, c); K.ring(g, Math.min(s * a, s * b), Math.max(s * a, s * b), 1.15, v + .55, scale(CORNICE, q), .35); } }
-  for (const s of [-1, 1]) { pediment(B, g, s * 8.1, 3.3, 19.6, 1.7, .7, c); g.box('fine', s * 8.1 - 3.6, 19.4, -.6, s * 8.1 + 3.6, 19.62, .5, c, ''); K.relief(g, s * 8.1 - 1.4, 21.2, s * 8.1 + 1.4, 22.8, .1, 66); for (const u of [11.3, 5.2]) K.pinnacle(g, s * u, 19.6, .3, 3.2, .36); K.sweep(g, s * 6.6, 19.6, s * 4.7, 23.4, -.2, .5); }
-  g.box('fine', -4.7, 19.4, -.8, 4.7, 24.6, .3, c, ''); for (const u of [-4.2, -1.75, 1.75, 4.2]) K.pilaster(g, u, 19.8, 24.2, .3, .36, .28); for (const u of [-3, 0, 3]) K.statue(g, u, 20.2, .55, 2.5); g.mould('trim', scale(CORNICE, .85), -4.7, 4.7, 24.2, c, true, .3); { const N = 14, r = 4.9; for (let i = 0; i < N; i++) { const a = i / N * 2 - 1, b = (i + 1) / N * 2 - 1, h = x => 24.9 + 1.6 * Math.sqrt(1 - x * x * .92); B.poly('fine', [g.p(a * r, 24.8, .3), g.p(b * r, 24.8, .3), g.p(b * r, h(b), .3), g.p(a * r, h(a), .3)], [[a * r, 0], [b * r, 0], [b * r, 2], [a * r, 2]], c, g.n); K.rod(g, [a * r, h(a), .3], [b * r, h(b), .3], .2, 'trim', 6); } } K.ball(g, 0, 25.6, .3, .5, 10); K.statue(g, 0, 26.6, .1, 2.6); for (const u of [-4.4, 4.4]) K.pinnacle(g, u, 24.9, .1, 2.8, .3);
-}
+function north(B, K, W, c) { const f = front(B, W, EDGE.north, .5), L = f.length; northFront(B, K, f.shift(L / 2, 0, 0), L / 2, random(37)); }
 // Fonte da Angustia, set in the wall below the chapel: a monk with a staff under a shell and a pediment, a winged head over the spout, and a half-round basin.
 function mezonzo(B, K, W, c) {
   const y = W.ground(782.8, -190.9), f = new Frame(B, [782.75, y, -192.78], [1, 0, 0], [0, 0, 1]), a = 1.02, S = 1.08, E = 2.12; f.box('ashlar', -2.6, -.5, -.45, 2.6, 2.95, 0, c, ''); f.box('trim', -2.7, 2.95, -.55, 2.7, 3.1, .1, c, '');

@@ -95,5 +95,5 @@ function music(B, K, W, { poly, CONC, DARK, SLATE, BEIGE }) {
   walls(FRONT, flat(288.4), 'plaster', SLATE); lid(FRONT, flat(288.4), DARK); walls(LINK, flat(287.2), 'plaster', SLATE); lid(LINK, flat(287.2), lin('#8a9296'));
   { const f = Frame.wall(B, ...FRONT[3], ...FRONT[2], 0); f.box('paint', .7, 284, 0, 1.9, 285.1, .04, lin('#1c1f22'), ''); for (const [a, b] of [[3, 2], [0, 3]]) { const h = Frame.wall(B, ...FRONT[a], ...FRONT[b], 0); for (let v = 283; v < 288.3; v += .35) h.box('paint', 0, v, 0, h.length, v + .02, .01, DARK, ''); } }
   roundTree(B, K, random(77), 1077.2, W.ground(1077, -665.5), -665.2, 2, 2.6);
-  for (const [a, b, c, d] of HEDGES) { const f = Frame.wall(B, a, b, c, d, 0), l = f.length, y = Math.min(W.ground(a, b), W.ground(c, d)); hedge(f.shift(0, 0, .9), l, y - .3, y + 5.6, 1.8, lin('#a9c078')); }
+  for (const [a, b, c, d] of HEDGES) { const f = Frame.wall(B, a, b, c, d, 0), l = f.length, y = Math.min(W.ground(a, b), W.ground(c, d)); hedge(f.shift(0, 0, .9), l, y - .3, y + 5.6, 1.8, lin('#869c62')); }
 }

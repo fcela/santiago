@@ -8,8 +8,8 @@ const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b,
 const TABLES = [[264.2, -53.6], [268, -53.4], [263.4, -51.2], [267.6, -51.1]]; // under the four square parasols of the aerial photograph
 const T = {
   193150714: [[267.6, -48.1, 0, GRAN, { g: 3.3, m: 'ashlar', G: `B.1:.75${GREEN} B.33:.75${GREEN} D.545:1.7${GREEN} B.67:.75${GREEN} W.87:1.35#8f9692`, U: ['l4:1.1', 'w4:.95', 'w4:.85'], at: [[.12, .33, .55, .84], [.12, .33, .6, .84], [.12, .33, .6, .84]], f: GREEN }], [259.35, -45.4, 0, GRAN, { g: 3.3, m: 'ashlar', G: `B.3:.8${GREEN} D.7:1.1${GREEN}`, U: ['b2:1.05', 'w2:.95', 'w2:.85'], f: GREEN }]],
-  1235070727: [278.85, -47.05, 0, GRAN, { g: 3.2, m: 'ashlar', G: `V.25:1${GREEN} D.72:1.15${GREEN}`, U: ['r2:1.05', '0', '0'], t: 's', f: FRAME, y: [[.02, .98, 2, 3, '#efeeea', .6]] }],
-  193150719: [286.2, -43.7, 0, GRAN, { g: 3.2, m: 'ashlar', G: `D.14:1.15${GREEN} B.38:.9${GREEN} D.62:1.15${GREEN} B.86:.9${GREEN}`, U: ['b3:1.1', '0', '0'], t: 's', f: FRAME, y: [[.02, .98, 2, 3, '#efeeea', .6]] }],
+  1235070727: [278.85, -47.05, 0, GRAN, { g: 3.2, m: 'ashlar', G: `V.25:1${GREEN} D.72:1.15${GREEN}`, U: ['r2:1.05', '0', '0'], t: 's', f: FRAME, y: [[.02, .98, 1, 2, '#efeeea', .6]] }],
+  193150719: [286.2, -43.7, 0, GRAN, { g: 3.2, m: 'ashlar', G: `D.14:1.15${GREEN} B.38:.9${GREEN} D.62:1.15${GREEN} B.86:.9${GREEN}`, U: ['b3:1.1', '0', '0'], t: 's', f: FRAME, y: [[.02, .98, 1, 2, '#efeeea', .6]] }],
 };
 export function planCervantesLeste(W) { planTerrace(W, T); W.disc(...KIOSK, 1.3); W.disc(...POST, .35); for (const [x, z] of TABLES) W.disc(x, z, .95); }
 export function cervantesLeste(B, K, W, c0) {

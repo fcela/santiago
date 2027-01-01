@@ -128,11 +128,11 @@ export const FRONTS = {
   // Calexón da Tafona, last house
   485422565: 'p wg w 3',
   // Rúa de San Roque, from the 1997 elevation sheets, matched by order and width
-  1189760263: 'p wg w 3', 1189760261: 'p gg w 3', 1189760260: 'p bg w 3', 1189760259: 'p bg w 2', 1189760258: 'p wg w 3', 1189760257: 'p wg w 2', 1189760256: 'p wg w 3', 1189760255: 'p wg w 2', 1189760254: 'p wg w 2', 1189760253: 'p wg w 2', 1189760252: 'p wg w 2', 1189760251: 'p wg w 2', 1190417051: 'p bg w 3', 1190417050: 'p ww w 2', 1190417049: 'p wB w 2', 1190417048: 'p ww w 3', 1190417047: 'p mm w 3', 541690839: 'p wg w 3', 7744274: 'p b w 5', 401315354: 'p m w 5',
+ 
   // Rúa dos Loureiros, Calexón da Estila and Rúa de Santa Clara, from the 1997 elevation sheets
   1189760249: 'p ww w 2', 1189760248: 'p wg w 3', 1189760247: 'p ww w 3', 1189760246: 'p wm w 3', 1189760250: 'p bb w 3', 1255050540: 'p bg w 3', 1273376543: 'p wg w 3', 401315411: 'p Bw/ww w 2', 401315425: 'p Bbg w 2', 401315426: 'p mw w 3', 401315402: 'p mw w 3', 401315393: 'p bgg w 3', 401315351: 'p ww w 3', 401315350: 'p b w 2', 1189761894: 'p w w 3', 1189761893: 'p m w 3', 1189761895: 'p dBg w 3', 1189761896: 'p bg w 2', 1189761897: 'p wg w 3', 1189761898: 'p w w 2', 1189761899: 'p w w 2', 1189761900: 'p w w 4', 1189761901: 'p wg w 3', 1189761902: 'p wg w 3', 1189761903: 'p w w 3', 1189761904: 'p wg w 3', 1189761905: 'p w w 3', 1189761906: 'p gg w 3', 1189761907: 'p w w 2', 1189004620: 'p ww w 2', 1189004619: 'p ww w 2', 1189004618: 'p w w 2', 1189004617: 'p b/w w 3', 1189004616: 'p w w 3', 1189004615: 'p w w 2', 1189004614: 'p wg w 2', 1189004612: 'p wg w 2', 1189004595: 'p w w 2', 1189004596: 'p w w 2', 1189004597: 'p w w 3', 1189004599: 'p b w 2', 541690834: 'p wgg w 2', 541690833: 'p bb w 3', 541690835: 'p d w 3', 541690831: 'p wgg w 0',
   // Rúa de San Roque 1 to 11 and Rúa do Hospitaliño, from the 1997 elevation sheets
-  401315419: 'p mB w 3', 401315365: 'p bb w 3', 401315364: 'p ww w 4', 401315381: 'p ww w 4', 401315416: 'p dg/ww w 3', 401315345: 'p ww w 5', 401315320: 'p ww w 3', 401315315: 'p ww/wm w 3', 401315341: 'p db w 3', 401315313: 'p bb w 2', 401315430: 'p mw w 2', 401315377: 'p d w 2', 1255038039: 'p mw w 3', 291429597: 'p bgg w 2',
+  401315345: 'p ww w 5', 401315320: 'p ww w 3', 401315315: 'p ww/wm w 3', 401315341: 'p db w 3', 401315313: 'p bb w 2', 401315430: 'p mw w 2', 401315377: 'p d w 2', 1255038039: 'p mw w 3', 291429597: 'p bgg w 2',
   // Rúa de Santa Clara 18 to 21
   1189004600: 'p rr we 2', 1189004601: 's wBw ge 3', 1189004602: 'p wB ge 2', 1189004604: 'p w ge 3',
   // Rúa das Rodas, Rúa do Hospitaliño and Costa Vella, from the 1997 elevation sheets

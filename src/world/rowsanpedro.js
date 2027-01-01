@@ -43,7 +43,7 @@ const F = groundFloors([
   // Corner of Rúa da Carricova
   [96960041, 760.9, -119.1, 6.5, 2.8, `D.27:1.05${BLACK} D.74:1.05${BLACK}`, { ...white, U: ['w2:1', 'r2:1'] }],
   // South side, from east to west
-  [98642017, 832.2, -123.7, 6.2, 3, `B.36:1.1${BLACK} D.78:1.15${BLACK}`, { apron: 1, ...white, U: ['w2:1'] }],
+  [98642017, 832.2, -123.7, 8.6, 3, `B.36:1.1${BLACK} D.78:1.15${BLACK}`, { apron: 1, ...white, U: ['w2:1', 'w2:1'] }],
   [98959387, 826.6, -122.4, 5.4, 3, `D.24:1.1${BLACK} R.68:2#4a5a54`, { apron: 1, c: LIGHT }],
   [98959447, 820.7, -121.1, 6.7, 3, `S.18:1.1${BROWN} S.5:1.3${BLACK} S.82:1.3${BLACK}`, { apron: 1 }],
   [98959450, 814.6, -119.7, 5.8, 3, `D.28:1.15${BLACK} O.75:1.7${MAROON}`, { l: W }],
@@ -74,6 +74,30 @@ const F = groundFloors([
   [97262960, 647.2, -77, 5.6, 3, `D.3:1.05${WHITE} D.76:1.2#6f7f78`, { m: 'p', l: W, p: W, U: ['w2:1', 'b2:1.05'], B: [1], base: [.6, '#a3a59f'] }],
   [97262877, 642.3, -75.8, 4.4, 2.5, `W.3:1.05${WHITE} D.72:1${PALE}`, { ...white, t: W, U: ['w2:.75'], at: [[.38, .62]], f: WHITE, base: [.7, STONE, GRAN] }]
 ], STONE);
+// The square with the cross at the top of the street, from drives of 2015, 2022 and 2024. Rows as in terrace.js
+const OLD = '#e0dfd8', FOOT = [.55, '#9fa09c'];
+const SQUARE = {
+  // East side: the hairdresser's at the corner and the taller house behind it
+  97230863: [
+    [857.85, -125.7, 6.1, '#e2e1dc', { g: 3, G: `D.46:1.25#8d90ab D.69:1.05${BLACK}`, U: ['w2:1'], at: [[.2, .68]], t: 's', apron: 1, f: '#2b3a44' }],
+    [861.75, -130, 0, '#e2e1dc', { g: 3, G: 'B.18:.7', U: [], t: 's' }],
+    [868.65, -126.75, 0, '#e2e1dc', { g: 3, G: 'W.6:.8', U: ['w1:.9'], at: [[.35]], t: 's' }]],
+  97230861: [
+    [858.05, -115.2, 9.2, OLD, { g: 3.1, G: `D.17:1.1${BLACK} R.55:1.5#4c68a0 W.85:.8#2f4a3c`, U: ['wbw:1', 'w3:1'], at: [[.17, .55, .85], [.17, .55, .85]], t: 's', apron: 1, f: '#3f5a48', n: [[.47, .63, 2.5, 2.85, '#d8d6cc']] }],
+    [869.45, -115.5, 0, OLD, { g: 3.1, G: 'B.38:.8 B.66:.8', U: ['wbw:1', 'w3:.95'], at: [[.12, .38, .66], [.12, .38, .66]], t: 's', f: '#4f6a78' }]],
+  // West side, from the corner of Rúa de San Pedro up Rúa da Cruz de San Pedro
+  98642008: [841.05, -116.75, 7.8, OLD, { g: 3, G: 'F.52:1.15#5b5f5c D.87:1.1#2b2724', U: ['w1:1.05', 'w1:.85'], at: [[.55], [.55]], t: 's', apron: 1, p: FOOT }],
+  98642015: [844.25, -112.6, 7.8, OLD, { g: 3, G: `D.27:1.05${BLACK} D.64:1.05${BLACK}`, U: ['w2:1', 'w1:.9'], at: [[.27, .64], [.66]], t: 's', apron: 1, p: FOOT, n: [[.86, .97, 1.2, 2.2, '#c9a83e']] }],
+  98642025: [847.6, -108.1, 6.6, '#aeaca0', { g: 3, G: 'D.2:1#4b4741 W.5:.9 D.8:1#4b4741', U: ['w2:1'], at: [[.27, .74]], t: 's', apron: 1 }],
+  98642033: [850.75, -103, 8.4, '#d3ceba', { g: 3, G: `D.25:1.1${BLACK} D.72:1.1#4b4741`, U: ['w2:1', 'w2:1'], t: 's' }],
+  // Rúa da Angustia, west side behind the corner house
+  97225198: [839.15, -150.15, 6.4, '#cfcdc2', { g: 3, G: 'W.66:1.15#5f8a68', U: ['w2:1'], t: '#8f8f88', p: [1.05, '#98978f'] }],
+  97225175: [839, -156, 6.4, '#dddbd2', { g: 3, G: 'B.3:1.1 D.76:1.1#1f3a30', U: ['w2:1'], t: 's', p: [.7, '#a9a69c'] }]
+};
+Object.assign(F.T, SQUARE);
+// Second street front of the two corner houses
+F.T[98642017].push([837.4, -121.5, 0, W, { g: 3, G: `B.2:.8 F.52:1.05#7a2f2a D.84:1.1${BLACK}`, U: ['wbw:1', 'w2:1'], at: [[.3, .57, .82], [.3, .82]], t: 's', apron: 1, p: FOOT }]);
+F.T[97225176].push([839.25, -141.1, 0, W, { g: 2.9, G: `F.08:1.5${WHITE} F.4:1.1${WHITE} d.63:1.05${WHITE} R.86:2.3#6f7573`, U: ['brrr:1.05', '0'], at: [[.12, .4, .66, .88]], t: 's' }]);
 export function planRowSanPedro(W) {
   planTerrace(W, F.T);
   // The height survey gives two trees on the north pavement; the pictures of 2016 and 2024 show none

@@ -6,6 +6,8 @@ import { Carver, CORNICE, scale } from './baroque.js';
 import { door, random, sash, surround, wall } from './houses.js';
 import { freeze } from './city.js';
 import { text } from './lettering.js';
+import { caballos } from './cabalos.js';
+import { lantern } from './palaces.js';
 import { casaCabido } from './casacabido.js';
 const lin = (h, a = .45) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, DARK = [.03, .035, .04, .9], IRON = lin('#17181a'), WOOD = lin('#22282a'), LID = lin('#dcdad2');
 const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < .6;
@@ -32,6 +34,7 @@ export function east(W, y0) {
 // Buildings around the two squares: outlines whose fronts are drawn here or need the heights of the photographs.
 export function squares(W) {
   // The lanterns on the walls of the cathedral hang high, on large wrought brackets
+  W.city.wall = W.city.wall.filter(p => !near(p, [97.6, 69.65]) && !near(p, [95.65, 55.38])); // the treasury wing draws its own two lanterns
   for (const p of W.city.wall) if (near(p, [100.46, 83.46])) { p[0] = 102.35; p[1] = 84.1; p[2] = .5; } // between the first-floor window and the shop window
   for (const p of W.city.wall) if (near(p, [131.31, 13.49]) || near(p, [135.23, -8.81])) p[2] = 3;
   for (const b of W.buildings) {
@@ -121,7 +124,7 @@ function wing(B, K, W, c) {
     if (i === 1) f.box('paint', h.u + .05, 2.6, back + .1, h.u + 1.95, 2.95, .5, lin('#e2dfd6'), ''); fan(f, m, 3.9, .86, back + .04, 'glass', DARK); for (const e of [-.4, 0, .4]) K.rod(f, [m, 3.9, back + .06], [m + e * 2, 3.9 + Math.sqrt(.74 - Math.min(.7, 4 * e * e)), back + .06], .025, 'paint', 4, green); arcs(K, f, m, 3.9, 1.18, .05, .17); arcs(K, f, m, 3.9, 1.5, .02, .06); for (const g of [-1, 1]) f.box('trim', m + g * 1.18 - .17, -.5, 0, m + g * 1.18 + .17, 3.9, .16, c); });
   for (const u of [6.2, 10, 13.75, 17.45, 21.2]) { f.lathe('carved', [[.34, -.04], [.34, .05], [.26, .08], [.2, .2], [0, .26]].map(([r, h]) => [r, h]), u, 4.75, .02, 14, c); K.ball(f, u, 4.9, .08, .26, 12); }
   // Bronze relief and the lamp beside it
-  f.box('metal', 2.45, 4, 0, 3.95, 5.5, .1, lin('#4a5f55')); K.c = lin('#62776b'); K.relief(f, 2.55, 4.1, 3.85, 5.4, .1, 77); K.c = c;
+  f.box('metal', 2.45, 4, 0, 3.95, 5.5, .1, lin('#4a5f55')); K.c = lin('#62776b'); K.relief(f, 2.55, 4.1, 3.85, 5.4, .1, 77); K.c = c; f.box('metal', 2.75, 3.3, 0, 3.65, 3.98, .06, lin('#46524c')); for (const [u, v] of [[1.35, 4.1], [15.45, 5]]) lantern(f, K, u, v); f.box('fine', .9, 3, 0, 1.5, 3.3, .03, lin('#c9c0a8'));
   f.mould('trim', scale(CORNICE, .8), 0, L, 5.95, c, true); for (const [i, h] of mid.entries()) { f.rect('glass', h.u, h.v, h.u + h.w, h.v + h.h, -.42, DARK); bars(K, f, h, .06, .15); surround(f, h, c, .2, .1); const u = h.u + .55; f.box('trim', u - .85, 8.06, 0, u + .85, 8.2, .26, c); f.box('trim', u - .85, 6.18, 0, u + .85, 6.32, .2, c); if (i % 2) { K.relief(f, u - .6, 8.15, u + .6, 9, .1, 61 + i); K.statue(f, u, 8.2, .12, .75); } else for (const g of [-1, 1]) K.rod(f, [u + g * .85, 8.25, .16], [u, 8.72, .16], .08, 'trim', 5); }
   for (const [i, u] of [14.5, 20.7].entries()) K.relief(f, u - .5, 6.6, u + .5, 8.1, .03, 29 + i); f.box('trim', 0, 9.2, 0, L, 9.45, .3, c); up.forEach((h, i) => { const u = h.u + h.w / 2, r = h.w / 2; f.rect('glass', h.u, h.v, h.u + h.w, h.v + h.h, -.66, DARK); for (const e of [-.33, 0, .33]) f.box('paint', u + e * h.w - .025, h.v, -.66, u + e * h.w + .025, h.v + h.h - .1, -.6, LID, 'btd'); for (const v of [10.5, 11.3, 12.1]) f.box('paint', h.u, v, -.66, h.u + h.w, v + .05, -.6, LID, 'lr'); K.balustrade(f, h.u, h.u + h.w, 9.48, -.15, .95); arcs(K, f, u, h.v + h.h - r, r + .12, .06, .13); });
   for (let i = 0; i <= N; i++) { const u = Math.min(L - .3, a + s * i); f.box('trim', u - .19, 9.45, 0, u + .19, 12.25, .2, c); f.box('trim', u - .27, 12.2, 0, u + .27, 12.38, .28, c); if (i < N) K.rod(f, [u, 12.95, 0], [u, 12.95, .14], .18, 'trim', 12); } f.mould('trim', scale(CORNICE, 1), a, L, H - .8, c, true);
@@ -148,16 +151,6 @@ function flight(B, K, W, c) {
   // Solid sloping parapets with balusters and stone balls
   const v = d => d <= 0 ? 0 : -(DOOR - SQUARE) * Math.min(1, d / 5.4); for (const u of [.2, L - .2]) { for (const [a, b] of [[-6.5, 0], [0, 5.6]]) { if (u > 1 && a < 0) continue; for (const [h, k, s] of [[.95, .2, 'trim'], [.12, .24, 'trim']]) { const q = (x, y, z) => f.p(x, y, z); for (const m of [1, -1]) { const A = u + m * k; const P = [q(A, v(a) + h, a), q(A, v(b) + h, b), q(A, v(b) + h - .2, b), q(A, v(a) + h - .2, a)]; B.poly(s, m > 0 ? P.reverse() : P, [[0, 0], [b - a, 0], [b - a, .2], [0, .2]], c); } B.quad(s, q(u - k, v(b) + h, b), q(u + k, v(b) + h, b), q(u + k, v(a) + h, a), q(u - k, v(a) + h, a), 0, 0, .4, b - a, c); } const n = Math.round((b - a) / .36); for (let i = 0; i < n; i++) { const d = a + (b - a) * (i + .5) / n; f.lathe('trim', [[.08, 0], [.06, .08], [.12, .28], [.06, .5], [.08, .64]], u, v(d) + .12, d, 8, c); } }
     for (const d of u < 1 ? [-6.5, 0, 5.7] : [0, 5.7]) { f.box('trim', u - .26, v(d) - .3, d - .26, u + .26, v(d) + 1.15, d + .26, c, ''); f.box('trim', u - .32, v(d) + 1.15, d - .32, u + .32, v(d) + 1.28, d + .32, c, ''); f.lathe('trim', [[.2, 0], [.1, .1], [.1, .2]], u, v(d) + 1.28, d, 10, c); K.ball(f, u, v(d) + 1.72, d, .27, 14); const q = f.p(u, 0, d); W.disc(q[0], q[2], .3); } for (let d = u < 1 ? -6.5 : 0; d < 5.7; d += .4) { const q = f.p(u, 0, d); W.disc(q[0], q[2], .25); } }
-}
-// Fountain with four sea horses under a bowl, and a seated woman holding a star.
-function caballos(B, K, W, c) {
-  const [x, z] = CABALOS, f = new Frame(B, [x, W.ground(x, z) - .1, z], [1, 0, 0], [0, 0, 1]), grey = lin('#5f5b50'); f.lathe('trim', [[3.3, 0], [3.3, .2], [2.95, .21], [2.95, .4], [2.6, .41], [2.5, .55], [2.62, .95], [2.7, 1.2], [2.62, 1.32], [2.3, 1.34], [2.26, .8]], 0, 0, 0, 36, c); f.lathe('glass', [[2.28, 1.12], [0, 1.12]], 0, 0, 0, 36, [.05, .07, .08, .9]); f.lathe('carved', [[1.3, .6], [1.25, 1.2], [1.05, 1.5], [.8, 1.9], [.5, 2.2], [.34, 2.9]], 0, 0, 0, 14, grey); K.c = grey;
-  // A limb is a row of overlapping balls along a smooth curve through [u, v, w, radius] points.
-  const limb = (g, P, n = 7, q = 9) => { const C = new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(...p)), false, 'centripetal'), N = (P.length - 1) * n; for (let i = 0; i <= N; i++) { const t = i / N, p = C.getPoint(t), j = Math.min(P.length - 2, Math.floor(t * (P.length - 1))), e = t * (P.length - 1) - j; K.ball(g, p.x, p.y, p.z, P[j][3] + (P[j + 1][3] - P[j][3]) * e, q); } };
-  for (let i = 0; i < 4; i++) { const g = f.turn(Math.PI / 4 + i * Math.PI / 2); limb(g, [[0, 1.15, .7, .42], [0, 1.65, .98, .43], [0, 2.1, 1.2, .36], [0, 2.5, 1.24, .25], [0, 2.86, 1.34, .18]]); limb(g, [[0, 2.9, 1.36, .17], [0, 2.8, 1.58, .155], [0, 2.62, 1.8, .105], [0, 2.52, 1.9, .095]], 6); K.ball(g, 0, 2.74, 1.5, .15, 9, 1.25);
-    for (const s of [-1, 1]) { g.lathe('carved', [[.05, 0], [.055, .06], [0, .2]], s * .09, 3.02, 1.32, 6, grey); limb(g, [[s * .22, 1.95, 1.2, .2], [s * .27, 1.98, 1.55, .13], [s * .27, 1.86, 1.82, .09]], 5, 8); limb(g, [[s * .27, 1.86, 1.82, .085], [s * .26, 1.6, 1.74, .06], [s * .26, 1.42, 1.72, .07], [s * .26, 1.38, 1.8, .085]], 5, 7); } for (let k = 0; k < 9; k++) { const t = k / 8; K.ball(g, Math.sin(k * 2.1) * .05, 2.02 + t * .98, .84 + t * .36, .13 - t * .04, 7, 1.3); }
-    K.rod(g, [0, 2.5, 1.96], [0, 2.3, 2.12], .012, 'glass'); K.rod(g, [0, 2.3, 2.12], [0, 1.14, 2.22], .014, 'glass'); }
-  K.c = c; f.lathe('trim', [[.42, 2.8], [.34, 3], [.3, 3.5], [.4, 3.9], [.55, 4.05], [.95, 4.25], [1, 4.45], [.92, 4.5], [.5, 4.45], [.42, 4.6], [.5, 4.85], [.56, 5], [.4, 5.1], [.36, 5.4], [.46, 5.5], [.46, 5.58], [0, 5.6]], 0, 0, 0, 18, c); limb(f, [[0, 5.78, 0, .27], [0, 5.8, .3, .2], [0, 5.65, .42, .13]], 5, 12); K.statue(f, 0, 5.55, 0, 1.75); K.rod(f, [.2, 6.65, .1], [.05, 7.4, 0], .03, 'metal', 5); for (let i = 0; i < 12; i++) { const a = Math.PI * i / 6, k = i % 2 ? .2 : .34; K.rod(f, [.05, 7.5, 0], [.05 + Math.cos(a) * k, 7.5 + Math.sin(a) * k, 0], .022, 'metal', 4); } W.disc(x, z, 2.7);
 }
 // Former bank, now the Museo das Peregrinacións: a porch above steps with three arches on round columns between two wider piers, a long iron balcony,
 // flat pilasters and a deep eave on stone brackets.

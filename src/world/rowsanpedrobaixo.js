@@ -1,12 +1,14 @@
 // Lower half of Rúa de San Pedro, from the square at its foot to Travesa de San Pedro: ground floors and corrected floors above, from a drive of 11 May 2016 and a walk
-// of 9 November 2017 on Mapillary. The names of the shops are left out, and two of the three openings of the long house at the foot of the north side (97405013) are not in the pictures. Rows as in groundfloor.js.
+// of 9 November 2017 on Mapillary. The names of the shops are left out. Rows as in groundfloor.js.
 import { drawGroundFloors, groundFloors } from './groundfloor.js';
+import { Frame } from '../engine/geometry.js';
+import { balcony } from './houses.js';
 import { planTerrace } from './terrace.js';
 const GRAN = 'ashlar', WHITE = '#e9e8e3', BLACK = '#1d2022', GREEN = '#1f3f34', BROWN = '#4a3226', STONE = '#a29379', W = '#e4e2da';
 const white = { m: 'p', l: W, p: W };
 const F = groundFloors([
   // North side, from west to east
-  [97405013, 501.5, -136.7, 14, 3, `D.18:1.1${GREEN} D.46:1.1${GREEN} R.8:1.6#a9aca8`, { m: 's', c: '#a08f74', U: ['r5:1.1', 'w5:1'], f: WHITE }],
+  [97405013, 501.5, -136.7, 14, 3.2, `D.29:1.25#2c2f2c D.55:1.15${GREEN} R.815:1.2#a9aca8`, { m: 's', c: '#a08f74', U: ['l3:1.2', 'l3:1.15'], at: [[.29, .55, .815], [.29, .55, .815]], f: WHITE }],
   [97404890, 509.3, -132.3, 3.9, 3, `D.3:1.25${GREEN} S.75:1.15${GREEN}`, { m: 's', c: '#a08f74', U: ['w2:1', 'w2:1'], f: '#2c6148' }],
   [97404822, 512.5, -130.3, 3.8, 3, `D.27:1${GREEN} S.72:1.2${GREEN}`],
   [97405041, 517.3, -127.4, 7.5, 3, `R.12:1.4#cfcfca S.38:1.3#8a8d86 D.62:1.05${BROWN} D.86:1.35#7a4a26`, { ...white, U: ['b3:1', 'b3:1'] }],
@@ -49,5 +51,10 @@ const F = groundFloors([
   [97404770, 595.6, -74.2, 12.9, 3, `W.09:1.05 D.26:1.05${BLACK} W.43:1.05 W.6:1.05 D.77:1.05${BROWN} W.92:1.05`, { ...white, U: ['r6:1.05', 'w6:1'], f: WHITE, base: [.7, STONE, GRAN], a: [[0, 1, 2.85, 3.05, STONE, GRAN]] }],
   [97404968, 604.2, -71.3, 5.3, 3, `D.18:1#2b2b28 W.5:1.4 R.84:1.15#b4b6b2`, { ...white, U: ['r3:1.05', '0'], f: WHITE, y: [[.02, .98, 1, 1, WHITE, .6]], base: [.7, STONE, GRAN] }],
 ], STONE);
+// Side of the corner house on the garden: white, with one long balcony near the corner. Its northern half is hidden by a tree in the pictures
+const SIDE = [[502.6, -152.9], [495.3, -140.1]];
+F.T[97405013].push([498.95, -146.5, 0, W, { g: 3.2, G: `D.44:1.1${BLACK} W.2:.9 W.71:.75`, U: ['lwl:1.15', 'w3:1.1'], at: [[.44, .2, .8], [.2, .44, .8]], t: 's', f: WHITE, a: [[.975, 1, 0, 12, STONE, GRAN]] }]);
 export const planSanPedroBaixo = W => planTerrace(W, F.T);
-export const sanPedroBaixo = (B, K, W, c) => drawGroundFloors(B, K, W, c, F);
+export const sanPedroBaixo = (B, K, W, c) => {
+  drawGroundFloors(B, K, W, c, F); const y = Math.min(...SIDE.map(p => W.ground(...p))), f = Frame.wall(B, ...SIDE[0], ...SIDE[1], y), up = Math.max(...SIDE.map(p => W.ground(...p))) - y; balcony(f, f.length * .61, f.length * .97, up + 3.3, c, .7);
+};

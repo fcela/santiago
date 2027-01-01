@@ -1,6 +1,6 @@
 // Garden of the former hospital of San Lázaro and the steel-clad office beside it, from a walk of October 2026 on Mapillary: ivy wall, railing with a garden gate between round-topped granite posts,
 // two palms, a spreading juniper, the drive with its iron gates, and the office with bands of windows, flags, a stone spiral and a row of trees. The walk was recorded up to 12 m too far east, which is corrected here.
-// The north and east sides of the office are assumed to be like the others.
+// The north side of the office is assumed to be like the west side.
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { flatter } from './chapels.js';
@@ -56,12 +56,13 @@ export function garden(B, K, W, c) {
 function office(B, K, W) {
   const b = W.buildings.find(b => b.id === OFFICE), R = random(OFFICE), top = 11.25, y = b.y + b.h - top, E = [[2198.8, -693.2], [2249.2, -686.4], [2253.1, -715], [2202.6, -721.8]], BANDS = [[.6, 2.7], [4.3, 6.1], [7.9, 9.7]], FRAME = lin('#2d2623');
   for (let s = 0; s < 4; s++) {
-    const p = E[(s + 1) % 4], q = E[s], f0 = Frame.wall(B, ...p, ...q, y), f = (() => { const out = f0.n[0] * ((p[0] + q[0]) / 2 - 2226) + f0.n[2] * ((p[1] + q[1]) / 2 + 704); return out > 0 ? f0 : Frame.wall(B, ...q, ...p, y); })(), L = f.length, south = s === 0, blind = south ? 42.6 : L, step = 2.6;
+    const p = E[(s + 1) % 4], q = E[s], f0 = Frame.wall(B, ...p, ...q, y), f = (() => { const out = f0.n[0] * ((p[0] + q[0]) / 2 - 2226) + f0.n[2] * ((p[1] + q[1]) / 2 + 704); return out > 0 ? f0 : Frame.wall(B, ...q, ...p, y); })(), L = f.length, south = s === 0, blind = south ? 42.6 : s === 1 ? 0 : L, step = 2.6;
     const sheet = (u0, u1, v0, v1) => { for (let u = u0; u < u1 - .01; u += step) { const e = Math.min(u1, u + step); f.rect('plaster', u, v0, e, v1, 0, STEEL[R() * 4 | 0]); f.box('iron', u - .01, v0, 0, u + .01, v1, .012, FRAME, ''); } };
     for (const [v0, v1] of [[-1.5, .6], [2.7, 4.3], [6.1, 7.9], [9.7, top]]) sheet(0, blind, v0, v1); if (blind < L) for (let v = -1.5; v < top; v += 1.6) sheet(blind, L, v, Math.min(top, v + 1.6));
     for (const [v0, v1] of BANDS) { const gap = south && v0 < 1 ? [36.2, 40] : null; f.rect('pane', 0, v0, blind, v1, -.28, lin('#4a5a60')); for (const [v, n, d] of [[v0, [0, 1, 0], 0], [v1, [0, -1, 0], 1]]) { const P = [f.p(0, v, 0), f.p(blind, v, 0), f.p(blind, v, -.28), f.p(0, v, -.28)]; B.quad('plaster', ...(d ? P.reverse() : P), 0, 0, blind, .28, STEEL[2], n); }
       for (let u = 0; u < blind + .1; u += step) f.box('iron', Math.min(blind, u) - .05, v0, -.3, Math.min(blind, u) + .05, v1, -.16, FRAME, ''); f.box('iron', 0, v1 - .09, -.3, blind, v1, -.16, FRAME, ''); if (K.fine) for (let u = .2; u < blind - step; u += step) if (R() < .2) f.box('paint', u, v1 - .4 - R() * .9, -.277, u + step - .4, v1 - .09, -.27, lin('#7d827f'), '');
       if (gap) { f.box('plaster', gap[0] - .5, .0, 0, gap[0], 4.3, 1.4, STEEL[1], ''); f.rect('pane', gap[0], .3, gap[1], 4.2, .03, lin('#6b7c82')); for (const u of [36.2, 37.4, 38.7, 39.95]) f.box('metal', u, .3, .03, u + .06, 4.2, .1, GREY, ''); f.box('metal', gap[0], 4.1, 0, gap[1] + .6, 4.24, 2, lin('#c8cdcd'), ''); f.box('fine', gap[0], -1, 0, gap[1], .3, 1.8, lin('#8f8b82'), ''); } }
+    if (s === 1) { for (const v of [1.6, 5.1, 8.7]) for (const [a, b] of [[7.5, 9.6], [10.1, 12.2], [20, 22.1], [22.6, 24.7]]) { const k = a > 15 ? .75 : 0; f.box('pane', a, v + k, 0, b, v + k + .55, .012, lin('#2d3437'), ''); f.box('iron', a, v + k, 0, b, v + k + .05, .05, FRAME, ''); } f.box('pane', 5.5, -.6, 0, 9, 1.1, .012, lin('#15181a'), ''); }
     f.box('iron', 0, top, -.3, L, top + .06, .04, FRAME, '');
   }
   B.poly('plaster', E.map(p => [p[0], y + top - .25, p[1]]), E.map(p => [p[0], p[1]]), lin('#8b8a85'), [0, 1, 0]);

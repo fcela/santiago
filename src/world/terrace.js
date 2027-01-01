@@ -62,7 +62,7 @@ function house(B, K, W, c, id, e, top, color, o) {
   // Balconies set back into the front: sides, floor, ceiling and a glazed door 1.1 m behind the rail
   for (const h of holes) if (h.t === 'q') { const a = h.u, b = h.u + h.w, s = h.v, t = h.v + h.h, k = wc.map((q, i) => i < 3 ? q * .8 : q), D = -1.2, door = { u: a + h.w * .18, v: s + .02, w: h.w * .64, h: Math.min(2.1, h.h - .2) }; F.box('plaster', a - .06, s - .08, D, a, t, -.16, k, ''); F.box('plaster', b, s - .08, D, b + .06, t, -.16, k, ''); F.box('slabs', a, s - .08, D, b, s, -.16, c, ''); F.box('plaster', a, t, D, b, t + .06, -.16, k, ''); F.box('plaster', a, s, D - .06, b, t, D, k, ''); sash(F.shift(0, 0, D + .2), door, fc, R, { rows: 3, back: .15 }); railing(F, a + .02, b - .02, s, -.1, -.1, .95, IRON, .12); }
   for (const h of holes) if (h.t !== 'q') { bands(F, h, .14, h.t === 'w'); if (o.apron && h.t === 'w') { const i = Math.floor((h.v - g) / S), v = g + i * S + .12; F.box('trim', h.u - .1, v, 0, h.u + h.w + .1, h.v - .08, .025, c, ''); } sash(F, h, fc, R, { rows: h.t === 'w' ? 2 : 3, back: .12 }); if (h.t === 'r') railing(F, h.u + .01, h.u + h.w - .01, h.v + .03, -.03, .05, .95, IRON, .13); if (h.t === 'b') { const p = band || c, q = band ? 'plaster' : 'trim'; F.box(q, h.u - .3, h.v - .14, 0, h.u + h.w + .3, h.v, .5, p, ''); railing(F, h.u - .27, h.u + h.w + .27, h.v, .02, .46, .92, IRON, .12); } }
-  for (const [a, b, p, q, col, deep] of hung) for (let i = p; i <= q; i++) gallery(F, a * L + .03, b * L - .03, g + i * S + (i === p ? .1 : 0), g + (i + 1) * S - .08, lin(col || PAINT), R, deep ?? .45);
+  for (const [a, b, p, q, col, deep] of hung) for (let i = p; i <= q; i++) if (deep < .1) flush(F, a * L + .03, b * L - .03, g + i * S + .35, g + (i + 1) * S - .42, lin(col || PAINT), R); else gallery(F, a * L + .03, b * L - .03, g + i * S + (i === p ? .1 : 0), g + (i + 1) * S - .08, lin(col || PAINT), R, deep ?? .45);
   // Awnings: [from, to, height of the front edge, colour, depth]
   for (const [a, b, v, col, d = 1] of o.w || []) { const u0 = a * L, u1 = b * L, s = ground((u0 + u1) / 2) + v, k = lin(col), top = [f.p(u0, s, d), f.p(u1, s, d), f.p(u1, s + .5, .04), f.p(u0, s + .5, .04)], n = [f.n[0] * .4, .9, f.n[2] * .4]; B.poly('paint', top, [[0, 0], [1, 0], [1, 1], [0, 1]], k, n); B.poly('paint', [...top].reverse(), [[0, 1], [1, 1], [1, 0], [0, 0]], k, n.map(q => -q)); f.box('paint', u0, s - .2, d - .015, u1, s + .01, d, k, ''); }
   for (const [a, b, v0, v1, seed] of o.r || []) K.relief(F, a * L, v0, b * L, v1, .03, seed || 5);
@@ -70,9 +70,15 @@ function house(B, K, W, c, id, e, top, color, o) {
   // Shop signs: [from, to, lower and upper edge above the pavement, colour]
   for (const [a, b, v0, v1, col] of o.n || []) { const s = ground((a + b) / 2 * L); f.box('paint', a * L, s + v0, 0, b * L, s + v1, .12, lin(col), ''); }
   // Panels storey by storey: [from, to, first floor, last floor, colour, lower and upper edge as shares of the storey, material, how far they stand out]
-  for (const [a, b, i0, i1, col, lo = 0, hi = .28, m, out = .05] of o.e || []) for (let i = i0; i <= i1; i++) F.box(m || 'plaster', a * L, g + (i + lo) * S, 0, b * L, Math.min(H, g + (i + hi) * S), out, lin(col), '');
+  for (const [a, b, i0, i1, col, lo = 0, hi = .28, m, out = .05] of o.e || []) for (let i = i0; i <= i1; i++) if (m === 'slats') { const v0 = g + (i + lo) * S, v1 = g + (i + hi) * S, k = lin(col); F.box('paint', a * L, v0, 0, b * L, v1, .015, k.map((q, j) => j < 3 ? q * .55 : q), ''); for (let v = v0; v < v1 - .05; v += .11) F.box('paint', a * L, v, 0, b * L, v + .06, .06, k, ''); } else F.box(m || 'plaster', a * L, g + (i + lo) * S, 0, b * L, Math.min(H, g + (i + hi) * S), out, lin(col), '');
   if (o.s) { pipe(f, L - .07, ground(L), H - .15, id); if (k && !P) cables(f, L, Math.min(H - .4, ground(0) + (o.g ?? 2.9) + .1), Math.min(H - .4, ground(L) + (o.g ?? 2.9) + .1), id); }
   F.mould('trim', [[.02, -.16], [.1, -.1], [.16, -.03], [.16, 0], [0, 0]], 0, L, H, c, true, 0);
+}
+// Wide window level with the wall: grey panel below, one broad fixed light above two narrow ones and a casement at each side
+function flush(f, a, b, v0, v1, col, R) {
+  const m = v0 + .5, t = v1 - .5, w = b - a; f.box('paint', a, v0, 0, b, v1, .02, col, ''); f.box('paint', a + .07, v0 + .06, .02, b - .07, m - .05, .032, lin('#4c4c4e'), '');
+  for (const [p, q, s, e] of [[.02, .27, m, v1], [.29, .71, t, v1], [.29, .71, m, t - .06], [.73, .98, m, v1]]) { const u0 = a + w * p + .05, u1 = a + w * q - .05, y0 = s + .05, y1 = e - .07; f.rect(R() < .5 ? 'glass' : 'pane', u0, y0, u1, y1, .024, [1, 1, 1, R()]); for (const [x0, z0, x1, z1] of [[u0, y0, u0 + .035, y1], [u1 - .035, y0, u1, y1], [u0, y0, u1, y0 + .035], [u0, y1 - .035, u1, y1]]) f.box('paint', x0, z0, .02, x1, z1, .05, col, ''); }
+  for (const v of [v0, v1]) f.box('paint', a, v - .03, 0, b, v + .03, .06, col, '');
 }
 // Makes the passages behind arches walkable. runs: [left end, right end, [[position, width] of each arch]] of the fronts, as [x, z].
 export function walkway(W, runs, deep = 2.7) {

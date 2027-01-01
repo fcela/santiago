@@ -47,9 +47,9 @@ export const FRONTS = {
   // Praza da Quintana and Praza das Praterías
   193133634: 's 0 g', 193133623: 's wg g', 541432352: 's B', 537852588: 'p wwd', 39237178: 's b',
   // Casas Reais, Praza de Salvador Parga, Praza de Cervantes and Praza da Inmaculada, from the 1997 catalogue
-  539822344: 'p bbb', 541432318: 's bb', 99091149: 's wB', 541432336: 's ww', 99091169: 's rr', 99091151: 's mw', 1255413608: 's rrg', 99091170: 's www', 1255413606: 'p ddg', 1235070729: 's bbg', 193316518: 's bBw', 193316523: 's wBwg', 193316498: 's ww', 192521852: 's wwB', 193126880: 's ww', 1273133294: 's dd',
+  539822344: 'p bbb', 541432318: 's bb', 99091149: 's wB', 541432336: 's ww', 99091169: 's rr', 99091151: 's mw', 1255413608: 's rrg', 99091170: 's www', 1255413606: 'p ddg', 1235070729: 's bbg', 193316518: 's bBw', 193316523: 's wBwg', 193316498: 's ww', 192521852: 's wwB', 
   // Houses matched by the unit number of the 1997 catalogue on the city's map of protected buildings: old town, then San Pedro, then Rúa da Angustia
-  193133689: 's dBB', 1273133301: 's rBr', 1272093964: 'p w', 541432337: 's dB', 193126897: 'p ww', 539112492: 'p BBg', 711056555: 's dd', 1255413607: 'p ddg', 1255413605: 'p ddg', 541432344: 'p dgg', 192511335: 's w',
+  193133689: 's dBB', 1273133301: 's rBr', 1272093964: 'p w', 541432337: 's dB', 539112492: 'p BBg', 711056555: 's dd', 1255413607: 'p ddg', 1255413605: 'p ddg', 541432344: 'p dgg', 192511335: 's w',
   97404986: 's mmB', 539822349: 's dww', 1235861329: 's rrw', 1235861319: 's dgw', 1235861320: 's dgw', 97262909: 'p w', 97225193: 'p ddB', 97405045: 'p w', 1235846201: 'p ww', 1235846203: 's m', 1235846205: 's mm', 1235846206: 's mm', 1235846200: 'p w',
  
   // Around Praza do Obradoiro: Rúa de Raxoi, Praza de Fonseca, Rúa das Hortas, Rúa da Trinidade and Rúa das Carretas
@@ -74,7 +74,7 @@ export const FRONTS = {
   193334535: 'x rr', 193334575: 'p www', 193334566: 's Amw g 3', 193334567: 's Arr', 1256124430: 's Arr gc 5', 193321783: 'p Add', 193321789: 'p ArrB', 193321784: 'p ArrB', 193319769: 'p bg', 193319750: 's dg', 193319723: 'p rg', 193115451: 's b', 193115447: 's wBw', 193141453: 's dg', 193141459: 's dgg',
   193141462: 's bgg', 193141438: 's wdgg w 3',
   // Rúa da Troia, Abril Ares, San Xoán
-  193124509: 's wgg', 193124508: 's bm', 193124502: 'p ddg', 193124505: 'p wd ge 2', 193124503: 's ww we 2', 193124506: 'p ww', 193124500: 's dd', 193126885: 's ww ge 2', 193126870: 'p rrg ge 3', 1273133298: 'p wm', 193126887: 'p wm ke 3', 193131590: 'p rr we', 193131585: 's dd', 193131580: 's ddB', 193126891: 'p dd',
+  193124509: 's wgg', 193124508: 'p bm', 193124502: 'p ddg', 193124505: 'p wd ge 2', 193124503: 's ww we 2', 193124506: 'p ww', 193124500: 'p dd', 193126885: 's ww ge 2', 193126870: 'p rrg ge 3', 1273133298: 'p wm', 193126887: 'p wm ke 3', 193131590: 'p rr we', 193131585: 's dd', 193131580: 's ddB', 193126891: 'p dd',
   193126893: 's ww', 193126878: 's ww',
   // Rúa dos Concheiros: blocks of flats have a colour instead of a material. West side, from north to south
   98959414: '#b3a78f wwwww', 98959374: '#a9c0d6 wwww', 98959424: '#d9d2b4 bbbb', 98959434: '#d3c08c wwww', 98959444: '#d9d2b4 bbbb', 98959430: '#c6a89d bbbb', 98959412: '#8d8177 bbbb', 98959468: '#dcdcd6 bbbb', 98959502: '#e2e2dc www', 98959329: 'p gg k', 98959487: 'p wgg', 98959378: '#e6e6e0 www', 98959426: '#e4e4de bbb', 98959408: '#dfe3ea bbbb', 98959385: '#3f3b38 gggg', 98959359: '#b8ab8c www', 98959395: '#dedcd4 wwwww', 98959404: '#74757a wwwww', 1418058: '#e0d9d2 www', 98959393: '#ddd6b8 bbbb',

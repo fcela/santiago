@@ -24,7 +24,7 @@ const F = {
 };
 const TABLES = [[70.35, 133.5], [70.15, 135.4], [69.95, 137.2], [69, 143.9], [68.75, 146.2], [68.1, 151.5], [67.3, 157.2], [66.55, 162.6]].map(([x, z]) => [x + 1.35, z]);
 export function planRuaRaina(W) { planFronts(W, F); for (const [x, z] of TABLES) W.disc(x, z, .45); }
-function sign(K, g, u, v, w, h, col, lines, ink = '#ecebe6') {
+export function sign(K, g, u, v, w, h, col, lines, ink = '#ecebe6') {
   g.box('iron', u - .02, v + h + .04, 0, u + .02, v + h + .08, .25 + w, IRON, ''); for (const p of [.3, .1 + w]) g.box('iron', u - .01, v + h, p - .01, u + .01, v + h + .06, p + .01, IRON, ''); g.box('paint', u - .03, v, .2, u + .03, v + h, .2 + w, lin(col, 0), '');
   for (const q of [g.shift(u + .034, v, .2 + w).turn(Math.PI / 2), g.shift(u - .034, v, .2).turn(-Math.PI / 2)]) for (const [s, x, y, size] of lines) text(K, q, s, w * x, h * y, size, { w: .006, r: size * .09, c: lin(ink, 0) });
 }
@@ -44,7 +44,11 @@ export function ruaRaina(B, K, W, c) {
   { const f = g.wall, L = f.length; wire(f, 4.3); f.box('ashlar', L * .97, 0, 0, L, 1.2, .25, DIM, ''); }
   { const f = g.yard, L = f.length, a = L * .45 - .8, b = L * .45 + .8; for (const [p, q] of [[0, a], [b, L]]) f.box('plaster', p, -2.5, 0, q, 1.4, .03, BASE, ''); K.rod(f, [.25, 0, .08], [.25, 2.2, .08], .05, 'iron', 7, IRON); f.box('ashlar', .05, 0, 0, .55, .35, .4, DIM, ''); f.box('iron', L * .36, 2.7, 0, L * .36 + .2, 2.95, .18, IRON, ''); }
   { const f = g.central, L = f.length; for (const [p, q] of [[0, L * .42 - .72], [L * .42 + .72, L]]) f.box('plaster', p, -2.5, 0, q, 1.4, .03, BASE, ''); board(f, L * .73, 1.35, .6, 1.5, '#26282a'); f.box('trim', L * .42 - .75, -.3, 0, L * .42 + .75, .12, .3, GRAN, ''); sign(K, f, L * .1, 3, 1.1, .55, '#8d9294', [['RESTAURANTE', .1, .58, .1], ['CENTRAL', .12, .14, .16]], '#f2f2ee'); wire(f, 3.3); }
-  // Folding tables and chairs of brown wood
-  TABLES.forEach(([x, z], n) => { const t = new Frame(B, [x, W.ground(x, z), z], [1, 0, 0], [0, 0, 1]).turn(-.12 + R() * .1), bar = (f, p, q) => K.rod(f, p, q, .018, 'wood', 4, OAK); t.box('wood', -.35, .7, -.55, .35, .735, .55, lin('#846444', .1), ''); for (const s of [-.45, .45]) { bar(t, [-.3, 0, s], [.3, .7, s]); bar(t, [.3, 0, s], [-.3, .7, s]); }
-    t.box('metal', -.06, .735, -.05, .06, .9, .05, lin('#2b2c2e', 0), ''); for (const s of [-1, 1]) for (const w of [-.28, .28]) { const h = t.shift(w, 0, s * .85 + (R() - .5) * .1).turn(s > 0 ? 0 : Math.PI); if (w > 0 === (n % 2 === 0)) continue; h.box('wood', -.2, .44, -.18, .2, .47, .18, lin('#846444', .1), ''); for (const a of [-.19, .19]) { bar(h, [a, 0, -.2], [a, .84, .22]); bar(h, [a, 0, .2], [a, .45, -.16]); } for (const y of [.62, .76]) h.box('wood', -.19, y, .1 + y * .13, .19, y + .07, .115 + y * .13, OAK, ''); } });
+  tables(B, K, TABLES.map(([x, z]) => [x, W.ground(x, z), z, -.12 + R() * .1]), OAK, lin('#846444', .1));
+}
+// Folding tables with chairs: T lists [x, y, z, angle]
+export function tables(B, K, T, frame, board) {
+  const R = random(37);
+  T.forEach(([x, y, z, a], n) => { const t = new Frame(B, [x, y, z], [1, 0, 0], [0, 0, 1]).turn(a), bar = (f, p, q) => K.rod(f, p, q, .018, 'wood', 4, frame); t.box('wood', -.35, .7, -.55, .35, .735, .55, board, ''); for (const s of [-.45, .45]) { bar(t, [-.3, 0, s], [.3, .7, s]); bar(t, [.3, 0, s], [-.3, .7, s]); }
+    t.box('metal', -.06, .735, -.05, .06, .9, .05, lin('#2b2c2e', 0), ''); for (const s of [-1, 1]) for (const w of [-.28, .28]) { const h = t.shift(w, 0, s * .85 + (R() - .5) * .1).turn(s > 0 ? 0 : Math.PI); if (w > 0 === (n % 2 === 0)) continue; h.box('wood', -.2, .44, -.18, .2, .47, .18, board, ''); for (const a of [-.19, .19]) { bar(h, [a, 0, -.2], [a, .84, .22]); bar(h, [a, 0, .2], [a, .45, -.16]); } for (const y of [.62, .76]) h.box('wood', -.19, y, .1 + y * .13, .19, y + .07, .115 + y * .13, frame, ''); } });
 }

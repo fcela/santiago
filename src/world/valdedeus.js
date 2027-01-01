@@ -18,7 +18,7 @@ const T = {
   193117483: [26, -232.4, 9.4, BROWN, { m: 'ashlar', g: 3.5, f: W0, G: 'D.2:1.1#2f2923 D.5:1.1#2f2923 D.82:1.05#2f2923', U: ['www:.95', 'wbw:.95'], y: [] }],
 };
 // Roofs of the monastery from the map, at the shallow slope of the aerial picture, without the faces of the north-west wing
-export const pinarioRoof = o => { if (!o) return null; const v = o.v.slice(), ends = [[47.3, -256.9], [60.9, -260.4]], off = i => ends.some(([x, z]) => Math.hypot(v[i * 3] - x, v[i * 3 + 1] - z) < .3); for (let i = 2; i < v.length; i += 3) v[i] *= .6; const p = o.p.filter(f => !f.some(off)), E = new Map();
+export const pinarioRoof = o => { if (!o) return null; const v = o.v.slice(), ends = [[47.3, -256.9], [60.9, -260.4]], off = i => ends.some(([x, z]) => Math.hypot(v[i * 3] - x, v[i * 3 + 1] - z) < .3) || v[i * 3 + 2] === 0 && v[i * 3] > 141.1 && v[i * 3 + 1] > -196 && v[i * 3 + 1] < -164.6; for (let i = 2; i < v.length; i += 3) v[i] *= .6; const p = o.p.filter(f => !f.some(off)), E = new Map();
   for (const f of p) f.forEach((a, i) => E.set(a + ' ' + f[(i + 1) % f.length], [a, f[(i + 1) % f.length]])); const open = [...E.values()].filter(([a, b]) => !E.has(b + ' ' + a) && (v[a * 3 + 2] > .01 || v[b * 3 + 2] > .01)), next = new Map(open.map(([a, b]) => [b, a])), starts = [...next.keys()].filter(b => ![...next.values()].includes(b));
   // Close what the removed faces leave open, from one eave point to the other
   for (const s of starts) { const loop = [s]; while (next.has(loop.at(-1)) && loop.length < 20) loop.push(next.get(loop.at(-1))); if (loop.length > 2) for (let i = 1; i < loop.length - 1; i++) p.push([loop[0], loop[i], loop[i + 1]]); } return { v, p }; };
@@ -29,6 +29,8 @@ export function planValDeDeus(W) {
   const main = W.buildings.find(b => b.id === PINARIO), r = main.r[0], k = r.findIndex((x, i) => i % 2 === 0 && Math.abs(x - 47.3) < .1 && Math.abs(r[i + 1] + 256.9) < .1), P = [r.slice(k - 2, k), r.slice(k, k + 2), r.slice(k + 2, k + 4), r.slice(k + 4, k + 6)];
   // The north-west wing becomes a building of its own, with its eaves at the height seen in the pictures
   const wing = { ...main, id: 26015970, k: 'old', look: { m: 's', up: 'w', f: 'k', plain: 1 }, h: TOP - main.y, r: [P.flat()], sides: null, fit: 1, done: 1, skip: s => s.az < -189 || s.bz < -197, flush: i => i === 3 }; main.r = [[...r.slice(0, k), ...r.slice(k + 4)], ...main.r.slice(1)]; main.sides = null; lineRoof(wing, P, 2.6); W.buildings.push(wing);
+  // Chimneys and skylights of the city map go with the part of the building they stand on
+  const inWing = ([x, z]) => z < -196.5 - (55.9 - x) * -.58 && x > 40 && x < 62 && z < -188; for (const list of [W.city.chimney, W.city.skylight]) { const all = list?.[PINARIO]; if (!all) continue; list[wing.id] = all.filter(inWing); list[PINARIO] = all.filter(c => !inWing(c) && !(c[0] > 76 && c[1] < -160 && c[1] > -190)); }
   const at = W.buildings.find(b => b.id === ATTIC); planTerrace(W, T); at.h = 262.6 - at.y; at.fit = at.done = 1; at.look = { m: 'w#d8d6ce', up: 'w', f: 'k', plain: 1 };
   // Gable towards the square: the ridge runs north to south, and the east eave is higher
   const b = W.buildings.find(b => b.id === CORNER), o = b.r[0], s = .44; b.roof = { v: [o[0], o[1], 0, o[2], o[3], 0, o[4], o[5], 0, o[6], o[7], 1.3 / s, o[8], o[9], 1.3 / s, 39, -256.7, 2.9 / s, 36.4, -249.45, 2.9 / s], p: [[1, 2, 5, 6], [0, 1, 6], [3, 4, 6, 5]] }; b.flush = i => i >= 2;

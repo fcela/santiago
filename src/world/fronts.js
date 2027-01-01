@@ -36,7 +36,7 @@ export const FRONTS = {
   // Opposite the modern shops before San Lázaro: blocks with paired windows, bays and corner balconies
   504518519: '#cbbfa8 www k', 504518530: '#c4b69c wb k', 504518522: '#d6cdb9 wbw k', 1281237609: '#cbbfa8 bww k', 504518524: '#c9bda4 wwb k', 504518521: '#d6cdb9 www k', 504518528: '#c2b49a bww k', 1281237610: '#dcdad1 www k', 843949318: '#bba98c www k',
   // Casas Reais, north side from east to west, then south side. Upper storeys outside the photographs: 99091158 third, 193312051 second, 193337636 and west to 193337627 second and up
-  192521880: 's wgg', 192521867: 'p www/www', 99091147: 'p bbg/wwg we 2', 99091158: 's wmw', 99091161: 's Br', 1255413612: 's bg', 99091156: 'p bbg',
+  192521880: 's wgg', 192521867: 'p www/www', 99091158: 's wmw', 1255413612: 's bg', 99091156: 'p bbg',
   99091146: 's bgg', 99091163: 's bbr', 99091162: 'p wr', 1255413617: 'p bbw', 99091157: 's Bbbw', 99091168: 's wr', 541432335: 's wb', 193337636: 's www k', 193337626: 'p www', 193337617: 's rrr', 193337645: 's BBww', 193337642: 's Bw', 193337627: 's bw',
   537852585: 's d', 794409643: 's d', 794409641: 's d', 541432340: 's bw g', 193337620: 's wwr k', 193312051: 's Bb', 193312066: 'p Br', 193312054: 'p BBg/rgg', 193312067: 's wwg',
   // Praza de Cervantes
@@ -47,7 +47,7 @@ export const FRONTS = {
   // Praza da Quintana and Praza das Praterías
   193133634: 's 0 g', 193133623: 's wg g', 541432352: 's B', 537852588: 'p wwd', 39237178: 's b',
   // Casas Reais, Praza de Salvador Parga, Praza de Cervantes and Praza da Inmaculada, from the 1997 catalogue
-  539822344: 'p bbb', 541432318: 's bb', 99091149: 's wB', 541432336: 's ww', 1255413613: 's bg', 99091169: 's rr', 99091151: 's mw', 1255413608: 's rrg', 99091170: 's www', 1255413606: 'p ddg', 1235070729: 's bbg', 193316518: 's bBw', 193316523: 's wBwg', 193316498: 's ww', 192521852: 's wwB', 193126880: 's ww', 1273133294: 's dd',
+  539822344: 'p bbb', 541432318: 's bb', 99091149: 's wB', 541432336: 's ww', 99091169: 's rr', 99091151: 's mw', 1255413608: 's rrg', 99091170: 's www', 1255413606: 'p ddg', 1235070729: 's bbg', 193316518: 's bBw', 193316523: 's wBwg', 193316498: 's ww', 192521852: 's wwB', 193126880: 's ww', 1273133294: 's dd',
   // Houses matched by the unit number of the 1997 catalogue on the city's map of protected buildings: old town, then San Pedro, then Rúa da Angustia
   193133689: 's dBB', 1273133301: 's rBr', 193131588: 'p wrw', 193150714: 's Bww', 1272093964: 'p w', 541432337: 's dB', 193131578: 'p dd', 193126897: 'p ww', 539112492: 'p BBg', 711056555: 's dd', 1255413607: 'p ddg', 1255413605: 'p ddg', 541432344: 'p dgg', 192511335: 's w',
   97404986: 's mmB', 539822349: 's dww', 1235861329: 's rrw', 1235861319: 's dgw', 1235861320: 's dgw', 97262909: 'p w', 97225193: 'p ddB', 97405045: 'p w', 1235846201: 'p ww', 1235846203: 's m', 1235846205: 's mm', 1235846206: 's mm', 1235846200: 'p w',

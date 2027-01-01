@@ -4,23 +4,23 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Fn, attribute, cameraPosition, clamp, dot, float, hash, instanceIndex, length, max, mix, normalViewGeometry, normalWorld, transformNormalToView, positionLocal, positionWorld, pow, sin, smoothstep, texture, uv, varying, vec2, vec3 } from 'three/tsl';
 import { clock, rgb, sunward, wet } from './materials.js';
 import { oldTown } from './ground.js';
-const KINDS = [['oak', 12.5, 9, '#93a56f'], ['plane', 13.2, 9, '#a5b077'], ['pine', 15.4, 9, '#6f8463'], ['gum', 20, 9, '#8fa092']];
+const KINDS = [['oak', 12.5, 9, '#93a56f'], ['plane', 13.2, 9, '#a5b077'], ['pine', 15.4, 9, '#6f8463'], ['gum', 20, 9, '#8fa092'], ['oak', 12.5, 9, '#8a5560']];
 const LOD = [55, 170, 520, 1500], CAP = [90, 600, 4000, 9000], WIDTH = Math.cos(1.05); // trees outside a cone of 60 degrees each side of the view are left out
 export class Plants {
   static async load(scene, W, M) {
-    const files = await Promise.all(KINDS.map(async ([n]) => [await new GLTFLoader().loadAsync(`./trees/${n}.glb`), await new THREE.TextureLoader().loadAsync(`./trees/${n}.webp`)])); return new Plants(scene, W, M, files);
+    const load = async n => [await new GLTFLoader().loadAsync(`./trees/${n}.glb`), await new THREE.TextureLoader().loadAsync(`./trees/${n}.webp`)], got = {}, files = await Promise.all(KINDS.map(([n]) => got[n] ||= load(n))); return new Plants(scene, W, M, files);
   }
   constructor(scene, W, M, files) {
     this.W = W; this.scene = scene; this.at = [1e9, 1e9, 0, 0]; this.kinds = []; const S = M.shared, gust = (p, k) => sin(clock.mul(1.1).add(p.x.mul(.07)).add(p.z.mul(.05))).mul(.6).add(sin(clock.mul(2.7).add(p.x.mul(.9)).add(p.y.mul(.6))).mul(.25)).mul(k);
     KINDS.forEach(([name, tall, , colour], k) => {
       const [g, map] = files[k]; map.colorSpace = THREE.SRGBColorSpace; map.flipY = false; map.anisotropy = 4; const part = n => g.scene.getObjectByName(n).geometry;
-      const leaf = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, alphaTest: .42 }), t = texture(map, uv()), seed = hash(instanceIndex), l = dot(t.rgb, vec3(.35, .5, .15)), base = k === 3 ? vec3(l).mul(rgb('#8fa58e')).mul(1.15) : t.rgb.mul(rgb(colour)).mul(1.75);
+      const leaf = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, alphaTest: .42 }), t = texture(map, uv()), seed = hash(instanceIndex), l = dot(t.rgb, vec3(.35, .5, .15)), base = k === 3 ? vec3(l).mul(rgb('#8fa58e')).mul(1.15) : k === 4 ? vec3(l).mul(rgb(colour)).mul(1.1) : t.rgb.mul(rgb(colour)).mul(1.75);
       leaf.colorNode = base.mul(mix(vec3(.78, .86, .8), vec3(1.16, 1.06, .86), seed)).mul(mix(float(1), float(.7), wet)); leaf.opacityNode = t.a; leaf.roughnessNode = mix(float(.95), float(.7), wet); leaf.envMapIntensity = .6;
       // Light shining through the leaves when looking towards the sun
       leaf.emissiveNode = base.mul(vec3(1, 1.05, .4)).mul(pow(max(dot(positionWorld.sub(cameraPosition).normalize(), sunward), 0), 3)).mul(.35).mul(float(1).sub(wet)); leaf.normalNode = normalViewGeometry;
       const sway = Fn(() => { const p = positionLocal, h = smoothstep(2, 12, attribute('position').y); return p.add(vec3(gust(p, .16), gust(p.zxy, .05), gust(p.zyx, .12)).mul(h)); })(); leaf.positionNode = sway;
       const wood = new THREE.MeshStandardNodeMaterial({ roughness: .95 }); wood.colorNode = S.T.bark ? texture(S.T.bark.c.map, uv().mul(vec2(1, .5))).depth(S.T.bark.c.layer).rgb.mul(k === 3 ? 2.1 : k === 1 ? 1.7 : 1.05) : rgb('#5b5042'); wood.positionNode = sway;
-      const far = new THREE.MeshStandardNodeMaterial({ roughness: .95 }), n = S.N(positionWorld.xz.add(positionWorld.y).mul(.11)).r; far.colorNode = rgb(['#46552c', '#55612f', '#2c3a24', '#4d5c48'][k]).mul(n.mul(1.1).add(.4)).mul(smoothstep(-.7, .9, normalWorld.y).mul(.55).add(.55)).mul(mix(vec3(.8, .9, .85), vec3(1.15, 1.05, .85), seed));
+      const far = new THREE.MeshStandardNodeMaterial({ roughness: .95 }), n = S.N(positionWorld.xz.add(positionWorld.y).mul(.11)).r; far.colorNode = rgb(['#46552c', '#55612f', '#2c3a24', '#4d5c48', '#3d2229'][k]).mul(n.mul(1.1).add(.4)).mul(smoothstep(-.7, .9, normalWorld.y).mul(.55).add(.55)).mul(mix(vec3(.8, .9, .85), vec3(1.15, 1.05, .85), seed));
       const add = (geo, mat, cap, cast) => { const m = new THREE.InstancedMesh(geo, mat, cap); m.count = 0; m.frustumCulled = false; m.castShadow = cast; m.receiveShadow = true; if (cast) m.layers.enable(1); m.matrixAutoUpdate = false; scene.add(m); return m; };
       this.kinds.push({ tall, sets: [[add(part('near_wood'), wood, CAP[0], true), add(part('near_leaf'), leaf, CAP[0], true)], [add(part('mid_wood'), wood, CAP[1], false), add(part('mid_leaf'), leaf, CAP[1], false)], [add(crown(k, tall, 2), far, CAP[2], false)], [add(crown(k, tall, 1), far, CAP[3], false)], [add(crown(k, tall, 1), far, CAP[1], true)]] }); this.kinds.at(-1).sets[4][0].layers.disable(0); // simple shapes that only cast the shadows of trees at middle distance
     });
@@ -49,4 +49,4 @@ export class Plants {
   }
 }
 // Rounded crown on a stem for trees far away.
-function crown(k, tall, fine) { const g = new THREE.IcosahedronGeometry(1, fine), p = g.attributes.position, v = new THREE.Vector3(), W = [.42, .42, .3, .28][k] * tall, H = [.38, .38, .42, .36][k] * tall; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const b = 1 + .16 * Math.sin(v.x * 7 + v.y * 5) * Math.cos(v.z * 6 + v.y * 3); const taper = k === 2 ? 1 - .45 * v.y : 1; p.setXYZ(i, v.x * W * b * taper, tall - H + v.y * H * b, v.z * W * b * taper); } g.computeVertexNormals(); return g; }
+function crown(k, tall, fine) { const g = new THREE.IcosahedronGeometry(1, fine), p = g.attributes.position, v = new THREE.Vector3(), W = [.42, .42, .3, .28, .42][k] * tall, H = [.38, .38, .42, .36, .38][k] * tall; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const b = 1 + .16 * Math.sin(v.x * 7 + v.y * 5) * Math.cos(v.z * 6 + v.y * 3); const taper = k === 2 ? 1 - .45 * v.y : 1; p.setXYZ(i, v.x * W * b * taper, tall - H + v.y * H * b, v.z * W * b * taper); } g.computeVertexNormals(); return g; }

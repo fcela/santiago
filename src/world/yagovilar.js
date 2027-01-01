@@ -16,12 +16,12 @@ export function planYagoVilar(W) {
   takeFronts(W, H); for (const [x, z] of spots(W)) W.disc(x, z, .5);
 }
 // Flat curved head over an opening: stones in the face of the wall and, with `hood`, a moulding above them
-function bow(B, f, x, v, w, rise, c, band = .18, hood = 0) {
+export function bow(B, f, x, v, w, rise, c, band = .18, hood = 0) {
   const N = 12, p = (q, k, o) => { const t = Math.PI * k / N; return f.p(x - Math.cos(t) * (w / 2 + q), v + Math.sin(t) * (rise + q), o); };
   for (let k = 0; k < N; k++) { B.quad('trim', p(0, k + 1, .05), p(0, k, .05), p(band, k, .05), p(band, k + 1, .05), k * .15, 0, k * .15 + .15, band, c, f.n); B.quad('trim', p(band, k + 1, .05), p(band, k, .05), p(band, k, 0), p(band, k + 1, 0), k * .15, 0, k * .15 + .15, .05, c); if (hood) { const a = band, b = band + hood; B.quad('trim', p(a, k + 1, .14), p(a, k, .14), p(b, k, .14), p(b, k + 1, .14), k * .15, 0, k * .15 + .15, hood, c, f.n); B.quad('trim', p(b, k + 1, .14), p(b, k, .14), p(b, k, 0), p(b, k + 1, 0), k * .15, 0, k * .15 + .15, .14, c); B.quad('trim', p(a, k + 1, 0), p(a, k, 0), p(a, k, .14), p(a, k + 1, .14), k * .15, 0, k * .15 + .15, .14, c); } }
 }
-const jambs = (f, x, v0, v1, w, c, t = .17, d = .05) => { for (const s of [-1, 1]) f.box('trim', x + s * (w / 2 + t / 2) - t / 2, v0, 0, x + s * (w / 2 + t / 2) + t / 2, v1, d, c, ''); };
-const tall = (B, f, R, h, c, hood) => { const x = h.u + h.w / 2, e = h.v + h.h - h.arch; f.rect('glass', h.u, e - .02, h.u + h.w, e + h.arch, -.24, [.6, .6, .65, R()]); sash(f, { ...h, arch: 0, h: h.h - h.arch }, WHITE, R, { rows: 3, back: .2, solid: .45 }); jambs(f, x, h.v, e, h.w, c); bow(B, f, x, e, h.w, h.arch, c, .17, hood); };
+export const jambs = (f, x, v0, v1, w, c, t = .17, d = .05) => { for (const s of [-1, 1]) f.box('trim', x + s * (w / 2 + t / 2) - t / 2, v0, 0, x + s * (w / 2 + t / 2) + t / 2, v1, d, c, ''); };
+export const tall = (B, f, R, h, c, hood) => { const x = h.u + h.w / 2, e = h.v + h.h - h.arch; f.rect('glass', h.u, e - .02, h.u + h.w, e + h.arch, -.24, [.6, .6, .65, R()]); sash(f, { ...h, arch: 0, h: h.h - h.arch }, WHITE, R, { rows: 3, back: .2, solid: .45 }); jambs(f, x, h.v, e, h.w, c); bow(B, f, x, e, h.w, h.arch, c, .17, hood); };
 export function yagoVilar(B, K, W, c) {
   const g = {}; for (const [n, k] of Object.entries(H)) if (k.y !== undefined) g[n] = Frame.wall(B, ...k.e[0], ...k.e[1], k.y).shift(0, 0, .02);
   const high = id => { const b = W.buildings.find(b => b.id === id); return b.y + b.h; };

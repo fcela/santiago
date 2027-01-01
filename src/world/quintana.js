@@ -31,7 +31,7 @@ export function east(W, y0) {
 export function squares(W) {
   for (const b of W.buildings) {
     if (b.id === 193319730) { b.h = 265.2 - b.y; b.skip = s => s.ax > 88 && s.bx > 88 && s.az < 86.8 && s.bz < 86.8; b.look = { m: 's', up: 'ww', f: 'w', plain: 1 }; b.fit = 1; }
-    if (b.id === 193141441) { b.h = MUSEUM - b.y; b.skip = s => near([s.ax, s.az], MUSEO[0]) || near([s.bx, s.bz], MUSEO[0]); b.look = { m: 's#a8977a', up: 'ww', f: 'k', plain: 1 }; b.fit = 1; }
+    if (b.id === 193141441) { const before = b.skip; b.h = MUSEUM - b.y; b.skip = s => before?.(s) || near([s.ax, s.az], MUSEO[0]) || near([s.bx, s.bz], MUSEO[0]); b.look = { m: 's#a8977a', up: 'ww', f: 'k', plain: 1 }; b.fit = 1; }
     if (b.id === 206761) { b.k = 'old'; b.look = { m: 's', up: 'www', f: 'k', plain: 1 }; b.fit = 1; }
     if ([193133634, 193133623, 541432352].includes(b.id)) b.look.plain = 1;
   }

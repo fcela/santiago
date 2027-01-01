@@ -19,7 +19,6 @@ const F = groundFloors([
   [193316540, 205, 102.4, 2.8, 3.2, 'D.5:1.35#16241f', { l: W, U: ['r1:1.1', '0', '0'], y: [G(1, 2)] }],
   [193316521, 201.9, 102, 3.4, 3.2, 'D.45:1.5#5a2f1c', { l: W, U: ['r1:1.1', '0', '0'], y: [G(1, 2)] }],
   [193316543, 195.7, 100.6, 9.3, 3.2, '', { apron: 1, m: 'p', p: W, l: W, U: ['w2:1', 'w2:1', 'w2:1'], a: [[.94, 1, 0, 12.4, STONE, 'ashlar']] }],
-  [193334551, 162.6, 94.3, 18.4, 4.1, [.09, .25, .41, .58, .74, .9].map(p => `d${String(p).slice(1)}:1.2${WHITE}`).join(' '), { m: 'p', p: '#cfc8b8', l: '#cbc3b2', U: ['b6:1.1'] }],
 ], STONE);
 export const planRowXelmirez = W => planTerrace(W, F.T);
 export const rowXelmirez = (B, K, W, c) => drawGroundFloors(B, K, W, c, F);

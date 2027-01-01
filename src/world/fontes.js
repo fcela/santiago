@@ -1,5 +1,8 @@
 // Rúa das Fontiñas and Rúa da Fonte dos Concheiros, on the Camino, from pictures taken from cars and bicycles between 2015 and 2026 (Mapillary). Format in terrace.js.
 import { evergreen } from './dressing.js';
+import { flatter } from './chapels.js';
+import { Frame } from '../engine/geometry.js';
+import { text } from './lettering.js';
 import { planTerrace, terrace } from './terrace.js';
 const BLUE = '#8593a5', STONE = '#c4b9a5';
 const T = {
@@ -55,6 +58,19 @@ const T = {
     [1214.95, -538.2, 15.5, '#c6c5bf', { g: 3.4, m: 'slabs', G: 'W.7:2.4', U: ['w2:1.1', 'w2:1.1', 'w2:1.1', 'w2:1.1'], at: [[0.25, 0.7], [0.25, 0.7], [0.25, 0.7], [0.25, 0.7]], f: '#2b3440' }],
     [1170.15, -500.3, 15.5, '#c6c5bf', { g: 3.4, m: 'slabs', G: 'F.35:2.4#2b3440 F.65:2.4#2b3440', U: ['w2:2.2', 'w2:2.2', 'w2:2.2', 'w2:2.2'], at: [[.33, .6], [.33, .6], [.33, .6], [.33, .6]], f: '#2b3440' }]],
   1105831499: [[1332.25, -601.1, 6.5, '#414f70', { g: 3, gc: '#cfcfca', G: 'W.12:1.1 D.34:1#33383a W.55:1.5 W.82:1.1', U: ['w7:1'], at: [[.14, .27, .4, .53, .66, .79, .92]], a: [[.015, .05, 3.2, 6.3, '#e2e3e0'], [0, 1, 2.9, 3.05, '#dfe0dc']] }], [1343, -597.6, 6.5, '#d9d9d4', { g: 3, gc: '#d9d9d4', G: 'O.5:7.5', U: [], a: [[0, 1, 5.2, 6.5, '#2f333b']] }]],
+  // Fonte dos Concheiros below the bend: the low white house of the octopus restaurant with its cream neighbour, the long granite front of the car workshop, and the sandstone block opposite
+  187718981: [
+    [1011.7, -481.5, 6.2, '#dfe0de', { g: 3.1, G: 'F.2:3.6#2a2b2d D.47:1#8b8d8c D.6:1#2b2c2e R.83:3.4#cfd0cc', U: ['w6:.95'], j: .8, p: [.9, '#8d9499'], n: [[.03, .46, 2.3, 3.05, '#84332c'], [.64, .97, 2.3, 3.05, '#84332c']] }],
+    [1010.3, -471, 6.2, '#dfe0de', { g: 3.1, G: '', U: ['w1:1.4'], at: [[.55]], p: [.9, '#a3a8ab'] }],
+    [1019.25, -467.1, 6.2, '#dfe0de', { g: 3.1, G: 'W.35:1.8', U: ['w1:1.4'], at: [[.2]], p: [.9, '#a3a8ab'] }]],
+  187719008: [[1021.95, -497.25, 6.2, '#d8c59d', { g: 3.1, G: 'R.86:3.6#a9aaa6', gc: '#c9c8c0', U: ['w6:.95'], j: .8, p: [.9, '#8d9499'] }], [1030.45, -502.65, 6.2, '#d8c59d', { g: 3.1, G: '', U: [] }]],
+  187718994: [
+    [1012.85, -532.95, 7.6, '#8f8d86', { g: 4, m: 'slabs', gc: '#bdb59f', G: 'D.04:1#3a3330 R.12:2.8#6b3530 D.2:1.1#2d2a29 R.29:2.8#6b3530 F.4:2.2#2b2d30 W.51:1.5#2b2d30 W.6:1.5#2b2d30 W.69:1.5#2b2d30 W.78:1.5#2b2d30 W.87:1.5#2b2d30', U: ['w10:1.4'], a: [[.46, 1, 0, 1.05, '#46546f']], n: [[.46, .995, 3.25, 3.9, '#35425c']] }],
+    [1007.65, -517.2, 7.6, '#8f8d86', { g: 4, m: 'slabs', gc: '#bdb59f', G: 'W.5:1.7#2b2d30', U: [], a: [[0, 1, 0, 1.05, '#46546f']], n: [[.02, .98, 3.25, 3.9, '#35425c']] }]],
+  187718973: [
+    [1086, -519.6, 10.4, '#b8a98c', { g: 4, m: 'slabs', G: 'O.05:2.4 F.14:3#2b323b F.25:3#2b323b D.33:1.2#2b323b F.42:3.2#2b323b F.53:2.4#2b323b D.61:1.2#2b323b F.7:2.4#2b323b F.79:2.4#2b323b F.91:4#2b323b', U: ['w8:1.2', 'w8:1.2'], at: [[.04, .22, .29, .47, .54, .72, .79, .97], [.04, .22, .29, .47, .54, .72, .79, .97]], f: '#2b3440', y: [[.09, .16, 0, 1, '#2f3b4a', .5], [.35, .42, 0, 1, '#2f3b4a', .5], [.6, .67, 0, 1, '#2f3b4a', .5], [.85, .92, 0, 1, '#2f3b4a', .5]] }],
+    [1105.8, -513.5, 10.4, '#b8a98c', { g: 4, m: 'slabs', G: 'F.2:2.2#1f2226 F.64:3.6#2b323b', U: ['0', '0'], f: '#2b3440', y: [[.14, .86, 0, 1, '#2f3b4a', .25]] }],
+    [1110.95, -521.25, 10.4, '#b8a98c', { g: 4, m: 'slabs', G: 'F.15:1.4#2b323b F.5:3.4#2b323b F.84:2#2b323b', U: ['w1:1.1', 'w1:1.1'], at: [[.14], [.14]], f: '#2b3440', y: [[.38, .62, 0, 1, '#2f3b4a', .5]] }]],
   // Fonte dos Concheiros 18 to 6
   187718969: [[1110.5, -485.1, 10.4, '#d3d3ce', { g: 3.7, G: 'S.38:4.6#33373a D.86:1.1#23262a', U: ['wbw:1', 'wbw:1'], t: BLUE, p: [.6, BLUE], a: [[.93, 1, 0, 10.4, BLUE], [.06, .72, 2.6, 3.1, '#26282c'], [.6, .84, 3.2, 3.6, '#e4e5e6'], [.84, .96, 3.2, 3.6, '#c03a3c']] }], [1113, -479, 10.4, '#c3c3bd', { g: 3.7, G: 'W.2:.6', U: ['w1:.8', 'w1:.8'] }]],
   187718939: [1103.9, -487.2, 6.4, '#dcdcd6', { g: 3.2, G: 'D.26:1#2b4a3a W.8:.85', U: ['w2:.95'], at: [[.25, .77]], t: BLUE, p: [.5, BLUE], a: [[0, 1, 5.95, 6.35, BLUE], [0, .03, 0, 6.4, BLUE], [0, 1, 2.85, 2.98, BLUE]] }],
@@ -66,8 +82,16 @@ const T = {
 };
 // Clipped shrubs in front of the granite block: middle, half width, height
 const SHRUBS = [[1168.4, -509.6, 1.2, 1.8], [1171.2, -511.7, 1.1, 1.6]], LEAF = [.25, .33, .13, .3];
-export function planRowFontes(W) { planTerrace(W, T); for (const [x, z, r] of SHRUBS) W.disc(x, z, r * .8); W.barriers.push({ k: 'hedge', tall: 1.5, d: .5, p: [1194, -529.1, 1208.4, -543.4] }); }
-export function rowFontes(B, K, W, c) { terrace(B, K, W, c, T); for (const [x, z, r, h] of SHRUBS) evergreen(B, x, W.ground(x, z) - .25, z, r, h, LEAF); }
+// Gable roof of the low white house: the ridge runs from the corner C of its south end to the middle P of the wall it shares with the cream house
+const LOW = 187718981, C = [1014.2, -468.6], P = [1022.2, -486], RISE = 2.3, ENDS = [[1006.4, -473.4], [1024.3, -465.6]], PARTY = [[1017, -489.6], [1027.4, -482.4]];
+export function planRowFontes(W) { planTerrace(W, T); const b = W.buildings.find(b => b.id === LOW), up = RISE / .44, o = [PARTY[1], ENDS[1], C, ENDS[0], PARTY[0]]; b.roof = { v: [...o.flatMap(([x, z]) => [x, z, 0]), ...C, up, ...P, up], p: [[3, 4, 6, 5], [5, 6, 0, 1]] }; flatter(W.buildings.find(b => b.id === 187719008), 1.9); for (const [x, z, r] of SHRUBS) W.disc(x, z, r * .8); W.barriers.push({ k: 'hedge', tall: 1.5, d: .5, p: [1194, -529.1, 1208.4, -543.4] }); }
+export function rowFontes(B, K, W, c) {
+  terrace(B, K, W, c, T); const b = W.buildings.find(b => b.id === LOW), y = b.y + b.h, tri = (p, q, r) => B.poly('plaster', [[p[0], y, p[1]], [q[0], y, q[1]], [r[0], y + RISE, r[1]]], [[0, 0], [4, 0], [2, RISE]], [.74, .745, .73, 1]);
+  tri(ENDS[0], C, C); tri(C, ENDS[1], C); tri(PARTY[1], PARTY[0], P); tri(PARTY[0], PARTY[1], P);
+  // Tiled eave along the granite front of the workshop
+  const g = W.buildings.find(b => b.id === 187718994), q = Frame.wall(B, 1019.3, -547.8, 1006.4, -518.1, g.y + g.h); q.box('roof', -.1, -.06, -.3, q.length + .1, .1, .42, [.42, .2, .13, 1], '');
+  // The painted name of the restaurant over its first window
+  const s = PARTY[0], e = ENDS[0], f = Frame.wall(B, ...s, ...e, W.ground((s[0] + e[0]) / 2, (s[1] + e[1]) / 2)), ink = [.72, .66, .55, 0]; text(K, f, 'PULPERIA', 1.7, W.ground(...s) - f.o[1] + 2.68, .28, { w: .14, r: .03, c: ink }); text(K, f, 'OS CONCHEIROS', 2, W.ground(...s) - f.o[1] + 2.4, .17, { w: .14, r: .016, c: ink }); for (const [x, z, r, h] of SHRUBS) evergreen(B, x, W.ground(x, z) - .25, z, r, h, LEAF); }
 // North side of the street: a slab footway along the houses and poured concrete where the cars park, on both sides of the lawn
 const NORTH = [[1125.6, -507.4, 1133.2, -510.8, 1146.7, -518, 1165.6, -528.6, 1173.8, -538.5, 1190.7, -554.6, 1211.7, -574.3, 1224.1, -584.3, 1232.8, -590.9], [1269.6, -607.1, 1304.3, -616.5, 1333, -623.1, 1358.4, -627.5, 1374.4, -629.9, 1397, -631.4, 1413.8, -632.9, 1436.9, -636.1, 1452, -639]];
 export function fontesSurface(line, fill) {

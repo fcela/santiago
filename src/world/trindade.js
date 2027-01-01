@@ -4,7 +4,7 @@ import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { planTerrace, terrace } from './terrace.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; };
-const IRON = lin('#23292a'), MOSS = lin('#4f544e'), LEAF = lin('#3d5230'), CEMENT = lin('#a9a79f'), panel = (c, w, v0, v1, m = '#a39a8a') => [c - w / 2, c + w / 2, v0, v1, m, 'ashlar'];
+const IRON = lin('#23292a'), MOSS = lin('#4f544e'), WARM = lin('#837a6a'), BROWN = lin('#6b6558'), DAMP = lin('#58564c'), LEAF = lin('#3d5230'), CEMENT = lin('#a9a79f'), panel = (c, w, v0, v1, m = '#a39a8a') => [c - w / 2, c + w / 2, v0, v1, m, 'ashlar'];
 const WEST = {
   1248684829: [[-72.95, 78.2, 6.1, '#e4e4e1', { g: 2.9, G: 'W.42:.8 W.8:.45', U: ['w1:.85'], at: [[.42]], t: '#9aa1a8', p: [.6, '#8f9aa6'], a: [[.93, 1, 0, 6.1, '#8f9aa6']] }], [-68.4, 74.55, 6.1, '#e4e4e1', { g: 2.9, G: 'W.18:1.2#e9e9e5 W.48:1.2#e9e9e5 D.8:1.2#e3e3df', U: ['w2:1'], at: [[.2, .52]], t: '#8f9aa6', p: [.5, '#8f9aa6'], a: [[.94, 1, 0, 6.1, '#8f9aa6']] }]],
   999702749: [-75.7, 145, 5.3, '#dcdad5', { g: 2.7, G: 'W.33:.75 D.64:.95#2b2620', U: ['w1:.95'], at: [[.33]], t: 's', f: '#4a3a30', p: [.8, '#8d9aa5'] }],
@@ -46,7 +46,7 @@ export function trindade(B, K, W, c) {
   const seg = (a, b, n, draw) => { for (let i = 0; i < n; i++) { const p = k => [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]; draw(p(i), p(i + 1)); } };
   for (let i = 1; i < WALL.length; i++) seg(WALL[i - 1], WALL[i], 2, (p, q) => {
     const z = (p[1] + q[1]) / 2, y = Math.min(W.survey(p[0] - 1, p[1]), W.survey(q[0] - 1, q[1])), f = Frame.wall(B, ...p, ...q, y), L = f.length, h = top(W, z) - y, bars = (step, tall, col = IRON) => { for (let u = 0; u < L; u += step) f.box('iron', u - .011, h, -.26, u + .011, h + tall, -.238, col, 'b'); for (const v of [.08, tall - .06]) f.box('iron', 0, h + v, -.265, L, h + v + .035, -.233, col, ''); }, bush = (u0, u1, v, w = .5) => f.box('far', u0, h - .1, -.3 - w, u1, h + v, -.3 + w * .25, LEAF, 'b');
-    f.box('rubble', 0, -1.2, -.5, L, h, 0, MOSS, 'b'); f.box('rubble', 0, h - .02, -.55, L, h + .08, .05, MOSS, ''); B.poly('far', [f.p(0, h - .1, -.4), f.p(L, h - .1, -.4), f.p(L, h - .1, -2.6), f.p(0, h - .1, -2.6)], [[0, 0], [L, 0], [L, 2.2], [0, 2.2]], LEAF, [0, 1, 0]);
+    const stone = z > 125.5 && z < 131.5 ? WARM : z > 131.5 && z < 136.5 ? BROWN : z > 109 && z < 119 ? DAMP : MOSS; f.box('rubble', 0, -1.2, -.5, L, h, 0, stone, 'b'); f.box('rubble', 0, h - .02, -.55, L, h + .08, .05, MOSS, ''); B.poly('far', [f.p(0, h - .1, -.4), f.p(L, h - .1, -.4), f.p(L, h - .1, -2.6), f.p(0, h - .1, -2.6)], [[0, 0], [L, 0], [L, 2.2], [0, 2.2]], LEAF, [0, 1, 0]);
     if (z < 88) bush(L * .1, L * .5, .3); else if (z < 99) { f.box('plaster', 0, h, -.35, L, h + .75, -.1, CEMENT, 'b'); f.box('far', .3, h + .5, -1, L - .5, h + 1.35, -.36, LEAF, 'b'); }
     else if (z < 104.5) { f.box('plaster', 0, h, -.4, .28, h + 1.15, -.12, CEMENT, 'b'); for (const v of [.35, .65, .95]) f.box('iron', 0, h + v, -.28, L, h + v + .04, -.24, lin('#3f7a55'), ''); f.box('paint', .6, h + .08, -.6, L - .5, h + .3, -.3, lin('#a4553c'), 'b'); bush(.7, L - .6, .55, .2); }
     else if (z < 112) { f.box('plaster', 0, h, -.38, .25, h + 1.15, -.12, CEMENT, 'b'); for (let u = .25; u < L; u += .16) f.box('paint', u, h, -.27, Math.min(L, u + .1), h + 1, -.23, lin('#2f4a4d'), 'b'); f.box('paint', .25, h, -.3, L, h + .98, -.27, lin('#28403f'), 'b'); }

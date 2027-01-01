@@ -103,7 +103,7 @@ function roofline(B, b, W, H, M) {
   const slope = b.k === 'block' ? .36 : .44, R = random(b.id * 7), rise = (x, z) => { let m = [1e9]; for (const flat of b.r) for (let i = 0; i < flat.length; i += 2) { const j = (i + flat.length - 2) % flat.length, ax = flat[j], az = flat[j + 1], dx = flat[i] - ax, dz = flat[i + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), nx = x - ax - dx * t, nz = z - az - dz * t, d = Math.hypot(nx, nz); if (d < m[0]) m = [d, nx / (d || 1), nz / (d || 1)]; } return m; };
   for (const [x, z, dy, l, w, a] of W.city.chimney[b.id] || []) {
     const h = rise(x, z)[0] * slope, top = Math.max(h + .8, Math.min(dy, h + 2.4)), n = Math.max(1, Math.min(4, Math.round(l / .55))), f = new Frame(B, [x, H, z], [Math.cos(a), 0, Math.sin(a)], [-Math.sin(a), 0, Math.cos(a)]), p = M.m === 'plaster' && R() < .5, U = Math.max(.2, l / 2), V = Math.max(.18, w / 2);
-    f.box(p ? 'plaster' : 'ashlar', -U, Math.max(-.2, h - 1), -V, U, top, V, p ? M.c : M.g, 'b'); f.box('trim', -U - .07, top, -V - .07, U + .07, top + .1, V + .07, M.s, '');
+    f.box(p ? 'plaster' : 'ashlar', -U, Math.max(-.2, h - 1), -V, U, top, V, p ? M.c : M.g, 'd'); f.box('trim', -U - .07, top, -V - .07, U + .07, top + .1, V + .07, M.s, '');
     for (let i = 0; i < n; i++) f.lathe('roof', [[.12, 0], [.11, .32], [.14, .33], [.14, .39], [0, .39]], (i - (n - 1) / 2) * 2 * U / n, top + .1, 0, 8, tone(C.roof[0], .9));
   }
   for (const [x, z, , l, w] of W.city.skylight[b.id] || []) {

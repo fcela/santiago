@@ -129,7 +129,7 @@ export function openArcades(W) {
   // Whether a side is free is read from the obstacles, so every neighbour has to be asked before they change
   for (const b of W.buildings) if (!b.sides && L.some(a => Math.hypot(a.r[0][0] - b.r[0][0], a.r[0][1] - b.r[0][1]) < 60)) b.sides = sides(b, W);
   for (const b of L) {
-    const s = b.arch = arcaded(b.sides.filter(s => s.open), W, b.id); if (!s) continue; const S = b.look.porch = PORCH[b.id]; b.look.white = !b.look.trim && !S?.wood && !!arcaded([s], W, b.id, VILAR); const y = Math.max(W.ground(s.ax, s.az), W.ground(s.bx, s.bz)), tx = (s.bx - s.ax) / s.len, tz = (s.bz - s.az) / s.len, at = (u, w) => [s.ax + tx * u + tz * w, s.az + tz * u - tx * w];
+    const s = b.arch = arcaded(b.sides.filter(s => s.open), W, b.id); if (!s) continue; const S = b.look.porch = PORCH[b.id]; b.look.white = !b.look.trim && !S?.wood && (!!S?.white || !!arcaded([s], W, b.id, VILAR)); const y = Math.max(W.ground(s.ax, s.az), W.ground(s.bx, s.bz)), tx = (s.bx - s.ax) / s.len, tz = (s.bz - s.az) / s.len, at = (u, w) => [s.ax + tx * u + tz * w, s.az + tz * u - tx * w];
     b.cut = new Map(); b.ends = [1, 1];
     for (const e of [0, 1]) { let x = e ? s.bx : s.ax, z = e ? s.bz : s.az, left = DEEP; for (let k = 0; k < 4 && left > .05; k++) { const n = b.sides.find(q => q !== s && (!q.open || b.pass === e) && (e ? same(q.ax, q.az, x, z) : same(q.bx, q.bz, x, z))); if (!n) break; b.ends[e] = 0; const d = Math.min(left, n.len); b.cut.set(n, [e ? 0 : n.len - d, e ? d : n.len, y + (S?.g || RISE)]); left -= d; x = e ? n.bx : n.ax; z = e ? n.bz : n.az; } }
     if (b.through !== undefined) b.ends[b.through] = 0; // the passage comes out through the next front

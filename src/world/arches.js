@@ -1,7 +1,7 @@
 // Arcades of Rúa do Vilar, west side, read house by house from panoramas of 15 October 2026 on Mapillary.
 //   id: { p, m, k, g, a, u, b, wood }
 // p: piers from left to right as seen from the street, q square or r round, with their width in metres; the arches share the rest of the front equally.
-// m: 1 for a moulded arch, 0 for plain wedge stones; k: 1 for keystones; g: height of the floor above; a: greatest height of the curve; wood: 1 for a ceiling of boards.
+// m: 1 for a moulded arch, 0 for plain wedge stones; k: 1 for keystones; g: height of the floor above; a: greatest height of the curve; wood: 1 for a ceiling of boards, white: 1 for a plastered one with lanterns.
 // plaster: colour of plaster over and between the arches.
 // beam: colour of a timber beam on posts that replaces the arches.
 // b: openings of the wall behind, "type.position:width#colour" (S shop window, D door, O dark opening, B small barred window); u: number of small windows above them.
@@ -35,18 +35,18 @@ export const PORCH = {
   193321788: { p: 'q.5 r.58 r.58 q1', m: 1, b: 'D.18:1#1a1f22 D.52:1.2#1a1f22 D.82:1#2a2320' },
   193321801: { p: 'q.9 q.6', a: 1.35, b: 'S.37:1.3#8a8070 S.66:1.3#8a8070' },
   // Rúa Nova, from street pictures of 2015 on Mapillary: west side, then east side, both from the north
-  193334566: { p: 'q.6 r.55 r.55 r.55 q.9', m: 1, b: 'S.2:1.5#26221f D.45:1.1#2a1c16 S.72:1.8#26221f' },
-  193334567: { p: 'q.45 r.52 q.5', m: 1, b: 'D.3:1#1d1c1a O.7:1.1' },
-  1256124430: { p: 'q1.3 r.7 r.7 r.7 r.7 q1.2', m: 1, b: 'O.1:1.1 D.25:1.2#1d1c1a S.5:2.2#2a2320 D.78:1.3#17181a' },
-  539870325: { p: 'q.6 r.45 r.45 q.9', b: 'D.2:1#1f3a2e O.5:1 D.8:1.1#1f3a2e' },
-  539870326: { p: 'q1.1 r.5 q.8', m: 1, b: 'D.3:1.1#1d1c1a O.72:1.2' },
+  193334566: { white: 1, p: 'q.6 r.55 r.55 r.55 q.9', m: 1, b: 'S.2:1.5#26221f D.45:1.1#2a1c16 S.72:1.8#26221f' },
+  193334567: { white: 1, p: 'q.45 r.52 q.5', m: 1, b: 'D.3:1#1d1c1a O.7:1.1' },
+  1256124430: { white: 1, p: 'q1.3 r.7 r.7 r.7 r.7 q1.2', m: 1, b: 'O.1:1.1 D.25:1.2#1d1c1a S.5:2.2#2a2320 D.78:1.3#17181a' },
+  539870325: { white: 1, p: 'q.6 r.45 r.45 q.9', b: 'D.2:1#1f3a2e O.5:1 D.8:1.1#1f3a2e' },
+  539870326: { white: 1, p: 'q1.1 r.5 q.8', m: 1, b: 'D.3:1.1#1d1c1a O.72:1.2' },
   193334564: { p: 'q.6 q.8 q.7', a: 1.3, b: 'O.27:1.2 D.72:1.2#1b1a19' },
-  193316557: { p: 'q.6 q.8 q.6', b: 'D.27:1#2a2320 S.7:1.3#2a2320' },
-  193316514: { p: 'q.5 q.65 q.3', b: 'D.5:1.1#1d1c1a' },
+  193316557: { white: 1, p: 'q.6 q.8 q.6', b: 'D.27:1#2a2320 S.7:1.3#2a2320' },
+  193316514: { white: 1, p: 'q.5 q.65 q.3', b: 'D.5:1.1#1d1c1a' },
   1256124461: { p: 'q.9 r.55 q.9', b: 'S.28:1.6#2a2320 D.72:1.1#2a1c16' },
   193316544: { p: 'q.9 q.6 q.8', b: 'D.3:1.1#1d1c1a O.7:1.2' },
-  193316497: { p: 'q.9 q1 q1 q.9', a: 1.3, b: 'D.17:1.1#1d1c1a S.5:1.6#2a1c16 D.83:1.2#1d1c1a' },
-  193316551: { p: 'q.9 q.8 q1.1', a: 1.3, b: 'S.3:1.3#2a1c16 D.7:1.1#1d1c1a' },
+  193316497: { white: 1, p: 'q.9 q1 q1 q.9', a: 1.3, b: 'D.17:1.1#1d1c1a S.5:1.6#2a1c16 D.83:1.2#1d1c1a' },
+  193316551: { white: 1, p: 'q.9 q.8 q1.1', a: 1.3, b: 'S.3:1.3#2a1c16 D.7:1.1#1d1c1a' },
 };
 // Piers and arches along a front of length L: [[from, to, 'q' or 'r'] …] and [[from, width] …]
 export function layout(L, S) { const T = S.p.split(' ').map(t => [t[0], +t.slice(1)]), w = (L - T.reduce((s, t) => s + t[1], 0)) / (T.length - 1), piers = [], open = []; let u = 0; for (const [i, [k, d]] of T.entries()) { piers.push([u, u + d, k]); u += d; if (i < T.length - 1) { open.push([u, w]); u += w; } } return { piers, open, w }; }

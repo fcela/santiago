@@ -13,7 +13,7 @@ export function planBonaval(W) {
   W.city.steps = W.city.steps.filter(s => !(Math.abs(s[0][0] - 526.7) < .8 && Math.abs(s[0][1] + 193.5) < 3.2)); // drawn here with their landing and railing
   for (const b of W.buildings) {
     if (b.id === CLOISTER) { b.k = 'old'; b.look = { m: 'x', up: 'ww', f: 'k', plain: 1 }; b.fit = 1; b.skip = s => [s.az, s.bz].every(z => Math.abs(z + 232.4) < .5) && Math.min(s.ax, s.bx) < 523; }
-    if (b.id === SOUTH) { b.k = 'old'; b.look = { m: 'x', up: 'ww', f: 'k', plain: 1 }; b.fit = 1; b.skip = s => [[s.ax, s.az], [s.bx, s.bz]].every(([x, z]) => z < -168.8 && x < 522.4 + (-169 - z) * .197 + 1.2); } // the whole west side
+    if (b.id === SOUTH) { b.k = 'old'; b.look = { m: 'x', up: 'ww', f: 'k', plain: 1 }; b.fit = 1; b.skip = s => [[s.ax, s.az], [s.bx, s.bz]].every(([x, z]) => z < -168.8 && x < 522.4 + (-169 - z) * .197 + 1.2) || s.az > -169.5 && s.bz > -169.5; } // the whole west side and the south end
     if (b.id === CHURCH) { b.done = b.fit = 1; flatter(b, 4.2); }
     if (b.id === CGAC) { b.h = TOP - b.y; b.roof = null; b.fit = b.done = 1; b.skip = () => true; }
   }
@@ -42,7 +42,11 @@ export function gate(B, K, W, c) {
 }
 // Long rubble range on the garden: two rows of windows alternating with small square openings, tall windows below, and a door with a niche above a double stair
 export function garden(B, K, W, c) {
-  const R = random(SOUTH + 1); {
+  const R = random(SOUTH + 1); { // South end above the old houses of Rúa de Bonaval: white render, granite corner, red casements, from street pictures of 2024
+    const y = W.ground(533, -166), f = Frame.wall(B, 522.46, -169.26, 541.8, -165.7, y), L = f.length, T = 285.7 - y, red = [2.2, 15.6].flatMap(u => [H(u, T - 2.75, .85, 1.25), H(u, T - 6.1, .85, 1.25), H(u, T - 11.2, .85, 1.9)]), wide = [T - 2.95, T - 6.3].map(v => H(9, v, 1.15, 1.5));
+    wall(f, 'plaster', 0, L, -2.5, T, [...red, ...wide], [.74, .73, .69, 1], { depth: .3 }); for (const h of [...red, ...wide]) { sash(f, h, red.includes(h) ? lin('#8e2f35') : FRAME, R, { rows: 3 }); surround(f, h, c, .22, .05); }
+    f.box('ashlar', 0, -2.5, 0, .9, T - .4, .1, c, ''); for (const v of [T - 7.8, T - 3.85]) f.box('trim', 0, v, 0, L, v + .2, .08, c); f.mould('trim', scale(CORNICE, .6), 0, L, T - .48, c); }
+  {
     const e = EDGE.garden, D = 19.7, S = .7, y = W.ground(524.6, -193.6), f = Frame.wall(B, ...e[0], ...e[1], y).shift(0, 0, .32), L = Math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]), T = 285.7 - y, big = [], tiny = []; for (let i = 0; i < 13; i++) { const u = L * (i + .5) / 13; for (const v of [T - 6.2, T - 2.75]) (i % 2 ? tiny : big).push(i % 2 ? H(u, v + .35, .7, .75) : H(u, v, 1.15, 1.35)); }
     const holes = [7.5, 11.5, 15.4, 28, 35.1, 41].map(u => H(u, 2.7, u > D ? 1.35 : 1, u > D ? 2.9 : 2.4)), doors = [H(D, S, 1.6, 4.1, .8), H(2.4, Math.max(.1, W.ground(529, -210.6) - y), 1.8, 3.3)]; wall(f, 'rubble', 0, L, -2.5, T, [...big, ...tiny, ...holes, ...doors], RUBBLE, { depth: .4 });
     for (const h of big) window(f, h, c, R, { rows: 3 }); for (const h of tiny) { f.rect('glass', h.u, h.v, h.u + h.w, h.v + h.h, -.12, DARK); surround(f, h, c, .16, .05); } for (const h of holes) { sash(f, h, FRAME, R, { rows: 5 }); surround(f, h, c, .28, .06); if (h.w > 1.2) railing(f, h.u, h.u + h.w, h.v, .02, .22, .8); }

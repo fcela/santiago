@@ -2,6 +2,7 @@
 //   id: { p, m, k, g, a, u, b, wood }
 // p: piers from left to right as seen from the street, q square or r round, with their width in metres; the arches share the rest of the front equally.
 // m: 1 for a moulded arch, 0 for plain wedge stones; k: 1 for keystones; g: height of the floor above; a: greatest height of the curve; wood: 1 for a ceiling of boards.
+// beam: colour of a timber beam on posts that replaces the arches.
 // b: openings of the wall behind, "type.position:width#colour" (S shop window, D door, O dark opening, B small barred window); u: number of small windows above them.
 import * as THREE from 'three/webgpu';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, DARK = lin('#17181a'), IRON = lin('#1f2122');
@@ -18,6 +19,9 @@ export const PORCH = {
   1234133322: { p: 'q.8 q.8', a: 1.25, b: 'D.18:.9#2a1c16 O.4:1 S.7:1.6#2a2320' },
   193319738: { p: 'q.55 q.6 q.6', m: 1, k: 1, b: 'S.15:1.1#2a2320 S.39:1.2#2a2320 D.64:1.1#1a1a1a D.87:1#2a1c16' },
   193319729: { p: 'q.6 q.6 q.6 q.6 q.6 q.6 q.6', m: 1, k: 1 }, // behind scaffolding in the pictures: the arches show through the net, the wall behind does not
+  193321783: { p: 'q.05 r.36 q.6', beam: '#34463f', b: 'D.11:.85#4a3022 S.3:.75#4a3022 D.47:.85#1b201f S.75:2.1#1a1c1b' },
+  193321789: { p: 'r0 q.95', m: 1, a: 1.45, b: 'S.3:1.6#15171a O.72:.9' },
+  193321784: { p: 'q1.05 r.5', m: 1, a: 1.45, b: 'S.38:1.2#15171a D.78:1.1#1a1712' },
   193321793: { p: 'q.6 r.5 q.6', m: 1, k: 1, b: 'O.2:1.05 S.62:2#101010' },
   193321791: { p: 'q.6 r.5 q.6', m: 1, k: 1, b: 'S.24:1.2#1a1712 S.47:1.2#1a1712 D.76:1.05#1a1712' },
   193321792: { p: 'q.6 q.5', a: 1.35, b: 'S.38:1.6#8a6a30 D.77:.95#1a1712' },
@@ -29,6 +33,10 @@ export function layout(L, S) { const T = S.p.split(' ').map(t => [t[0], +t.slice
 export const openings = (L, S) => (S.b || '').split(' ').filter(Boolean).map(t => { const [, k, at, w, c] = /^(\w)(\.\d+):([\d.]+)(#\w+)?$/.exec(t), wide = Math.min(+w, L - .4), u = Math.max(.2, Math.min(L - wide - .2, +at * L - wide / 2)); return { k, u, w: wide, v: k === 'B' ? 1.5 : .04, h: k === 'B' ? .85 : 2.6, c: c && lin(c) }; }).concat(Array.from({ length: S.u || 0 }, (_, i) => ({ k: 'U', u: L * (i + .5) / S.u - .42, w: .84, v: 2.98, h: S.g ? 1.3 : .74 })));
 // Street side of the arcade: piers, columns, arches with their mouldings. `wall` is the wall builder of houses.js.
 export function porch(f, L, G, S, c, wall) {
+  if (S.beam) { // Edge of the floor above, rough beam under it, stone posts with a timber or stone bracket on top
+    const C = lin(S.beam, .2), T = lin('#3b2a22', .3), B0 = 3.02; c = [c[0] * .5, c[1] * .47, c[2] * .42, .7]; f.box('plaster', 0, B0 + .46, -.3, L, G, 0, lin('#e6e5e6', .15), ''); f.box('wood', 0, B0 + .34, -.4, L, B0 + .62, .1, C, ''); f.box('wood', 0, B0, -.5, L, B0 + .34, -.04, T, '');
+    for (const [a, b, k] of layout(L, S).piers) { if (b - a < .1) continue; const m = (a + b) / 2, r = (b - a) / 2; if (k === 'r') { f.box('ashlar', m - r, -.6, -.5, m + r, B0 - .24, -.5 + r * 2, c, ''); f.box('ashlar', m - r * 1.25, -.6, -.55, m + r * 1.25, .12, -.45 + r * 2, c, ''); for (const [q, v] of [[.62, -.12], [.45, -.24]]) f.box('wood', m - q, B0 + v, -.5, m + q, B0 + v + .12, -.1, T, ''); continue; }
+      f.box('ashlar', a, -.6, -.6, b, B0 + .1, .02, c, ''); f.box('ashlar', a - .06, -.6, -.66, b + .05, .42, .07, c, ''); for (const [q, v] of [[.42, -.16], [.28, -.34], [.12, -.5]]) f.box('ashlar', a - q, B0 + v, -.55, a + .02, B0 + v + .18, -.05, c, ''); } return; }
   const { piers, open, w } = layout(L, S), top = G - (S.k ? .42 : .34), arch = Math.min(w / 2, S.a || 1.6), spring = top - arch, D = .6;
   wall(f, 'ashlar', 0, L, spring, G, open.map(([u]) => ({ u, v: spring, w, h: arch + .001, arch })), c, { depth: D });
   for (const [i, [a, b, k]] of piers.entries()) {

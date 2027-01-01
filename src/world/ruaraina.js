@@ -24,14 +24,19 @@ const F = {
 };
 const TABLES = [[70.35, 133.5], [70.15, 135.4], [69.95, 137.2], [69, 143.9], [68.75, 146.2], [68.1, 151.5], [67.3, 157.2], [66.55, 162.6]].map(([x, z]) => [x + 1.35, z]);
 export function planRuaRaina(W) { planFronts(W, F); for (const [x, z] of TABLES) W.disc(x, z, .45); }
+// Cable, menu board, meter box and lamp on a curved arm, shared by both halves of the street
+export function fittings(K) {
+  const wire = (f, v) => { const L = f.length; let p = [0, v, .05]; const n = Math.max(3, Math.round(L / 1.6)); for (let i = 1; i <= n; i++) { const q = [L * i / n, v - (i % 2) * .06, .05]; K.rod(f, p, q, .022, 'iron', 4, IRON); p = q; } }, board = (f, u, v, w, h, col) => { f.box('paint', u, v, 0, u + w, v + h, .08, lin(col, 0), ''); f.box('paint', u + .05, v + .05, .08, u + w - .05, v + h - .05, .09, lin('#dedcd2', 0), ''); }, meter = (f, u, v, w = .32, h = .42) => f.box('paint', u, v, 0, u + w, v + h, .14, lin('#cfd0cb', .1), '');
+  const swan = (f, u, v) => { const P = [[u, v, .03], [u, v + .25, .12], [u, v + .3, .3], [u, v + .18, .42]]; for (let i = 1; i < P.length; i++) K.rod(f, P[i - 1], P[i], .014, 'iron', 5, IRON); f.lathe('iron', [[.02, .1], [.06, .06], [.17, -.03], [.16, -.05], [0, .02]], u, v + .08, .42, 12, IRON); };
+  return { wire, board, meter, swan };
+}
 export function sign(K, g, u, v, w, h, col, lines, ink = '#ecebe6') {
   g.box('iron', u - .02, v + h + .04, 0, u + .02, v + h + .08, .25 + w, IRON, ''); for (const p of [.3, .1 + w]) g.box('iron', u - .01, v + h, p - .01, u + .01, v + h + .06, p + .01, IRON, ''); g.box('paint', u - .03, v, .2, u + .03, v + h, .2 + w, lin(col, 0), '');
   for (const q of [g.shift(u + .034, v, .2 + w).turn(Math.PI / 2), g.shift(u - .034, v, .2).turn(-Math.PI / 2)]) for (const [s, x, y, size] of lines) text(K, q, s, w * x, h * y, size, { w: .006, r: size * .09, c: lin(ink, 0) });
 }
 export function ruaRaina(B, K, W, c) {
   K.c = c; const g = {}, R = random(91); Object.entries(F).forEach(([n, k], i) => { if (!W.buildings.some(b => b.id === k.id)) return; const f = g[n] = front(B, K, W, k.fc, k, 1700 + i), L = f.length; for (const h of k.h) if (h[4] === 'O') f.rect('pane', h[0] * L - h[2] / 2, h[1], h[0] * L + h[2] / 2, h[1] + h[3], -.05, [.06, .06, .065, .5]); });
-  const wire = (f, v) => { const L = f.length; let p = [0, v, .05]; const n = Math.max(3, Math.round(L / 1.6)); for (let i = 1; i <= n; i++) { const q = [L * i / n, v - (i % 2) * .06, .05]; K.rod(f, p, q, .022, 'iron', 4, IRON); p = q; } }, board = (f, u, v, w, h, col) => { f.box('paint', u, v, 0, u + w, v + h, .08, lin(col, 0), ''); f.box('paint', u + .05, v + .05, .08, u + w - .05, v + h - .05, .09, lin('#dedcd2', 0), ''); }, meter = (f, u, v, w = .32, h = .42) => f.box('paint', u, v, 0, u + w, v + h, .14, lin('#cfd0cb', .1), '');
-  const swan = (f, u, v) => { const P = [[u, v, .03], [u, v + .25, .12], [u, v + .3, .3], [u, v + .18, .42]]; for (let i = 1; i < P.length; i++) K.rod(f, P[i - 1], P[i], .014, 'iron', 5, IRON); f.lathe('iron', [[.02, .1], [.06, .06], [.17, -.03], [.16, -.05], [0, .02]], u, v + .08, .42, 12, IRON); };
+  const { wire, board, meter, swan } = fittings(K);
   { const f = g.corner, L = f.length; board(f, L * .56, .95, .62, 1.5, '#1d1d1e'); f.box('wood', L * .3 - .75, .84, 0, L * .3 + .75, .9, .32, OAK, ''); swan(f, L * .5, 2.75); swan(f, L * .86, 2.75); wire(f, 3.25); f.box('ashlar', L - .35, 0, 0, L, 3.2, .03, GRAN, ''); }
   { const f = g.eight, L = f.length; wire(f, 2.95); f.box('paint', L * .17 - .45, .05, .01, L * .17 + .45, .7, .03, lin('#6b3a24', .1), ''); for (let i = 0; i <= 4; i++) K.rod(f, [L * .17 - .38 + i * .19, .8, .03], [L * .17 - .38 + i * .19, 2.25, .03], .012, 'iron', 4, IRON); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) K.rod(f, [L * .17 + s * .36, .95 + i * .45, .035], [L * .17, 1.17 + i * .45, .035], .01, 'iron', 4, IRON); f.box('paint', L * .34, 3.15, 0, L * .34 + .42, 3.5, .2, lin('#b4431f', 0), ''); text(K, f, '8', L * .27, 2.98, .17, { w: .02, r: .012, c: lin('#2a2c2e', 0) }); meter(f, L * .04, 3.05); }
   { const f = g.ten; wire(f, 2.9); text(K, f, '10', f.length * .08, 2.78, .15, { w: .02, r: .011, c: lin('#2a2c2e', 0) }); }

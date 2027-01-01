@@ -1,6 +1,7 @@
 // Rúa da Conga: the wall of the garden of San Paio de Antealtares and the white building above Praza da Fonte Sequelo, and Rúa de Fonseca, south side from Rúa do Franco to Rúa da Raíña, from panoramas of 15 October 2026 on Mapillary. Rows as in groundfloor.js.
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
+import { twig } from './dressing.js';
 import { drawGroundFloors, groundFloors } from './groundfloor.js';
 import { random } from './houses.js';
 import { planTerrace } from './terrace.js';
@@ -33,4 +34,9 @@ export function rowConga(B, K, W, c) {
     back.box('plaster', 0, 262, -.02, L, TOP, 0, lin('#a3a19a'), ''); f.box('trim', -.05, TOP, -.75, L + .05, TOP + .16, .1, c, '');
     // Weeds along the coping
     if (K.fine !== false) for (let u = .3; u < L; u += .22 + R() * .5) { const h = .08 + R() * .28, m = MOSS[Math.floor(R() * 3)], w = -.1 - R() * .4; K.c = m; for (let q = 0; q < 3; q++) K.rod(f, [u + q * .05, TOP + .15, w], [u + q * .05 + (R() - .5) * .16, TOP + .15 + h * (.7 + R() * .5), w + (R() - .5) * .12], .012, 'paint', 3); } K.c = c; }
+  { // Ferns in the joints of the monastery wall, bundle of pipes, one-way sign, and the two containers at the foot of the garden wall
+    const a = [174.4, 67.05], b = LINE[0], f = Frame.wall(B, ...a, ...b, W.ground(...b)), L = f.length, G = ['#4c6b34', '#5d7a3c', '#6b7a45'].map(h => lin(h, .4)); for (let i = 0; i < 46; i++) { const u = (1 - Math.pow(R(), 1.5)) * L, v = 1.2 + R() * 8, r = .1 + R() * .2, n = K.fine !== false ? 16 : 6; for (let k = 0; k < n; k++) twig(B, f.p(u + (R() - .5) * r * 2, v + (R() - .6) * r * 2, .05 + R() * r), f.t, [0, 1, 0], f.n, G[k % 3], R, .07 + R() * .07); }
+    for (let k = 0; k < 4; k++) K.rod(f, [L - 1.4 + k * .07, 0, .06], [L - 1.4 + k * .07, 7.5 + k * .3, .06], .025, 'paint', 5, lin(k % 2 ? '#8d9294' : '#54585a')); f.box('paint', L - 1.55, 7.4, 0, L - 1, 8.1, .2, lin('#85898a'), '');
+    const sign = f.shift(L - 9.5, 0, .5), y = W.ground(sign.p(0, 0)[0], sign.p(0, 0)[2]) - f.o[1]; K.rod(sign, [0, y, 0], [0, y + 2.75, 0], .03, 'paint', 6, lin('#9a9d9e')); K.rod(sign, [0, y + 2.45, .03], [0, y + 2.45, .05], .29, 'paint', 20, lin('#e6e8ea')); K.rod(sign, [0, y + 2.45, .04], [0, y + 2.45, .056], .265, 'paint', 20, lin('#1f4f9c')); sign.box('paint', -.15, y + 2.42, .05, .07, y + 2.48, .062, lin('#eceeef'), ''); B.poly('paint', [[.18, y + 2.45], [.05, y + 2.55], [.05, y + 2.35]].map(p => sign.p(...p, .061)), [[0, 0], [1, 0], [1, 1]], lin('#eceeef'), f.n);
+    for (const [u, lid] of [[7.2, '#8b8f90'], [8.5, '#d9b92c']]) { const w = Frame.wall(B, ...LINE[0], ...LINE[1], 0), p = w.p(w.length - u, 0, .75), q = new Frame(B, [p[0], W.ground(p[0], p[2]), p[2]], w.t, w.n), body = lin('#9b9d9b'); q.box('paint', -.52, .22, -.42, .52, 1.02, .42, body, ''); q.box('paint', -.58, 1.02, -.48, .58, 1.12, .48, lin(lid), ''); q.box('paint', -.55, 1.12, -.4, .55, 1.2, .3, lin(lid), ''); for (const s of [-1, 1]) for (const t of [-1, 1]) { K.rod(q, [s * .42 - .03, .1, t * .32], [s * .42 + .03, .1, t * .32], .1, 'paint', 10, lin('#242526')); } W.disc(p[0], p[2], .6); } }
 }

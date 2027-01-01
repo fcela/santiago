@@ -55,9 +55,11 @@ export function gallery(f, u0, u1, v0, v1, c, R, deep = .72) {
   face(f.shift(0, 0, deep), u0, u1, n); const l = f.shift(u0, 0, 0), r = f.shift(u1, 0, deep), a = new Frame(B, l.o, f.n, f.t.map(x => -x)), b = new Frame(B, r.o, f.n.map(x => -x), f.t); face(a, 0, deep, 1); face(b, 0, deep, 1);
 }
 export function door(f, h, c, R, o = {}) {
-  const w = -.17, a = h.u, b = h.u + h.w, s = h.v, e = h.v + h.h - (h.arch ? h.arch * .0 : 0), light = h.h > 2.35 ? .42 : 0, top = e - light, m = h.w > 1.15 ? 2 : 1, L = (b - a) / m; f.box('wood', a, s, w - .04, b, top, w, c, 'b');
+  const w = -.17, a = h.u, b = h.u + h.w, s = h.v, e = h.v + h.h - (h.arch ? h.arch * .0 : 0), kind = h.h > 2.35 ? R() : 0, light = h.h > 2.75 ? .48 : kind > .45 ? .4 : 0, top = e - light, m = h.w > 1.15 ? 2 : 1, L = (b - a) / m; f.box('wood', a, s, w - .04, b, top, w, c, 'b');
   for (let i = 0; i < m; i++) { const x = a + L * i; for (const [p, q] of [[.12, .34], [.38, .62], [.66, .94]]) { f.box('wood', x + L * .14, s + (top - s) * p, w, x + L * .86, s + (top - s) * q, w + .025, c); f.box('wood', x + L * .24, s + (top - s) * p + .07, w + .02, x + L * .76, s + (top - s) * q - .07, w + .045, c); } if (i) f.box('wood', x - .025, s, w, x + .025, top, w + .05, c); } f.box('metal', a + L * (m > 1 ? .9 : .84), s + 1.02, w, a + L * (m > 1 ? .95 : .9), s + 1.12, w + .09, tone(lin('#b08d4a'), 1));
-  if (light) { f.B.quad('glass', f.p(a, top, w), f.p(b, top, w), f.p(b, e, w), f.p(a, e, w), 0, 0, b - a, light, [1, 1, 1, R()], f.n); f.box('wood', a, top - .04, w, b, top + .04, w + .05, c); }
+  if (light) { // dark fanlight behind iron bars or a few glazing bars
+    f.B.quad('pane', f.p(a, top, w), f.p(b, top, w), f.p(b, e, w), f.p(a, e, w), 0, 0, b - a, light, [1, 1, 1, 0], f.n); f.box('wood', a, top - .04, w, b, top + .04, w + .05, c); const iron = kind > .7, n = Math.max(2, Math.round((b - a) / (iron ? .12 : .36)));
+    for (let i = 1; i < n; i++) { const u = a + (b - a) * i / n, r = iron ? .008 : .016; f.box(iron ? 'bars' : 'wood', u - r, top + .04, w + .01, u + r, e, w + .04, iron ? C.iron : c, 'td'); } f.box('wood', a, e - .05, w, b, e, w + .05, c); for (const u of [a, b - .05]) f.box('wood', u, top, w, u + .05, e, w + .05, c); }
 }
 export function shop(f, h, c, R) {
   const w = -.12, a = h.u, b = h.u + h.w, s = h.v, e = h.v + h.h, stall = .45, split = h.w > 2.1, d = split ? a + h.w * .62 : a; f.box('paint', a, e - .1, w - .03, b, e, w + .06, c); f.box('paint', a, s, w - .03, a + .08, e, w + .06, c); f.box('paint', b - .08, s, w - .03, b, e, w + .06, c);

@@ -10,7 +10,7 @@ import { lineRoof } from './valdedeusroof.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = '#ecebe6', DARK = '#2b3236', GREEN = '#17402f', LIME = lin('#e4e3dd'), GRAN = lin('#a89c86', .5), GREY = lin('#8f8c84', .5), IRON = lin('#1f2122'), PINK = lin('#d3ad9b', .7), BASE = lin('#77766f', .8), FOOT = lin('#8d9196', .6), RUST = lin('#8c3b30', .2);
 // Openings [centre as a share of the front, level above the street, width, height, type, colour]. Types: w window, f glazed door with a solid lower panel, S shop window, N closed shop window with dark glass, D door, R shutter, O dark opening, M mesh over a shop window
 // v: walls one above the other [from, to, material, colour]; b: balconies [from, to, level]; g: glazed galleries [from, to, level, top, colour]
-const row = (cs, v, w, h, t, c) => cs.map(u => [u, v, w, h, t, c]);
+export const row = (cs, v, w, h, t, c) => cs.map(u => [u, v, w, h, t, c]);
 // Ground floor on a grey foot and storeys of white plaster, divided by bands of granite
 const STORIES = top => [[-2, .35, 'fine', BASE], [.35, 3.1, 'plaster', LIME], [3.1, 3.35, 'ashlar', GRAN], [3.35, 5.7, 'plaster', LIME], [5.7, 5.95, 'ashlar', GRAN], [5.95, top, 'plaster', LIME]];
 const F = {
@@ -51,8 +51,13 @@ const F = {
 const PINKS = 97405083, FACE = [[473.4, -92.8], [469.3, -85.2]], FLANK = [[469.3, -85.2], [495, -62.2]], RAIL = [[446.7, -130.9], [446.8, -127.3], [446.7, -108.5], [445.8, -84.8], [445.2, -71.3], [442.9, -61.4]];
 // Nearest side of the outline to the ends given, so that the fronts meet the neighbouring walls
 const snap = (b, [p, q]) => { const r = b.r[0], n = r.length; let m = 1e9, e = [p, q]; for (let i = 0; i < n; i += 2) { const s = [r[i], r[i + 1]], t = [r[(i + 2) % n], r[(i + 3) % n]]; for (const [u, v] of [[s, t], [t, s]]) { const d = Math.hypot(u[0] - p[0], u[1] - p[1]) + Math.hypot(v[0] - q[0], v[1] - q[1]); if (d < m) { m = d; e = [u, v]; } } } return m < 4 ? e : [p, q]; };
+// Gives each house of a list F its height and leaves out the map walls that its fronts replace
+export function planFronts(W, F, mine = new Map()) {
+  for (const k of Object.values(F)) { const b = W.buildings.find(b => b.id === k.id); if (!b) continue; k.e = snap(b, k.e); const [p, q] = k.e; k.y ??= Math.min(W.ground(...p), W.ground(...q)); if (!mine.has(b)) { mine.set(b, []); b.h = k.y + k.top - b.y; b.fit = b.done = 1; } mine.get(b).push(on(k.e)); }
+  for (const [b, t] of mine) { const s = b.skip; b.skip = q => t.some(k => k(q)) || !!s?.(q); }
+}
 export function planAllerUlloa(W) {
-  const mine = new Map(); for (const k of Object.values(F)) { const b = W.buildings.find(b => b.id === k.id); if (!b) continue; k.e = snap(b, k.e); const [p, q] = k.e; k.y ??= Math.min(W.ground(...p), W.ground(...q)); if (!mine.has(b)) { mine.set(b, []); b.h = k.y + k.top - b.y; b.fit = b.done = 1; } mine.get(b).push(on(k.e)); }
+  planFronts(W, F); const mine = new Map();
   const corner = W.buildings.find(b => b.id === 99091166); if (corner) lineRoof(corner, [[424, -97.2], [424.6, -105.2], [436.2, -105.5], [436.1, -96.6]], 2.1, 0);
   const pink = W.buildings.find(b => b.id === PINKS); if (pink) { mine.set(pink, [on(FACE), on(FLANK)]); pink.h = 269.2 - pink.y; pink.fit = pink.done = 1; flatter(pink, 1.6); pink.tint = { c: PINK, m: 'plaster' }; }
   for (const [b, t] of mine) { const s = b.skip; b.skip = q => t.some(k => k(q)) || !!s?.(q); }
@@ -60,7 +65,7 @@ export function planAllerUlloa(W) {
   for (const q of W.barriers) { if (q.k === 'wall' && Math.hypot(q.p[0] - 449.2, q.p[1] + 126.2) < 1) q.h = .7; if (q.k === 'wall' && Math.hypot(q.p[0] - 463.6, q.p[1] + 92.3) < 1) q.h = 1.1; }
   RAIL.slice(1).forEach((q, i) => { const p = RAIL[i], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / .4); for (let k = 0; k <= n; k++) W.disc(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, .3); });
 }
-function front(B, K, W, c, k, seed) {
+export function front(B, K, W, c, k, seed) {
   const f = Frame.wall(B, ...k.e[0], ...k.e[1], k.y).shift(0, 0, .02), L = f.length, R = random(seed), holes = k.h.map(([u, v, w, h, t, col]) => ({ u: Math.max(.1, Math.min(L - w - .1, u * L - w / 2)), v, w, h, t, col: lin(col) }));
   for (const [v0, v1, m, wc] of k.v) wall(f, m, 0, L, v0, v1, holes.filter(h => h.v + h.h / 2 > v0 && h.v + h.h / 2 < v1).map(h => { const v = Math.max(h.v, v0); return { ...h, v, h: Math.min(h.v + h.h, v1) - v }; }), wc, { depth: .22 });
   // Openings that cross the line between two wall materials are framed in granite, which hides the joint

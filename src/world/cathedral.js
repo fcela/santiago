@@ -17,7 +17,7 @@ export const MINE = new Set([793961278, 793961279, 637168822, 637168825, 7939613
 // Height of the stairs and terrace above the square, or null.
 export function stairs(u, w) { const a = Math.abs(u); if (w > 0 && w <= 10 && a < 14.8) return TERRACE; if (w > 10 && w <= 13.3) { if (a < 3.5) return TERRACE; if (a < 13) return TERRACE - (a - 3.5) / 9.5 * 4.8; if (a < 16.4) return 4.2; } if (w > 13.3 && w < 16.6) { if (a > 5.5 && a < 13.4) return (a - 5.5) / 7.9 * 4.2; if (a >= 13.4 && a < 16.4) return 4.2; } return null; }
 export function cathedral(scene, W, M) {
-  const y0 = W.ground(20, 6), S = lin('#9d8f72'); S[3] = .4; east(W, y0);
+  const y0 = W.ground(20, 6), S = lin('#a38a5c'); S[3] = .4; east(W, y0);
   let tris = 0; const rest = [], make = fine => { const o = new THREE.Group(); for (const part of [build, seen, theRest]) { const B = new Builder(40, y0, 7); part(B, W, S, y0, fine); tris += B.count(); const q = B.build(M); o.add(q); if (part === theRest) rest.push(q); } scene.add(o); freeze(o); return o; }, g = make(true), d = make(false); g.traverse(o => o.layers.set(0)); let cast = null;
   W.floors.push((x, z) => { if (x < 12 || x > 40 || z < -16 || z > 30) return null; const h = stairs(...toFront(x, z)); return h === null ? null : y0 + h; });
   // Solid parts: the church itself and the blocks beside the terrace.

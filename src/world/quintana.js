@@ -39,7 +39,7 @@ export function squares(W) {
   }
 }
 export function sides(scene, W, M, y0) {
-  const out = []; for (const [part, x, z, stone, worn] of [[santa, 134, -8, '#a3916e'], [real, 123, 28, '#a79672'], [south, 100, 40, '#a3947a'], [wing, 95, 56, '#9a8e76'], [steps, 150, -14, '#a59d8f', .04], [flight, 108, 47, '#a59d8f', .04], [caballos, ...CABALOS, '#7f7867'], [cabido, 100, 83, '#98896c'], [museo, 117, 71, '#a8977a'], [apse, 120, -2, '#9a8b6e']]) { const B = new Builder(x, W.ground(x, z), z); part(B, new Carver(B, lin(stone, worn), true), W, lin(stone, worn), y0); const g = B.build(M); scene.add(g); freeze(g); out.push({ g, x, z, on: null }); }
+  const out = []; for (const [part, x, z, stone, worn] of [[santa, 134, -8, '#af9059'], [real, 123, 28, '#b2945d'], [south, 100, 40, '#b0925c'], [wing, 95, 56, '#a98b58'], [steps, 150, -14, '#a59d8f', .04], [flight, 108, 47, '#a59d8f', .04], [caballos, ...CABALOS, '#7f7867'], [cabido, 100, 83, '#a0855a'], [museo, 117, 71, '#aa8f60'], [apse, 120, -2, '#a58a5a']]) { const B = new Builder(x, W.ground(x, z), z); part(B, new Carver(B, lin(stone, worn), true), W, lin(stone, worn), y0); const g = B.build(M); scene.add(g); freeze(g); out.push({ g, x, z, on: null }); }
   return { parts: out, update(x, z) { for (const o of out) { const d = Math.hypot(o.x - x, o.z - z), v = d < 420, c = d < 90; if (v !== o.g.visible) o.g.visible = v; if (c !== o.on) { o.on = c; for (const m of o.g.children) m.layers[c ? 'enable' : 'disable'](1); } } } };
 }
 const face = (B, e, y) => Frame.wall(B, ...e[0], ...e[1], y);

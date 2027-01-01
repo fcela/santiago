@@ -10,7 +10,7 @@ import { ARCADE } from './raxoi.js';
 const PASS = 2.05, WIDE = 2.1, TALL = 9.2, REAR = 5.2; // Arco do Pazo: half its width at the rear and at the front, height at the front and at the rear
 const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b, .5]; }, WHITE = lin('#ece9e0'), IRON = lin('#17181a'), GREEN = lin('#2e4a3c'), SLATE = [.9, .95, 1, .3];
 export function palaces(scene, W, M) {
-  const done = {}; for (const b of W.buildings) { if (!b.own || done[b.own]) continue; const B = new Builder(b.r[0][0], b.y, b.r[0][1]), K = new Carver(B, lin({ raxoi: '#a3957a', hostal: '#a4957a', xelmirez: '#9d8f74' }[b.own]), true); ({ raxoi, hostal, xelmirez })[b.own](B, K, b, W); if (b.own === 'xelmirez') { const T = new Builder(b.r[0][0], b.y, b.r[0][1]); passage(T, new Carver(T, K.c, true), W, ...W.passage); const g = T.build(M); scene.add(g); freeze(g); } const g = B.build(M); scene.add(g); freeze(g); done[b.own] = g; } return done;
+  const done = {}; for (const b of W.buildings) { if (!b.own || done[b.own]) continue; const B = new Builder(b.r[0][0], b.y, b.r[0][1]), K = new Carver(B, lin({ raxoi: '#a89268', hostal: '#aa946a', xelmirez: '#a18b60' }[b.own]), true); ({ raxoi, hostal, xelmirez })[b.own](B, K, b, W); if (b.own === 'xelmirez') { const T = new Builder(b.r[0][0], b.y, b.r[0][1]); passage(T, new Carver(T, K.c, true), W, ...W.passage); const g = T.build(M); scene.add(g); freeze(g); } const g = B.build(M); scene.add(g); freeze(g); done[b.own] = g; } return done;
 }
 // Plain sides and roof, leaving out the sides for which `front` is true.
 function shell(B, K, b, W, front, slope, mat, gate) {

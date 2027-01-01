@@ -56,3 +56,8 @@ export function costaCristo(B, K, W) {
 }
 // Pedestal with a wide stone urn
 function urn(K, f, u, v, w, c) { f.box('fine', u - .33, v - .5, w - .33, u + .33, v + 1.22, w + .36, c, ''); f.box('trim', u - .4, v + 1.22, w - .4, u + .4, v + 1.36, w + .43, c, ''); f.lathe('carved', [[.3, 0], [.3, .08], [.19, .16], [.2, .24], [.27, .34], [.31, .7], [.38, .84], [.42, .9], [.38, .98], [.25, 1.02], [.22, 1.1], [.1, 1.2], [0, 1.22]], u, v + 1.36, w, 14, c); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; K.rod(f, [u + Math.cos(a) * .26, v + 1.72, w + Math.sin(a) * .26], [u + Math.cos(a) * .32, v + 2.04, w + Math.sin(a) * .32], .035, 'carved', 5, c); } }
+// Large slabs on Praza do Obradoiro, between fields of rough stones: one strip from the door of the Hostal to San Xerome, one from the gate of the cathedral stairs to the Pazo de Raxoi, and bands
+// along the cathedral side and along the posts of the Hostal. Edges measured on panoramas of October 2026 that look down at the paving, and on the aerial photograph.
+export function obradoiroSurface(fill) {
+  for (const p of [[-23.3, -32, -19.2, -32, 0, 55.5, -4.1, 55.5], [13, 8.2, 13, 12.2, -40.5, 21.3, -41.5, 17.5], [8.5, -36, 10.5, -12, 12, 4, 13, 30, 13.7, 47.6, 15.5, 52, 20.5, 57.5, 34, 57, 31, 22, 30, 18, 18, 20.4, 15.6, -2.4, 27, -3, 24.6, -36], [-22.3, -37, 14, -40.8, 24.6, -40, 24.6, -35, 9, -35.5, -8.7, -32, -21.6, -30.2], [-70, -31.4, -22.3, -36.5, 14, -40.3, 14.4, -48.3, -56, -41, -72.4, -39]]) fill([p], 'slab');
+}

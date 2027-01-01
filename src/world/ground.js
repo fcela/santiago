@@ -6,6 +6,7 @@ import { belvisCobbles } from './rowbelvis.js';
 import { trompasPavement, trompasRoad } from './rowtrompas.js';
 import { ensinanzaCorner } from './corners.js';
 import { hortaSurface } from './hortasanmartino.js';
+import { obradoiroSurface } from './costacristo.js';
 import { xelmirezGardenSurface } from './xelmirezoeste.js';
 import { ruaSanFranciscoSurface } from './ruasanfrancisco.js';
 import { odontoloxiaSurface } from './odontoloxia.js';
@@ -14,7 +15,7 @@ import { virxeSurface } from './residencia.js';
 import { arzuaPavement, arzuaRoad } from './rowarzua.js';
 import { lugoGrass } from './rowlugo.js';
 import * as THREE from 'three/webgpu';
-import { Fn, abs, clamp, cos, dFdx, dFdy, dot, float, floor, fract, hash, length, max, min, mix, mod, mx_worley_noise_vec2, normalWorldGeometry, positionWorld, sin, smoothstep, step, texture, vec2, vec3, normalize, transformNormalToView, If, vec4, frameId, interleavedGradientNoise, screenCoordinate, sqrt } from 'three/tsl';
+import { Fn, abs, clamp, cos, dFdx, dFdy, dot, float, floor, fract, hash, length, max, min, mix, mod, normalWorldGeometry, positionWorld, sin, smoothstep, step, texture, vec2, vec3, normalize, transformNormalToView, If, vec4, frameId, interleavedGradientNoise, screenCoordinate, select, sqrt } from 'three/tsl';
 import { clock, lamps, rgb, tex, wet } from './materials.js';
 import { fresnel, rings } from './streetlight.js';
 import { pavement } from './rowconde.js';
@@ -77,6 +78,13 @@ const aprons = W => {
   }
   return out;
 };
+// Irregular polygons: { seed, seed2: random numbers of the stone at p, d: distance to its nearest edge }
+function polygons(p) {
+  const i = floor(p).toVar(), f = p.sub(i).toVar(), near = []; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const c = mod(i.add(vec2(a, b)), 512), k = c.x.add(c.y.mul(512)).toVar(), s = hash(k).toVar(), t = hash(k.add(300007)).toVar(); near.push({ s, t, v: vec2(a, b).add(vec2(s, t).mul(.84).add(.08)).sub(f).toVar() }); }
+  let best = float(9), v = vec2(0), seed = float(0), seed2 = float(0); for (const n of near) { const q = dot(n.v, n.v).toVar(), closer = q.lessThan(best).toVar(); v = select(closer, n.v, v).toVar(); seed = select(closer, n.s, seed).toVar(); seed2 = select(closer, n.t, seed2).toVar(); best = min(best, q).toVar(); }
+  let d = float(9); for (const n of near) { const e = n.v.sub(v).toVar(), l = dot(e, e).toVar(); d = min(d, select(l.greaterThan(1e-5), dot(v.add(n.v).mul(.5), e.div(sqrt(max(l, 1e-5)))), float(9))).toVar(); }
+  return { seed, seed2, d };
+}
 export class Ground {
   constructor(scene, W, M, noise) {
     this.W = W; this.group = new THREE.Group(); scene.add(this.group); this.jobs = this.plan(); this.tiles = new Map(); this.pool = []; this.queue = [];
@@ -120,7 +128,7 @@ export class Ground {
     for (const r of W.roads) if (r.n === 'Rúa do Medio' && Math.max(...r.p.filter((_, i) => i % 2 === 0)) > 700) { const P = []; for (let i = 0; i < r.p.length; i += 2) if (r.p[i] < 745) P.push([r.p[i], r.p[i + 1]]); const north = d => P.flatMap(([x, z], i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [x + (b[1] - a[1]) / L * d, z - (b[0] - a[0]) / L * d]; }), s = north(1)[1] < P[0][1] ? 1 : -1; line(north(s * 4.3), 4.6, 'sett'); line(north(s * 1.95), .95, 'slab'); }
     concheirosSurface(line, fill); viguriSurface(line, fill); pavillonSurface(W, line, fill); valinoSurface(line, fill); lazaroSurface(line, fill); fontesSurface(line, fill); bonavalSurface(line, fill); caminoSurface(fill); rodasSurface(fill); pargaSurface(fill); muroSurface(fill); atalaiaSurface(fill); roqueSurface(fill); altoSurface(fill); santaClaraSurface(fill); pastorizaSurface(fill); caetanoSurface(fill); homeSantoSurface(fill); triacastelaSurface(fill); pamplonaSurface(fill); montePostesSurface(fill); boxesSurface(fill); altiboiaSurface(fill); conservatorioSurface(fill); bombeirosSurface(fill); sanFranciscoSurface(fill); sanMartinSurface(fill); rochasSurface(fill); gardenSurface(line, fill); stripSurface(line, fill); vesadaSurface(line, fill); parkSurface(line, fill); muinaSurface(line, fill);
     fill([sanPedroSquare], 'sett'); fill([belvisCobbles], 'sett'); fill([trompasRoad], 'concrete'); fill([trompasPavement], 'slab'); virxeSurface(fill); fonteSurface(fill); odontoloxiaSurface(fill); ruaSanFranciscoSurface(fill); hortaSurface(fill); xelmirezGardenSurface(fill); fill([ensinanzaCorner], 'slab'); line(arzuaPavement, 4.4, 'slab'); line([502, -606, 505, -619, 507.5, -624, 516, -626], 4, 'slab'); line(arzuaRoad, 5.7, 'concrete'); for (const [p, w] of lugoGrass) line(p, w, 'grass');
-    for (const p of [[-34, 13, 26, 5], [-12, -40, -5, 66], [8, -42, 16, 62], [-36, -30, 28, -38], [-30, 60, 30, 54]]) line(p, 2.6, 'slab'); // granite strips across the square
+    obradoiroSurface(fill);
     return jobs;
   }
   // Whether grass grows at a point (2 m map).
@@ -156,8 +164,9 @@ export class Ground {
       const sett = courses(across, .12, .23, .3), tj = smoothstep(.006, .02, sett.d).oneMinus(), tTone = sett.seed.mul(.34).add(.86), settC = mix(rgb('#646564'), rgb('#878683'), sett.seed2).mul(tTone).mul(mix(float(1), float(.7), tj.mul(mix(float(1), float(.35), far)))).mul(grain(w.mul(.9), .4));
       // Flagstones: irregular polygons, and on Praza do Obradoiro rough stones of uneven size laid more or less in rows, grey, brown and pinkish
       const square = step(abs(w.x.add(18)), 64).mul(step(abs(w.y), 130)), bent = w.add(N(w.mul(.012).add(.37)).rg.sub(.5).mul(2.6)).add(N(w.mul(.06)).ba.sub(.5).mul(.5)).add(N(w.mul(.24)).rg.sub(.5).mul(.14)), rough0 = courses(mod(bent, 512), .31, .46, .62);
-      const vor = mx_worley_noise_vec2(w.mul(2.6)), fjA = smoothstep(.035, .1, vor.y.sub(vor.x)).oneMinus(), fjB = smoothstep(.006, .022, rough0.d).oneMinus(), fj = mix(fjA, fjB, square).mul(mix(float(1), float(.4), far)), cellTone = N(floor(w.mul(2.6)).mul(.137)).r;
-      const stoneC = mix(mix(rgb('#716c64'), rgb('#8f8678'), rough0.seed), rgb('#7d6c62'), step(.7, rough0.seed2).mul(.6)).mul(rough0.seed2.mul(.3).add(.84)), flagC = mix(mix(rgb('#6f6e69'), rgb('#908c82'), cellTone), stoneC, square).mul(grain(w.mul(.5), .6)).mul(mid.r.mul(.4).add(.8)).mul(mix(float(1), float(.42), fj));
+      // rows only in the north-east field of the square, polygons in the others
+      const rows = step(w.y.mul(.22).sub(14), w.x).mul(step(w.y, N(w.mul(.03)).r.mul(8).sub(4))), stones = polygons(mix(w.mul(2.6), w.add(N(w.mul(.05)).rg.sub(.5).mul(1.2)).mul(vec2(2.4, 3.1)), square)), fjA = smoothstep(mix(float(.03), float(.02), square), mix(float(.07), float(.055), square), stones.d).oneMinus(), fjB = smoothstep(.006, .022, rough0.d).oneMinus(), fj = mix(fjA, fjB, square.mul(rows)).mul(mix(float(1), float(.4), far)), cellTone = stones.seed;
+      const stoneC = mix(mix(rgb('#716c64'), rgb('#8f8678'), rough0.seed), rgb('#7d6c62'), step(.7, rough0.seed2).mul(.6)).mul(rough0.seed2.mul(.3).add(.84)), polyC = mix(mix(rgb('#716c64'), rgb('#8f8678'), stones.seed), rgb('#7d6c62'), step(.7, stones.seed2).mul(.6)).mul(stones.seed2.mul(.3).add(.84)), flagC = mix(mix(rgb('#6f6e69'), rgb('#908c82'), cellTone), mix(polyC, stoneC, rows), square).mul(grain(w.mul(.5), .6)).mul(mid.r.mul(.4).add(.8)).mul(mix(float(1), float(.42), fj));
       const pav = courses(q, .3, .3, 0), pj = smoothstep(.003, .009, pav.d).oneMinus().mul(mix(float(1), float(.3), far)), pavC = rgb('#7d7c79').mul(pav.seed.mul(.14).add(.92)).mul(grain(w.mul(.8), .4)).mul(mix(float(1), float(.5), pj));
       const pour = courses(q, 4.6, 6, .5), oj = smoothstep(.008, .02, pour.d).oneMinus().mul(mix(float(1), float(.4), far)), pourC = rgb('#83827e').mul(pour.seed.mul(.12).add(.94)).mul(grain(w.mul(.45), .5)).mul(mix(float(1), float(.6), oj));
       const tx = (S, k) => tex(S.c, w.mul(k)).rgb, tn = (S, k) => tex(S.n, w.mul(k));

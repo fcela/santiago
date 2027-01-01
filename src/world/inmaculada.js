@@ -5,7 +5,7 @@ import { evergreen } from './dressing.js';
 import { Frame } from '../engine/geometry.js';
 import { H, on } from './chapels.js';
 import { balcony, door, railing, random, sash, surround, wall } from './houses.js';
-const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, A = [78.7, -34], Z = [73, -47.3], PALACE = [537852585, 794409643], CORNER = 539736790, SOUTH = [[61.8, -49.6], [70.8, -52.9]], EAST = [[70.8, -52.9], [69.5, -61.1]], PALE = lin('#cfccbd'), GREEN = lin('#24312c'), WHITE = lin('#e4e2dc'), DARK = lin('#1c1d1e');
+const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, A = [78.7, -34], Z = [73, -47.3], PALACE = [537852585, 794409643], CORNER = 539736790, SOUTH = [[61.8, -49.6], [70.8, -52.9]], EAST = [[70.8, -52.9], [67.5, -76.5]], PALE = lin('#cfccbd'), GREEN = lin('#24312c'), WHITE = lin('#e4e2dc'), DARK = lin('#1c1d1e');
 const HOUSE = 543787951, FRONT = [[33.4, 100.8], [30.8, 88.7]], BLUE = lin('#e6e6e1'), LOW = [[78.73, -55.75], [72.97, -47.34]];
 const add = (b, t) => { const s = b.skip; b.skip = (...a) => t(...a) || !!s?.(...a); };
 export function planInmaculada(W) {
@@ -16,6 +16,7 @@ export function planInmaculada(W) {
   }
   // The mapped wall north of the passage is low and carries a railing as far as the pier, and is tall and plastered behind it
   const a = W.barriers.find(b => b.k === 'wall' && Math.hypot(b.p[0] - LOW[0][0], b.p[1] - LOW[0][1]) < .2), b = W.barriers.find(b => b.k === 'wall' && Math.hypot(b.p[0] - LOW[1][0], b.p[1] - LOW[1][1]) < .2);
+  const lane = W.barriers.find(b => b.k === 'wall' && Math.hypot(b.p[0] - 31.72, b.p[1] + 119.2) < .2); if (lane) lane.p = lane.p.slice(0, -2); for (let u = 0; u < 24; u += .4) W.disc(70.5 - 3.3 * u / 24, -52.9 - 23.6 * u / 24, .35);
   if (b) b.h = .75; if (a) { a.h = .75; a.p = a.p.slice(0, 4); }
 }
 const ring = (f, m, s, r, k, w, c, N = 12) => { for (let i = 0; i < N; i++) { const q = (j, d) => [m - Math.cos(Math.PI * j / N) * d, s + Math.sin(Math.PI * j / N) * d], P = [q(i + 1, r), q(i, r), q(i, r + k), q(i + 1, r + k)].reverse(), n = P.reduce((t, p, j) => { const o = P[(j + 1) % 4]; return t + p[0] * o[1] - o[0] * p[1]; }, 0) > 0 ? P : P.reverse(); f.B.poly('trim', n.map(p => f.p(...p, w)), n, c, f.n); f.B.poly('trim', [q(i, r + k), q(i + 1, r + k)].flatMap((p, j) => j ? [f.p(...p, 0), f.p(...p, w)] : [f.p(...p, w), f.p(...p, 0)]).reverse(), [[0, 0], [.1, 0], [.1, .2], [0, .2]], c, [0, 1, 0]); } };
@@ -47,16 +48,26 @@ function corner(B, K, W, c) {
     const y = Math.min(W.ground(a[0] + .4, a[1] + 1), W.ground(b[0] + .4, b[1] + 1)), f = Frame.wall(B, ...a, ...b, y), L = f.length; f.box('plaster', 0, -1, -.4, L, h, 0, PALE, ''); f.box('trim', 0, h, -.5, L, h + .1, .1, c, ''); f.box('plaster', L * .3, -.5, 0, L, 1.6, .03, PALE, '');
     for (let u = 0; u <= L; u += .4) W.disc(a[0] + (b[0] - a[0]) * u / L, a[1] + (b[1] - a[1]) * u / L, .3);
   }
-  const y = Math.min(W.ground(72, -53.4), W.ground(71, -61)), f = Frame.wall(B, ...EAST[0], ...EAST[1], y), L = f.length, T = 5.3; K.c = c;
-  f.box('ashlar', 0, -1, -.6, L, T, 0, c, 'b'); f.box('ashlar', -.12, -1, -.8, .95, T + .1, .14, c, 'b'); f.box('trim', 0, -1, 0, L, .75, .08, c, ''); f.mould('trim', [[.04, -.3], [.12, -.2], [.26, -.06], [.26, 0], [0, 0]], -.12, L, T, c, true, .02); f.box('trim', -.35, T + .1, -1, 1.2, T + .24, .38, c, ''); f.box('trim', 1, T, -.65, L, T + .1, .28, c, '');
+  // Wall towards the square: pier with an urn, two white panels framed in granite, and between them the green gate under a pediment
+  const y = Math.min(W.ground(72, -53.4), W.ground(71, -61)), f = Frame.wall(B, ...EAST[0], ...EAST[1], y), L = f.length, T = 5.5, gate = { u: 9.85, v: W.ground(70, -64) - y - .05, w: 2.35, h: 3.5 }; K.c = c;
+  wall(f, 'ashlar', .95, L, -1, T, [gate], c, { depth: .45 }); f.box('ashlar', .95, -1, -.6, L, T, -.5, c, ''); f.box('ashlar', -.12, -1, -.8, .95, T + .1, .14, c, 'b'); for (let v = .8; v < T - .4; v += .44) f.box('trim', -.12, v, .14, .95, v + .03, .146, [.16, .15, .13, 0], '');
+  f.box('trim', 0, -1, 0, 8.6, 1.1, .08, c, ''); f.box('trim', 13.8, -1, 0, L, 1.6, .08, c, ''); f.mould('trim', [[.04, -.3], [.12, -.2], [.26, -.06], [.26, 0], [0, 0]], -.12, L, T, c, true, .02); f.box('trim', .95, T - .75, 0, L, T - .65, .07, c, ''); f.box('trim', -.35, T + .1, -1, 1.2, T + .24, .38, c, ''); f.box('trim', 1, T, -.65, L, T + .1, .28, c, '');
   f.lathe('trim', [[.2, T + .24], [.2, T + .42], [.1, T + .5], [.2, T + .62], [.36, T + .9], [.34, T + 1.1], [.2, T + 1.25], [.22, T + 1.3], [.08, T + 1.42], [0, T + 1.48]], .42, -.3, 0, 14, c);
-  f.box('plaster', 1.35, 2.15, 0, L - .3, 4.35, .05, WHITE, ''); f.box('fine', 2, 2.75, .05, 2.75, 3.2, .08, lin('#a08d78'), ''); f.box('paint', .25, 2.2, .14, .8, 2.6, .16, lin('#6f8f80'), '');
+  door(f, gate, lin('#2b4038'), random(53)); surround(f, gate, c, .2, .1, false); f.box('fine', gate.u - .1, gate.v + gate.h + .35, 0, gate.u + gate.w + .1, T - .85, .05, c, '');
+  for (const [a, b] of [[8.6, 9.5], [12.5, 13.8], [L - 1.1, L]]) { f.box('ashlar', a, -1, 0, b, T - .3, .14, c, ''); for (let v = .7; v < T - .4; v += .44) f.box('trim', a, v, .14, b, v + .03, .146, [.16, .15, .13, 0], ''); }
+  { const a = 8.45, b = 13.95, m = (a + b) / 2; B.poly('ashlar', [f.p(a, T + .08, .12), f.p(b, T + .08, .12), f.p(m, T + .95, .12)], [[0, 0], [5.5, 0], [2.75, .9]], c, f.n); B.poly('ashlar', [f.p(b, T + .08, -.6), f.p(a, T + .08, -.6), f.p(m, T + .95, -.6)], [[0, 0], [5.5, 0], [2.75, .9]], c, f.n.map(x => -x)); for (const s of [-1, 1]) for (const [w, r] of [[.2, .1], [-.2, .13], [-.55, .1]]) K.rod(f, [m + s * (b - a) / 2, T + .12, w], [m, T + 1.02, w], r, 'trim', 6); for (const s of [-1, 1]) { const P = [f.p(m + s * 2.85, T + .16, -.65), f.p(m + s * 2.85, T + .16, .3), f.p(m, T + 1.13, .3), f.p(m, T + 1.13, -.65)]; B.poly('trim', s < 0 ? P.reverse() : P, [[0, 0], [1, 0], [1, 3], [0, 3]], c); } }
+  for (const [a, b] of [[1.3, 8.25], [14.1, L - 1.5]]) { const v0 = a < 5 ? 2.15 : 2.35; f.box('plaster', a, v0, 0, b, T - .95, .05, WHITE, ''); for (const [u, v, x, z] of [[a - .1, v0 - .1, b + .1, v0], [a - .1, T - .95, b + .1, T - .85], [a - .1, v0, a, T - .95], [b, v0, b + .1, T - .95]]) f.box('trim', u, v, 0, x, z, .08, c, ''); }
+  f.box('fine', 2, 2.85, .05, 2.75, 3.3, .08, lin('#a08d78'), ''); f.box('paint', .25, 2.2, .14, .8, 2.6, .16, lin('#6f8f80'), ''); f.box('paint', .5, 1.15, .14, .85, 1.45, .2, DARK, '');
+  for (const u of [9.05, 13.2]) { const v = 2.5, disc = (r, w, col) => { const P = Array.from({ length: 20 }, (_, i) => [u + Math.cos(Math.PI * i / 10) * r, v + Math.sin(Math.PI * i / 10) * r]); B.poly('paint', P.map(p => f.p(...p, w)), P, col, f.n); }; disc(.24, .16, lin('#b3302f')); disc(.18, .165, lin('#3c4f8c')); K.rod(f, [u - .13, v + .13, .168], [u + .13, v - .13, .168], .02, 'paint', 4, lin('#b3302f')); }
+  // House behind the wall: white, with a single tiled slope that rises towards the passage
+  { const P = [[61.6, -52.2], [69.4, -54.9], [68.2, -62.6], [58.6, -60.6]], h = [5.3, 5.3, 4.5, 4.5], q = (i, d = 0) => [P[i][0], y + h[i] + d, P[i][1]], r = lin('#e9dccb', .2); B.poly('roof', [0, 3, 2, 1].map(i => q(i, .12)), [[0, 0], [0, 8], [8, 8], [8, 0]], [.95, .9, .86, .2], [0, 1, 0]); void r; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; B.poly('plaster', [[P[j][0], y, P[j][1]], [P[i][0], y, P[i][1]], q(i), q(j)], [[0, 0], [8, 0], [8, 7], [0, 7]], PALE); B.poly('plaster', [[P[i][0], y, P[i][1]], [P[j][0], y, P[j][1]], q(j), q(i)], [[0, 0], [8, 0], [8, 7], [0, 7]], PALE); } }
 }
+const BLACK = lin('#191a1b');
 function rails(B, K, W, c) { // lattice railings between round-topped granite posts on the low walls
   for (const [p, q] of [[[78.73, -55.75], [70.78, -52.85]], [[72.97, -47.34], [80.59, -50.16]]]) {
     const n = 3, at = k => [p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n];
     for (let i = 0; i < n + (q[0] > 75 ? 1 : 0); i++) { const o = at(i), f = Frame.wall(B, ...o, ...at(i + (i === n ? -1 : 1)), W.ground(...o)); f.lathe('trim', [[.24, 0], [.24, .12], [.2, .2], [.2, 1.25], [.26, 1.3], [.26, 1.42]], 0, 0, 0, 12, c); K.c = c; K.ball(f, 0, 1.45, 0, .23); }
-    for (let i = 0; i < n; i++) { const a = at(i), b = at(i + 1), y0 = W.ground(...a) + .82, y1 = W.ground(...b) + .82, f = Frame.wall(B, ...a, ...b, y0), l = f.length, m = Math.round(l / .24), v = u => (y1 - y0) * u / l; for (const h of [.02, .56]) K.rod(f, [.2, h + v(.2), 0], [l - .2, h + v(l - .2), 0], .018, 'iron', 4); for (let k = 1; k < m - 1; k++) { const u = k * l / m, e = (k + 1) * l / m; K.rod(f, [u, .02 + v(u), 0], [e, .56 + v(e), 0], .009, 'iron', 4); K.rod(f, [u, .56 + v(u), 0], [e, .02 + v(e), 0], .009, 'iron', 4); } }
+    for (let i = 0; i < n; i++) { const a = at(i), b = at(i + 1), y0 = W.ground(...a) + .82, y1 = W.ground(...b) + .82, f = Frame.wall(B, ...a, ...b, y0), l = f.length, m = Math.round(l / .24), v = u => (y1 - y0) * u / l; for (const h of [.02, .1, .56, .64]) K.rod(f, [.2, h + v(.2), 0], [l - .2, h + v(l - .2), 0], .016, 'iron', 4, BLACK); for (let k = 1; k < m; k++) { const u = k * l / m, N = 10, r = l / m * .62; for (let j = 0; j < N; j++) { const q = i => [u + Math.sin(i / N * Math.PI * 2) * r, .33 + v(u) + Math.cos(i / N * Math.PI * 2) * .23, k % 2 ? .008 : -.008]; K.rod(f, q(j), q(j + 1), .011, 'iron', 4, BLACK); } } }
   }
 }
 // Three bays between pilasters: windows of two sashes over barred openings, a balcony over the carved plaque in the middle

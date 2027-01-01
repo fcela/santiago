@@ -6,6 +6,7 @@ import { Frame } from '../engine/geometry.js';
 import { CORNICE, scale } from './baroque.js';
 import { surround, wall } from './houses.js';
 import { ring } from './faculty.js';
+import { noEaves } from './pinario.js';
 import { slope } from './pazos.js';
 import { rail } from './sanfrancisco.js';
 import { planTerrace, terrace } from './terrace.js';
@@ -28,7 +29,7 @@ const level = (p, w) => {
 };
 export function planSanMartin(W) {
   planTerrace(W, T);
-  const b = W.buildings.find(b => b.id === PINARIO), r = b.r[0], out = []; for (let i = 0; i < r.length; i += 2) if (!(r[i] > 141.1 && r[i + 1] > -196 && r[i + 1] < -164.6)) out.push(r[i], r[i + 1]); b.r = [out, ...b.r.slice(1)]; b.sides = null; const n = out.length / 2, front = [...Array(n).keys()].find(i => Math.abs(out[2 * i] - A[0]) + Math.abs(out[2 * ((i + 1) % n)] - Z[0]) < .5 || Math.abs(out[2 * i] - Z[0]) + Math.abs(out[2 * ((i + 1) % n)] - A[0]) < .5); b.flush = i => i === front;
+  const b = W.buildings.find(b => b.id === PINARIO), r = b.r[0], out = []; for (let i = 0; i < r.length; i += 2) if (!(r[i] > 141.1 && r[i + 1] > -196 && r[i + 1] < -164.6)) out.push(r[i], r[i + 1]); b.r = [out, ...b.r.slice(1)]; b.sides = null; const n = out.length / 2, front = [...Array(n).keys()].find(i => Math.abs(out[2 * i] - A[0]) + Math.abs(out[2 * ((i + 1) % n)] - Z[0]) < .5 || Math.abs(out[2 * i] - Z[0]) + Math.abs(out[2 * ((i + 1) % n)] - A[0]) < .5); b.flush = i => i === front || noEaves([out[2 * i], out[2 * i + 1]], [out[2 * ((i + 1) % n)], out[2 * ((i + 1) % n) + 1]]);
   const f = Frame.wall(null, ...A, ...Z, 0), m = f.length / 2, at = (x, z) => [(x - A[0]) * f.t[0] + (z - A[1]) * f.t[2] - m, (x - A[0]) * f.n[0] + (z - A[1]) * f.n[2]];
   W.cuts.push({ fine: 10, b: [132, -200.5, 170.5, -162], f: (x, z, y) => { const [p, w] = at(x, z); if (!inside(COURT, x, z) && !(w > -9 && w < .5 && Math.abs(p) < 7)) return y; const k = w > 0 ? kOf(p, w) : w > -9 && Math.abs(p) < 7 ? 0 : 9, h = Math.min(y, V0 + Math.max(0, x - 160) * .15 + Math.max(0, z + 176.5) * .3 + (x < 151 ? Math.max(0, -z - 191) * .08 : 0)); if (k > 1.5) return h; return k > 1.05 ? V0 - .02 : V0 + PIT - .5; } });
   W.floors.push((x, z) => { if (x < 140 || x > 162 || z < -194 || z > -170) return null; const [p, w] = at(x, z); if (w < 0) return null; const l = level(p, w); return l < 0 ? V0 + l : null; });

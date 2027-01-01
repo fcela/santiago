@@ -20,7 +20,7 @@ const landing = s => TOP - Math.max(0, 9.5 - s) * .42;
 export const ARCADE = 251.2; const SOUTH = [-36.1, 65.4], SPAN = Math.hypot(10.9, 83.6), OUT = [83.6 / SPAN, -10.9 / SPAN], palace = (x, z) => [(x - SOUTH[0]) * OUT[1] - (z - SOUTH[1]) * OUT[0], (x - SOUTH[0]) * OUT[0] + (z - SOUTH[1]) * OUT[1]];
 export function cutRaxoi(W) {
   W.barriers = W.barriers.filter(b => !(b.k === 'retaining_wall' && Math.hypot(b.p[0] + 6.4, b.p[1] - 51.5) < 2));
-  W.cuts.push({ b: [-54, 38, 0, 98], f(x, z, h) {
+  W.cuts.push({ b: [-54, 39.99, 0, 98], f(x, z, h) {
     if (inside(x, z) && away(x, z) > 1.9) return square(W, x, z);
     const [s, t] = to(x, z); if (s > S1 + .1 || (s > 9.1 && t > side(s) + 1.25)) return h;
     if ((x + 7.3) * .465 + (z - 70.4) * .885 > 3 && x > -44) return h; // behind the fronts of the houses

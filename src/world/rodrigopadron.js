@@ -14,6 +14,7 @@ const S = {
 const PLUM = [[-61.5, 312.9], [-65.7, 280.8], [-60.6, 319.7], [-64, 293.7], [-63.1, 300.3], [-64.9, 287.1], [-62.3, 306.8], [-67.3, 273.1], [40.5, -263.8], [46.9, -267.5], [52, -270.7], [56.7, -275]];
 export function planRodrigoPadron(W) {
   planTerrace(W, S); for (const t of W.trees) if (PLUM.some(([x, z]) => Math.hypot(t[0] - x, t[1] - z) < 1)) { t[3] = 4; t[2] = Math.min(t[2], 6); }
+  W.trees = W.trees.filter(t => Math.hypot(t[0] - 51.2, t[1] + 263.6) > 1); // it stood in the retaining wall
   // The broad dark conifer with two tops at the edge of the Alameda closes the view down the avenue
   for (const t of W.trees) if (Math.hypot(t[0] + 60.2, t[1] - 356.7) < 1) { t[2] = 23; t[4] = 13; } W.trees.push([-63.4, 358.2, 21, 2, 12], [-58.2, 358.6, 18, 2, 11]);
   for (const b of W.city.bench) if (b[0] > -100 && b[0] < -25 && b[1] > 235 && b[1] < 345) b[4] = '#1f4438';

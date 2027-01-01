@@ -150,7 +150,7 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 - Rúa de Entremuros, the south half of Rúa da Algalia de Abaixo and the corner houses beside them follow street pictures of 2015 to 2026 on Mapillary (`src/world/rowentremuros.js`). The fronts from the café to the bend, the rounded house where the lane divides and nos. 12 to 16 were added from pictures of February 2019; the back of the rounded house is not seen.
 - The lower ends of Rúa do Franco and Rúa do Vilar and the short street between them follow street pictures of 2015 and 2017 on Mapillary (`src/world/rowtoural.js`).
 - Houses round San Clemente, Rúa das Hortas, San Francisco, Xelmírez and Algalia follow street pictures of 2015 to 2026 on Mapillary (`src/world/rowclemente.js`).
-- Houses at Mazarelos, on the east side of Rúa da Virxe da Cerca, on Rúa das Orfas, Praza da Atalaia and the corner of San Roque follow street pictures of 2015 to 2026 on Mapillary (`src/world/rowmazarelos.js`).
+- Houses at Mazarelos, on the east side of Rúa da Virxe da Cerca, on Rúa das Orfas, Praza da Atalaia and the corner of San Roque follow street pictures of 2015 to 2026 on Mapillary (`src/world/rowmazarelos.js`). The back walls of the houses on Praza da Atalaia are estimated.
 - Convento das Mercedarias, its terrace and the rubble walls on both sides of the street follow street pictures of 2023 to 2026 on Mapillary (`src/world/mercedarias.js`).
 - Rúa das Galeras follows street pictures of 2015 to 2024 on Mapillary (`src/world/rowgaleras.js`).
 - Rúa do Hórreo, down to Rúa da República de El Salvador, follows street pictures of 2015 to 2025 on Mapillary (`src/world/rowhorreo.js`).

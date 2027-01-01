@@ -1,11 +1,12 @@
 // West side of Praza da Inmaculada and the passage to the Obradoiro, from panoramas of October 2026 (Mapillary): the front of the Pazo Arcebispal with three arches and three pedimented windows,
 // the pale wall along the north side of the passage with its granite pier and urn, the railings of the forecourt; and the old Instituto Padre Sarmiento in Rúa do Franco.
 import * as THREE from 'three/webgpu';
+import { evergreen } from './dressing.js';
 import { Frame } from '../engine/geometry.js';
 import { H, on } from './chapels.js';
 import { balcony, door, railing, random, sash, surround, wall } from './houses.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, A = [78.7, -34], Z = [73, -47.3], PALACE = [537852585, 794409643], CORNER = 539736790, SOUTH = [[61.8, -49.6], [70.8, -52.9]], EAST = [[70.8, -52.9], [69.5, -61.1]], PALE = lin('#cfccbd'), GREEN = lin('#24312c'), WHITE = lin('#e4e2dc'), DARK = lin('#1c1d1e');
-const HOUSE = 543787951, FRONT = [[33.4, 100.8], [30.8, 88.7]], BLUE = lin('#5f8796'), LOW = [[78.73, -55.75], [72.97, -47.34]];
+const HOUSE = 543787951, FRONT = [[33.4, 100.8], [30.8, 88.7]], BLUE = lin('#e6e6e1'), LOW = [[78.73, -55.75], [72.97, -47.34]];
 const add = (b, t) => { const s = b.skip; b.skip = (...a) => t(...a) || !!s?.(...a); };
 export function planInmaculada(W) {
   for (const b of W.buildings) {
@@ -65,6 +66,8 @@ export function sarmiento(B, K, W, c) {
   for (const h of low) { surround(f, h, c, .22, .05, false); f.rect('paint', h.u, h.v, h.u + h.w, h.v + h.h, -.4, DARK); railing(f, h.u + .02, h.u + h.w - .02, h.v, -.14, -.09, h.h - .04, [.12, .13, .13, 0], .13); }
   for (const h of win) for (const v of [5.15, 6.5]) sash(f, { ...h, v, h: 1.2 }, BLUE, R, { rows: 3 }); for (const u of [g[0], g[2]]) { f.box('trim', u - .75, 6.35, -.24, u + .75, 6.5, .2, c, ''); f.box('trim', u - .72, 5.0, 0, u + .72, 5.15, .1, c, ''); for (const s of [-1, 1]) f.box('trim', u + s * .61 - .11, 5.15, 0, u + s * .61 + .11, 7.8, .05, c, ''); f.box('trim', u - .72, 7.7, 0, u + .72, 7.9, .05, c, ''); }
   sash(f, mid, BLUE, R, { rows: 4 }); surround(f, mid, c, .18, .06, false); K.relief(f, mid.u + .05, 7.75, mid.u + mid.w - .05, 8.35, .06, 7); balcony(f, g[1] - 1.55, g[1] + 1.55, 5.05, c, .9); for (const s of [-1.1, 0, 1.1]) f.box('trim', g[1] + s - .16, 4.45, 0, g[1] + s + .16, 4.87, .6, c, '');
+  // Cable along the front, white electricity box, and the climbing plant at the end by the porch
+  { let a = [0, 3.35, .2]; for (let i = 1; i <= 12; i++) { const b = [L * i / 12, 3.4 + i * .035 + (i % 2) * .04, .2]; K.rod(f, a, b, .018, 'iron', 4, lin('#1d1f20')); a = b; } f.box('paint', L - 1.25, 3.25, .1, L - .85, 3.95, .3, lin('#d9d8d2'), ''); for (let i = 0; i < 16; i++) { const u = L - .08 - R() * .22, v = i < 11 ? 3.2 + i * .17 : 1.8 + (i - 11) * .16; evergreen(B, ...f.p(u, v, .2), .1 + R() * .09, .2, lin(i % 5 === 2 ? '#c98f86' : '#5b7a34')); } }
   // Carved plaque and the round stone beside it
   f.box('trim', g[1] - .1, 1.45, 0, g[1] + .95, 2.8, .05, c, ''); f.box('paint', g[1], 1.55, .05, g[1] + .85, 2.7, .07, DARK, ''); K.relief(f, g[1] + .08, 1.65, g[1] + .77, 2.6, .07, 11);
   for (const [u, w] of [[.12, .55], [L / 3 - .25, .5], [L * 2 / 3 - .25, .5], [L - 1.25, .5], [L - .6, .5]]) { f.box('ashlar', u, .5, 0, u + w, T - .45, .11, c, ''); f.box('trim', u - .07, -1, 0, u + w + .07, .5, .17, c, ''); f.box('trim', u - .07, T - .62, 0, u + w + .07, T - .45, .18, c, ''); }

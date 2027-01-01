@@ -7,10 +7,10 @@ import { random } from './houses.js';
 import { vine } from './parra.js';
 import { planTerrace, walkway } from './terrace.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, STONE = '#8b7a58', WHITE = '#e4e4df', RED = '#6e3a35';
-const HOUSE = 539736792, NW = [116.7, -62.5], SW = [121.2, -40.4], AT = [...Array(8)].map((_, i) => (i + .5) / 8), PIERS = AT.map(p => [p, 2.02]), LEVEL = 4.35;
+const HOUSE = 539736792, BEHIND = 539736793, /* its wall towards the square is the back wall of the arcade, drawn with HOUSE */ NW = [116.7, -62.5], SW = [121.2, -40.4], AT = [...Array(8)].map((_, i) => (i + .5) / 8), PIERS = AT.map(p => [p, 2.02]), LEVEL = 4.35;
 const F = groundFloors([], STONE, STONE), base = { m: 'ashlar', f: WHITE, t: 's', s: 1 };
 F.T[HOUSE] = [
-  [118.95, -51.45, 0, STONE, { ...base, g: LEVEL, G: AT.map((p, i) => `${i === 3 ? 'D' : 'S'}${String(+p.toFixed(3)).slice(1)}:${i === 3 ? 1.5 : 1.55}${i === 3 ? '#3a2a22' : RED}`).join(' '), P: { at: PIERS, d: 2.55, s: 2.25, c: '#8f8062', open: [1, 1] }, U: ['d8:1.12', 'w8:.98'], a: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [Math.max(0, i / 8 - .008), Math.min(1, i / 8 + .008), LEVEL, 11.1, '#948362', 'ashlar']) }],
+  [118.95, -51.45, 0, STONE, { ...base, g: LEVEL, G: 'S.0625:1.5#20261f F.1875:1.45#1c2a22 S.3125:1.6#20261f D.4375:1.5#3a2a22 F.5625:1.45#5a2c28 S.66:1.3#5a2c28 S.79:1.5#5a2c28', P: { plain: 1, at: PIERS, d: 2.55, s: 2.25, c: '#8f8062', open: [1, 1] }, U: ['d8:1.12', 'w8:.98'], a: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [Math.max(0, i / 8 - .008), Math.min(1, i / 8 + .008), LEVEL, 11.1, '#948362', 'ashlar']) }],
   [120.4, -63.45, 0, STONE, { ...base, g: LEVEL, G: `S.32:1.7${RED} H.83:1.7`, U: ['d2:1.1', 'w2:.98'] }],
   [125.25, -41.3, 0, STONE, { ...base, g: LEVEL, G: `H.16:1.7 S.55:1.8${RED} D.84:1.1#33291f`, U: ['db:1.1', 'w2:.9'], at: [[.35, .75], [.35, .75]] }]
 ];
@@ -30,7 +30,8 @@ const inset = (p, q, x, z) => { const X = q[0] - p[0], Z = q[1] - p[1], t = clam
 // Cypresses at the centres of the mapped rings: x, z, height, radius
 const TALL = [[91.4, -68.8, 9.6, 1.25], [100.3, -70.4, 7.4, .85], [90, -78.6, 7.4, .85], [99, -79.9, 6.6, .8], [121.5, -75.6, 5.4, .7], [120.4, -83.8, 6.6, .8], [131, -77.4, 4.9, .65], [129.4, -85.8, 5.2, .7]];
 export function planPraza(W) {
-  planTerrace(W, F.T); for (const b of W.buildings) { if (b.id === HOUSE) b.look.arcade = false; if (b.id === CAFE) { b.h = W.ground(135, -35) + 3.45 - b.y; b.roof = null; } } walkway(W, [[NW, SW, PIERS]], 2.6);
+  planTerrace(W, F.T); for (const b of W.buildings) { if (b.id === HOUSE) { b.look.arcade = false; const k = b.skip, near = (v, q) => Math.abs(v - q) < .5; b.skip = s => { const x = (s.ax + s.bx) / 2, z = (s.az + s.bz) / 2; return x < 123.4 || near(z, -44.7) && near(x, 125.8) || !!k?.(s); }; } // its outline is a strip whose rear walls stand inside the passage
+    if (b.id === BEHIND) { const k = b.skip; b.skip = s => (s.ax + s.bx) / 2 < 123 && (s.az + s.bz) / 2 > -60 || !!k?.(s); } if (b.id === CAFE) { b.h = W.ground(135, -35) + 3.45 - b.y; b.roof = null; } } walkway(W, [[NW, SW, PIERS]], 2.6);
   const mine = b => { const n = b.p.length / 2, x = b.p.filter((_, i) => i % 2 === 0).reduce((a, v) => a + v, 0) / n, z = b.p.filter((_, i) => i % 2).reduce((a, v) => a + v, 0) / n; return (b.k === 'retaining_wall' && Math.hypot(b.p[0] - 114.9, b.p[1] + 35.1) < .5) || (b.k === 'fence' && x > 88 && x < 100 && z > -56 && z < -51) || (b.k === 'hedge' && TALL.some(t => Math.hypot(t[0] - x, t[1] - z) < .6)) || (b.k === 'wall' && n > 5 && GARDENS.some(P => P.filter(q => b.p.some((v, i) => i % 2 === 0 && Math.hypot(q[0] - v, q[1] - b.p[i + 1]) < .3)).length > 2)); };
   W.barriers = W.barriers.filter(b => !mine(b));
   W.cuts.push({ fine: 8, b: [84, -58, 115.5, -34], f(x, z, h) {

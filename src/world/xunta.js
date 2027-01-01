@@ -8,7 +8,7 @@ const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b,
 const edges = b => { const r = b.r[0], n = r.length, o = []; let s = 0; for (let i = 0; i < n; i += 2) s += r[i] * r[(i + 3) % n] - r[(i + 2) % n] * r[i + 1]; for (let i = 0; i < n; i += 2) { const p = [r[i], r[i + 1]], q = [r[(i + 2) % n], r[(i + 3) % n]]; o.push(s > 0 ? [q, p] : [p, q]); } return o; };
 export function planXunta(W) {
   for (const b of W.buildings) if (IDS.includes(b.id)) { b.h = EAVE; b.fit = b.done = 1; b.skip = () => true; b.tint = { c: '#d3ccba', m: 'plaster' }; }
-  W.trees = W.trees.filter(([x, z]) => !W.buildings.some(b => IDS.includes(b.id) && Math.abs(b.r[0][0] - x) < 90 && Math.abs(b.r[0][1] - z) < 90 && (() => { let c = false; const r = b.r[0]; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > z) !== (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; })()));
+  const own = W.buildings.filter(b => IDS.includes(b.id)); W.trees = W.trees.filter(([x, z]) => !own.some(b => Math.abs(b.r[0][0] - x) < 90 && Math.abs(b.r[0][1] - z) < 90 && (() => { let c = false; const r = b.r[0]; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > z) !== (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; })()));
   for (let i = 1; i < RAIL.length; i++) { const [a, b] = [RAIL[i - 1], RAIL[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < L; s += .5) W.disc(a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L, .3); }
 }
 export function xunta(B, K, W, c0) {

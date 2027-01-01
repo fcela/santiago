@@ -15,7 +15,7 @@ const PASSAGE = [[2614.9, -634.3], [2627.1, -634.7], [2627.1, -624], [2614.9, -6
 // Tree clipped by nature to a tall cone, in front of the open way
 const LIME = [2627.6, -639.2];
 const pairs = r => Array.from({ length: r.length / 2 }, (_, i) => [r[2 * i], r[2 * i + 1]]), inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
-const canopy = b => String(b.id).endsWith('4948607');
+const canopy = b => String(b.id).endsWith('4948607') || b.id === 1348677292;
 // Before the ground is drawn: the footway reaches from the shops to the kerb, and the outlines get the heights of the photographs.
 export function pave(W) {
   W.areas.push({ k: 'square', s: 'paving_stones', n: '', r: [[2648, -645.6, 2570, -644.4, 2567.6, -640.7, 2509, -638.9, 2507, -640.6, 2488, -639.8, 2447, -641, 2415, -638.9, 2386, -639, 2352, -640.4, 2350, -618, 2371, -619, 2650, -622]], a: 6500 });

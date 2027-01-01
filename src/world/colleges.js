@@ -4,11 +4,13 @@
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { CORNICE, scale } from './baroque.js';
-import { railing, random, sash, surround, wall } from './houses.js';
+import { evergreen } from './dressing.js';
+import { door, railing, random, sash, surround, wall } from './houses.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = lin('#4a5a5c'), GREEN = lin('#1f4a40'), IRON = lin('#26221f');
 export const XEROME = 2716461; const FRONT = [[21.17, 57.28], [-8.68, 64.23]], EAVE = 8.7, near = (x, z, p) => Math.hypot(x - p[0], z - p[1]) < .6;
 const level = W => W.ground(6, 58.5);
-export function planColleges(W) { for (const b of W.buildings) if (b.id === XEROME) { b.h = level(W) + EAVE - b.y; b.k = 'old'; b.skip = s => [s.ax, s.bx].every(x => x > -9 && x < 21.6) && [s.az, s.bz].every(z => z < 65); b.look = { m: 's', up: 'w', f: 'w', plain: 1 }; b.fit = 1; b.done = 1; } }
+export function planColleges(W) { for (const b of W.buildings) if (b.id === XEROME) { b.h = level(W) + EAVE - b.y; b.k = 'old'; const inner = b.r[0]; b.r[0] = inner.filter((_, i) => { const k = i - i % 2, x = inner[k], z = inner[k + 1]; return !(near(x, z, [30.5, 87]) || near(x, z, [30.8, 88.7])); }); b.sides = null; for (const x of [28.6, 29.8]) W.disc(x, 88, .9);
+  b.skip = s => ([s.ax, s.bx].every(x => x > -9 && x < 21.6) && [s.az, s.bz].every(z => z < 65)) || ([s.ax, s.bx].every(x => x > 20.9 && x < 28.6) && [s.az, s.bz].every(z => z > 57 && z < 89.6)); b.look = { m: 's', up: 'w', f: 'w', plain: 1 }; b.fit = 1; b.done = 1; } }
 export function xerome(B, K, W, c) {
   const f = Frame.wall(B, ...FRONT[0], ...FRONT[1], level(W)).shift(0, 0, .17), L = Math.hypot(FRONT[1][0] - FRONT[0][0], FRONT[1][1] - FRONT[0][1]), m = L / 2, R = random(XEROME), at = [4.5, 8.3, 11.95], both = [-1, 1], FL = 4.85;
   const low = both.flatMap(s => at.map(d => ({ u: m + s * d - .72, v: 1.7, w: 1.44, h: 1.8 }))), up = both.flatMap(s => at.map((d, i) => i === 1 ? { u: m + s * d - .5, v: FL + .02, w: 1, h: 2.35 } : { u: m + s * d - .5, v: 5.85, w: 1, h: 1.4 })), small = both.map(s => ({ u: m + s * 1.65 - .45, v: 7.1, w: .9, h: .65 })), gate = { u: m - 1.2, v: 0, w: 2.4, h: 3.75 };
@@ -18,7 +20,7 @@ export function xerome(B, K, W, c) {
   // Pinnacles over the portal, and the shield of the crown
   for (const d of [-3, 0, 3]) { f.box('trim', m + d - .3, EAVE - .6, 0, m + d + .3, EAVE, .7, c, ''); K.pinnacle(f, m + d, EAVE + .02, .35, 1.7, .22); }
   f.box('trim', m - .62, 7, 0, m + .62, 8.15, .06, c); K.relief(f, m - .52, 7.05, m + .52, 7.95, .08, 90); f.lathe('carved', [[.28, 0], [.34, .08], [.26, .16], [.36, .34], [.1, .44], [0, .5]], m, 7.98, .12, 10, c);
-  portal(f.shift(m, 0, 0), K, gate);
+  portal(f.shift(m, 0, 0), K, gate); street(B, K, W, c);
 }
 function portal(f, K, gate) {
   const c = K.c, B = f.B, S = 4.35, ring = (r0, r1, w, back = -.1, mat = 'trim') => { const n = 28; for (let i = 0; i < n; i++) { const p = (k, r, q) => f.p(-Math.cos(Math.PI * k / n) * r, S + Math.sin(Math.PI * k / n) * r, q); B.quad(mat, p(i, r0, w), p(i + 1, r0, w), p(i + 1, r1, w), p(i, r1, w), i * .2, 0, i * .2 + .2, r1 - r0, c, f.n); B.quad(mat, p(i, r1, back), p(i, r1, w), p(i + 1, r1, w), p(i + 1, r1, back), 0, 0, .3, .2, c); B.quad(mat, p(i, r0, w), p(i, r0, back), p(i + 1, r0, back), p(i + 1, r0, w), 0, 0, .3, .2, c); } }, bead = (r, w, k) => { for (let i = 0; i < 28; i++) { const p = j => [-Math.cos(Math.PI * j / 28) * r, S + Math.sin(Math.PI * j / 28) * r, w]; K.rod(f, p(i), p(i + 1), k, 'trim', 6); } };
@@ -35,3 +37,30 @@ function portal(f, K, gate) {
 }
 // A small standing figure whose head points outwards along (x, y), with a rounded canopy above it.
 function saint(g, K, x, y, h, i) { const at = (k, d = 0, w = 0) => [x * k - y * d, y * k + x * d, w]; K.rod(g, at(0), at(h * .3), .11, 'carved', 8); K.rod(g, at(h * .28), at(h * .74), .095, 'carved', 8); K.ball(g, ...at(h * .88), .075, 7); for (const s of [-1, 1]) K.rod(g, at(h * .66, s * .09), at(h * (.45 + (i % 3) * .05), s * .04, .1), .035, 'carved', 5); K.ball(g, ...at(h * 1.1, 0, -.02), .12, 7, .7); }
+
+// Side on the street that leads to Rúa do Franco, measured on panoramas of October 2026: eleven metres of plain wall, then a green door between deep-set windows with wide
+// granite frames, small windows under the eave, a worn carved shield, and in the corner a low porch with a rounded edge and plants on its roof.
+const SASH = lin('#3c5a47'), DOOR = lin('#2f6a41'), BLACK = lin('#1b1c1c'), PLATE = lin('#d6d2c8'), LEAVES = lin('#4d6b2e');
+function street(B, K, W, c) {
+  const y = level(W), f = Frame.wall(B, 27.9, 87.5, 21.17, 57.28, y).shift(0, 0, .04), L = f.length + .18, R = random(77), A = -1.76, H = (u, v, w, h) => ({ u: u - w / 2, v, w, h });
+  const low = [H(.25, 1.15, .95, 2.1), H(5.65, 1.05, 1.15, 2.25), H(10.1, 1.1, 1.15, 2.2), H(19.95, 1.3, 1.2, 2.05)], gate = H(14.8, 0, 1.45, 2.85), up = [H(-1.15, 6.1, .5, 1.05), H(0, 6, .85, 1.4), H(5.4, 6, .9, 1.4), H(10.3, 6, .9, 1.4), H(15, 6, .9, 1.45), H(19.85, 5.65, 1.25, 1.8)];
+  wall(f, 'ashlar', A, L, -2, 4.6, [...low, gate], c, { depth: .5 }); wall(f, 'ashlar', A, L, 4.6, EAVE, up, c, { depth: .35 }); f.mould('trim', scale(CORNICE, .75, .7), A, L, EAVE - .55, c, true);
+  f.box('ashlar', L - .02, -2, -.3, L + .005, EAVE - .1, .04, c);
+  for (const h of low) { sash(f, h, SASH, R, { back: .42, rows: 4 }); surround(f, h, c, .3, .05); }
+  up.forEach((h, i) => { sash(f, h, i ? SASH : BLACK, R, { back: .28, rows: 3, leaves: i ? 2 : 1 }); surround(f, h, c, .13, .04); if (i === 1 || i === 2) for (const s of [0, 1]) { const u = h.u + s * h.w, e = u + (s ? .18 : -.18), P = (v, t) => [u + (e - u) * t, v, .03 + .4 * t]; for (const t of [0, .5, 1]) K.rod(f, P(h.v, t), P(h.v + h.h, t), .022, 'paint', 4, SASH); for (let k = 0; k < 4; k++) K.rod(f, P(h.v + h.h * k / 3, 0), P(h.v + h.h * k / 3, 1), .02, 'paint', 4, SASH); } });
+  // Door of two leaves with raised panels, and the white plate over it
+  f.rect('paint', gate.u, 0, gate.u + gate.w, gate.h, -.4, DOOR); for (let i = 0; i < 9; i++) for (const s of [0, 1]) { const u = gate.u + .09 + s * .7, v = .12 + i * .3; f.box('paint', u, v, -.4, u + .17, v + .2, -.365, DOOR); f.box('paint', u + .25, v, -.4, u + .57, v + .2, -.365, DOOR); } f.box('paint', gate.u + gate.w / 2 - .035, 0, -.4, gate.u + gate.w / 2 + .035, gate.h, -.34, DOOR); surround(f, gate, c, .3, .05, false);
+  f.box('paint', 14.55, 3.5, 0, 15.02, 3.95, .03, PLATE); if (K.fine) K.relief(f, 12.35, 6.1, 12.85, 7.3, .05, 23);
+  // Pipes with their boxes, and the glass panel on two posts
+  for (const [u, v] of [[1.95, 8], [1.15, 4.4], [-1.62, 8]]) K.rod(f, [u, -.6, .1], [u, v, .1], .045, 'iron', 6, BLACK); f.box('paint', 1, 3.5, 0, 1.3, 3.85, .16, PLATE); f.box('paint', 1.03, 2.95, 0, 1.25, 3.15, .12, PLATE);
+  f.box('paint', 2.3, -.35, .75, 3.5, 1.3, .78, lin('#8fb0a4'), ''); for (const u of [2.27, 3.5]) f.box('metal', u, -.9, .73, u + .05, 1.35, .8, c, '');
+  // Wall of the next wing above the porch
+  const g = Frame.wall(B, 30.8, 88.7, 28.1, 89.2, y).shift(0, 0, .3), w = { u: .5, v: 4.75, w: 1.1, h: 2 }; wall(g, 'ashlar', 0, g.length, -1.5, 8.1, [w], c, { depth: .25 }); sash(g, w, SASH, R, { back: .2, rows: 4 }); g.box('paint', w.u, w.v + 1.4, -.2, w.u + w.w, w.v + 1.5, -.1, SASH); surround(g, w, c, .12, .04);
+  const P = [[30.8, 88.7], [30.6, 87.55], [30.46, 87.28], [30.22, 87.1], [29.94, 87.08], [27.9, 87.5]], T = 3.75;
+  for (let i = 0; i < 5; i++) { const q = Frame.wall(B, ...P[i], ...P[i + 1], y), l = q.length, d = i ? null : { u: .1, v: -.45, w: .9, h: 2.55 }; wall(q, 'fine', 0, l, -1.5, T - .3, d ? [d] : [], c, { depth: .12 }); if (d) door(q, d, GREEN, R); q.mould('trim', scale(CORNICE, .45, .4), 0, l, T - .35, c, i === 0 || i === 4); if (i === 4) { q.box('trim', .6, 1, 0, 1.75, 2.9, .03, c); q.box('paint', .85, 2.2, .03, 1.45, 2.55, .06, PLATE); } }
+  const roof = [...P, [28.1, 89.2]].reverse(); B.poly('fine', roof.map(p => [p[0], y + T - .03, p[1]]), roof.map(p => [p[0] - 27, p[1] - 86]), lin('#6f7a58', .3), [0, 1, 0]);
+  for (let i = 0; i < 9; i++) evergreen(B, 28.4 + i * .24, y + T - .05, 88 + R() * .5, .16 + R() * .12, .3 + R() * .35, LEAVES);
+  // Round blue sign, straight on and to the left, on a pole before the porch
+  const n = Frame.wall(B, 31.75, 86.75, 30.75, 86.85, W.ground(31.25, 86.8)), WHITE2 = lin('#eef0ee'), disc = (r, w, c) => { for (let k = 0; k < 20; k++) { const a = Math.PI * k / 10, b = Math.PI * (k + 1) / 10; B.poly('paint', [n.p(.5, 2.95, w), n.p(.5 + Math.cos(a) * r, 2.95 + Math.sin(a) * r, w), n.p(.5 + Math.cos(b) * r, 2.95 + Math.sin(b) * r, w)], [[0, 0], [1, 0], [1, 1]], c, n.n); } };
+  K.rod(n, [.5, 0, 0], [.5, 3.25, 0], .035, 'paint', 7, PLATE); disc(.33, .05, WHITE2); disc(.305, .055, lin('#1f6fb8')); n.rect('paint', .38, 2.91, .72, 2.99, .06, WHITE2); B.poly('paint', [n.p(.25, 2.95, .06), n.p(.42, 2.82, .06), n.p(.42, 3.08, .06)], [[0, 0], [1, 0], [1, 1]], WHITE2, n.n); W.disc(31.25, 86.8, .2);
+}

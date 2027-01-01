@@ -47,7 +47,7 @@ const F = {
 };
 export function planFrancoSur(W) {
   // The house at number 27 reaches through to Rúa do Vilar, where it is higher: the part on this street gets its own outline and roof
-  const all = W.buildings.find(b => b.id === THROUGH), part = { ...all, id: LOWER, r: [[31.6, 243.7, 40.6, 246.5, 38.9, 253, 35.7, 252.1, 29.8, 250.4]], sides: null, roof: null, skip: s => [s.ax, s.bx].every(x => x > 38) };
+  const all = W.buildings.find(b => b.id === THROUGH), part = { ...all, look: { ...all.look }, id: LOWER, r: [[31.6, 243.7, 40.6, 246.5, 38.9, 253, 35.7, 252.1, 29.8, 250.4]], sides: null, roof: null, skip: s => [s.ax, s.bx].every(x => x > 38) };
   const inner = all.skip; all.r = [[40.6, 246.5, 59.5, 253.9, 62.7, 255.3, 56.4, 269.9, 39.9, 262.6, 37.5, 261.8, 32.4, 259.8, 33, 258.3, 33.5, 258.5, 35.7, 252.1, 38.9, 253]]; all.sides = null; all.skip = s => !!inner?.(s); W.buildings.push(part);
   // Openings of the ground floor follow the slope of the street
   for (const k of Object.values(F)) { const [p, q] = k.e, g = (a, b) => W.ground(a, b), y = Math.min(g(...p), g(...q)); k.y = y; k.d = u => Math.max(0, g(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u) - y); for (const h of k.h) if (h[1] < 2.4) { const d = k.d(h[0]); h[1] += d; if (h[1] - d < .2) h[3] = Math.max(1.9, h[3] - d * .4); } }

@@ -17,6 +17,9 @@ export function wall(f, m, u0, u1, v0, v1, holes, c, o = {}) {
   if (holes.some((h, i) => holes.some((k, j) => j > i && h.u < k.u + k.w - .001 && k.u < h.u + h.w - .001))) {
     const cut = holes.map(h => h.v + h.h).sort((a, b) => a - b).find(v => v < v1 - .001 && holes.some(h => h.v >= v - .001) && holes.every(h => h.v >= v - .001 || h.v + h.h <= v + .001));
     if (cut !== undefined) { wall(f, m, u0, u1, v0, cut, holes.filter(h => h.v < cut - .001), c, o); wall(f, m, u0, u1, cut, v1, holes.filter(h => h.v >= cut - .001), c, o); return; }
+    // No such height, for example with a tall door beside two low windows: split beside a group of openings instead.
+    const side = holes.map(h => h.u + h.w).sort((a, b) => a - b).find(u => holes.some(h => h.u >= u - .001) && holes.every(h => h.u >= u - .001 || h.u + h.w <= u + .001));
+    if (side !== undefined) { wall(f, m, u0, side, v0, v1, holes.filter(h => h.u < side - .001), c, o); wall(f, m, side, u1, v0, v1, holes.filter(h => h.u >= side - .001), c, o); return; }
   }
   let at = u0; const D = o.depth ?? .22, mr = o.reveal || 'trim', cr = o.rc || c;
   for (const h of [...holes].sort((a, b) => a.u - b.u)) {

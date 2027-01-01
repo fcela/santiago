@@ -26,14 +26,18 @@ const F = {
   bar: { id: 193124509, y: 271.4, e: [[164.6, -142.2], [164, -154]], top: 11.6, v: [[-2, 11.6, 'plaster', LIME]], b: [],
     h: [[.12, .9, 1, 1.9, 'N', DARK], [.37, 0, 1.1, 2.8, 'D', '#2a2d2f'], [.63, .9, 1, 1.9, 'N', DARK], [.88, 0, 1.1, 2.8, 'D', '#2a2d2f'], ...row([.12, .37, .63, .88], 3.9, 1, 2.3, 'f', WHITE), ...row([.12, .37, .63, .88], 7, 1, 2.3, 'f', WHITE), ...row([.25, .75], 9.9, .9, 1.1, 'w', WHITE)], foot: [0, 1], pipe: .97 },
 };
+// Strip of stone laid on the plaster of a front, cut round the openings it holds: (from, to, bottom, top, material, thickness, colour)
+export function strips(g, holes) {
+  const L = g.length, doors = holes.map(([u, v, w, h]) => [u * L - w / 2 - .16, u * L + w / 2 + .16, v - .16, v + h + .16]);
+  return (a, b, v0, v1, mat, out, col) => { const at = doors.filter(d => d[1] > a + .02 && d[0] < b - .02 && d[3] > v0 && d[2] < v1), us = [a, b, ...at.flatMap(d => [d[0], d[1]])].filter(u => u >= a && u <= b).sort((p, q) => p - q);
+      for (let j = 1; j < us.length; j++) { const [p, q] = [us[j - 1], us[j]]; if (q - p < .03) continue; let v = v0; for (const d of at.filter(d => d[0] < (p + q) / 2 && d[1] > (p + q) / 2).sort((x, y) => x[2] - y[2])) { if (d[2] > v + .02) g.box(mat, p, v, 0, q, d[2], out, col, ''); v = Math.max(v, d[3]); } if (v < v1 - .02) g.box(mat, p, v, 0, q, v1, out, col, ''); } };
+}
 export function planRowAgros(W) { planFronts(W, F); }
 export function rowAgros(B, K, W, c) {
   K.c = c; const f = {};
   Object.entries(F).forEach(([n, { foot, cast, arch, m, s, rail, ...k }], i) => {
-    const g = f[n] = front(B, K, W, c, k, 5400 + i), L = g.length, doors = k.h.map(([u, v, w, h]) => [u * L - w / 2 - .16, u * L + w / 2 + .16, v - .16, v + h + .16]);
-    // Strip of stone laid on the plaster, cut round the openings it holds
-    const strip = (a, b, v0, v1, mat, out, col) => { const at = doors.filter(d => d[1] > a + .02 && d[0] < b - .02 && d[3] > v0 && d[2] < v1), us = [a, b, ...at.flatMap(d => [d[0], d[1]])].filter(u => u >= a && u <= b).sort((p, q) => p - q);
-      for (let j = 1; j < us.length; j++) { const [p, q] = [us[j - 1], us[j]]; if (q - p < .03) continue; let v = v0; for (const d of at.filter(d => d[0] < (p + q) / 2 && d[1] > (p + q) / 2).sort((x, y) => x[2] - y[2])) { if (d[2] > v + .02) g.box(mat, p, v, 0, q, d[2], out, col, ''); v = Math.max(v, d[3]); } if (v < v1 - .02) g.box(mat, p, v, 0, q, v1, out, col, ''); } };
+    const g = f[n] = front(B, K, W, c, k, 5400 + i), L = g.length;
+    const strip = strips(g, k.h);
     for (const [a, b, v0, v1] of s || []) strip(a * L, b * L, v0, v1, 'ashlar', .02, GRAN);
     for (const v of m || []) strip(0, L, v, v + .2, 'trim', .06, GRAN);
     if (foot) strip(foot[0] * L, foot[1] * L, -1.5, .85, 'ashlar', .015, FOOT);

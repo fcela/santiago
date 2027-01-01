@@ -1,5 +1,5 @@
 // Small square where Rúa de Entremuros meets the lane to Algalia de Abaixo, from a walk of February 2019 on Mapillary: white house with grey bands, low yard wall covered in moss with a painted door, old white houses with barred windows,
-// waste containers, and a patch of small setts between the slabs. The pictures do not show the two upper floors on the street side of the banded house in full; their windows are estimated.
+// waste containers, and a patch of small setts between the slabs. 
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { random, surround } from './houses.js';
@@ -10,10 +10,10 @@ const bands = (...v) => v.map(k => [0, 1, k, k + .2, BAND]);
 const T = {
   99091147: [[403.2, -161.35, 0, WHITE, { g: 3.3, G: 'B.82:1.3#dcdcd8', U: ['w1:1', 'w1:1', 'w1:1'], at: [[.5], [.5], [.5]], t: 's', p: [1.25, FOOT], a: [[0, .11, 1.25, 12.9, BAND], ...bands(3.3, 6.5, 9.7), [.63, 1, 0, 1.1, GRAN, 'ashlar']] }],
     [397.9, -161.05, 0, WHITE, { g: 3.3, G: '', U: ['w1:1', 'w1:1', 'w1:1'], at: [[.36], [.36], [.36]], t: 's', p: [1.25, FOOT], a: bands(3.17, 6.37, 9.57) }],
-    [405.55, -157.6, 0, WHITE, { g: 3.3, G: 'B.74:1.35#3a3d3e', U: ['b1:1.1', 'b1:1.1', 'w1:1.1'], at: [[.74], [.74], [.74]], t: 's', p: [1.1, FOOT], a: [[.95, 1, 1.1, 12.9, BAND], ...bands(3.3, 6.5, 9.7)] }]],
+    [405.55, -157.6, 0, WHITE, { g: 3.3, G: 'D.28:1.15#e4e4e0 B.72:1.35#3a3d3e', U: ['b2:1.1', 'b2:1.1', '0'], at: [[.28, .72], [.28, .72], []], t: 's', p: [1.1, FOOT], a: [[.95, 1, 1.1, 12.9, BAND], ...bands(3.3, 6.5)], y: [[.02, .9, 2, 2, '#ecebe6', .6]] }],
+    [404, -153.6, 0, WHITE, { g: 3.3, G: '', U: ['w1:.95', 'w1:.95', '0'], at: [[.5], [.5], []], t: 's', p: [1.1, FOOT], a: bands(3.3, 6.5), y: [[.05, .98, 2, 2, '#ecebe6', .6]] }]],
   1255413609: [[384.4, -169.95, 0, OLD, { g: 3.3, G: 'B.23:1.25#5a4a3c B.58:1.35#5a4a3c', U: ['w2:1.1'], at: [[.23, .58]], t: 's', a: [[0, .05, 0, 6, GRAN, 'ashlar'], [.14, .32, 3.15, 4, GRAN, 'ashlar'], [.49, .67, 3.15, 4, GRAN, 'ashlar']] }],
     [388.15, -167.9, 0, OLD, { g: 3.3, G: `D.48:1.55${GREEN}`, U: ['0'], t: 's', p: [.5, FOOT], a: [[.93, 1, 0, 6, GRAN, 'ashlar']] }]],
-  99091161: [389.15, -166.3, 0, OLD, { g: 3, G: `D.5:.85${GREEN}`, U: ['0', '0', '0'] }],
   192521867: [410.45, -157.45, 0, '#dcdbd6', { g: 3.3, G: `D.4:1.15${GREEN}`, U: ['w2:1.05', 'w2:1.05', 'w2:1.05'], at: [[.38, .68], [.38, .68], [.38, .68]], t: 's', p: [.9, FOOT], w: [[.28, .93, 2.35, '#b5b19c', 1.5]] }],
   1255413610: [382.55, -172.4, 0, OLD, { g: 2.6, G: `G.4:2.1${GREEN}`, U: ['b1:1.5'], at: [[.4]], t: 's' }],
 };

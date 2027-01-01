@@ -1,7 +1,7 @@
 // Rúa das Rodas above Porta do Camiño: both sides of the curving street with their white galleries, from drives of September 2024 on Mapillary. Rows as in terrace.js, each side from the low end up.
 import { Frame } from '../engine/geometry.js';
 import { balcony } from './houses.js';
-import { planTerrace, terrace } from './terrace.js';
+import { planTerrace, rowsOf, terrace } from './terrace.js';
 const WHITE = '#d5d3cc', GAL = '#dcdcd7', BLACK = '#1d2022', STONE = '#8f8776', GREEN = '#1f4d38', TEAL = '#256a6c', BLUE = '#83898f', all = (i, k = i, d = .6) => [.01, .99, i, k, GAL, d];
 const ROWS = {
   // South-west side
@@ -52,5 +52,5 @@ export function planRowRodas(W) {
 }
 export function rowRodas(B, K, W, c) {
   terrace(B, K, W, c, ROWS);
-  for (const [id, a, z, i] of LONG) { const b = W.buildings.find(b => b.id === id); if (!b) continue; const { o: [, , , , o], e } = b.terrace[0], y = Math.min(W.ground(...e[0]), W.ground(...e[1])), f = Frame.wall(B, ...e[0], ...e[1], y), L = f.length, up = u => { const p = f.p(u, 0, .5); return W.ground(p[0], p[2]) - y; }, g = Math.max(up(0), up(L)) + o.g; balcony(f, a * L, z * L, g + (b.y + b.h - y - g) / o.U.length * i + .12, c, .75); }
+  for (const [id, a, z, i] of LONG) { const b = W.buildings.find(b => b.id === id); if (!b) continue; const { o: [, , , , o], e } = rowsOf(b, ROWS)[0], y = Math.min(W.ground(...e[0]), W.ground(...e[1])), f = Frame.wall(B, ...e[0], ...e[1], y), L = f.length, up = u => { const p = f.p(u, 0, .5); return W.ground(p[0], p[2]) - y; }, g = Math.max(up(0), up(L)) + o.g; balcony(f, a * L, z * L, g + (b.y + b.h - y - g) / o.U.length * i + .12, c, .75); }
 }

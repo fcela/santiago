@@ -6,6 +6,9 @@ import { CORNICE, scale } from './baroque.js';
 import { H, on } from './chapels.js';
 import { door, railing, random, sash, surround, wall } from './houses.js';
 import { planTerrace, terrace } from './terrace.js';
+import { evergreen } from './dressing.js';
+import { text } from './lettering.js';
+import { railed } from './rowbonaval.js';
 const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b, 0]; }, WHITE = lin('#e8e6df'), FRAME = lin('#efede7'), BLACK = lin('#1b1c1d'), ORANGE = lin('#d0622a'), SKY = lin('#3f7fb5'), RED = lin('#7d1a24'), GREENS = ['#4f6b34', '#5f7a3c', '#6d7f3a'].map(lin);
 const CORNER = 539822344, ARMS = 192511335, TALL = 1273167344;
 // Fronts from left to right as seen from the street
@@ -24,9 +27,16 @@ const ROWS = {
 export function caminoSurface(fill) {
   fill([[431, -121, 438.6, -121, 439.2, -157.4, 438, -163.8, 434, -170.2, 426.4, -179, 405, -201.2, 405, -195, 418.4, -182.4, 423.2, -176, 427.8, -168.9, 430.2, -160, 430.9, -145.7, 430.4, -136.8]], 'slab');
   fill([[455.1, -166.2, 440.4, -181.6, 425.7, -197.6, 419, -205, 416.5, -202.6, 423.3, -195.3, 438, -179.3, 451.6, -164.6, 454, -163.6]], 'slab');
+  fill([[446.9, -126, 446.9, -141, 448, -143.6, 450, -145.4, 453, -147.1, 456.5, -148, 460.5, -148.1, 463, -147.2, 469, -144.2, 477, -141.2, 476.4, -137.1, 459.5, -141.7, 458, -133.1, 449.8, -133.4, 449.4, -126]], 'slab');
+  fill([[457.6, -163.5, 456.6, -160.9, 458, -157.6, 461.5, -154.8, 466, -154.2, 469.5, -155.2, 463.9, -156.1, 460.7, -159, 482.3, -175, 481, -176.8]], 'slab');
 }
+// Island in front of the café: planter along the kerb with a bench on its inner side. Points from west to east
+const BED = [[449.9, -143.6], [451.5, -145.2], [453.3, -146.2], [455.3, -146.9], [457.6, -147.2], [459.9, -147.1]], GARDEN = [[463.9, -156.1], [460.7, -159], [474.5, -169.2], [482.3, -175]], LIGHTS = [[447.8, -141.9, 0], [438.4, -137.2, 0], [451.6, -165.6, 2.4], [457, -164.6, 2.4], [459.9, -149.3, 1.2]], MAST = [459.4, -157.6], POST = [461.4, -146.2];
 export function planPortaCamino(W) {
   planTerrace(W, ROWS);
+  W.points.statue = W.points.statue.filter(([x, z]) => Math.hypot(x - 449.9, z + 143.7) > 1); W.city.bollard = W.city.bollard.filter(([x, z]) => !(x > 450 && x < 461 && z < -144 && z > -148));
+  W.barriers = W.barriers.filter(b => !(b.k === 'retaining_wall' && Math.hypot(b.p[0] - 463.9, b.p[1] + 156.1) < .5));
+  for (const [x, z] of BED) W.disc(x, z + .7, .9); for (const [x, z] of [...LIGHTS, MAST, POST]) W.disc(x, z, .3);
   for (const b of W.buildings) { const e = { [CORNER]: [EAST, NORTH], [ARMS]: [LOW, GATE], [TALL]: [HIGH] }[b.id]; if (!e) continue; b.skip = both(e); b.fit = b.done = 1; if (b.id === ARMS) b.h = Math.min(...LOW.map(p => W.ground(...p))) + 8.3 - b.y; if (b.id !== CORNER) b.look = { m: 's', up: b.id === ARMS ? 'w' : 'ww', f: 'w', home: true, bays: 0 }; }
 }
 export function portacamino(B, K, W, c) {
@@ -50,15 +60,32 @@ export function portacamino(B, K, W, c) {
     // Flags of Spain and Galicia on slanting poles over the main door
     [[at[3] - 1.7, [['#a8242c', 0, .25], ['#dca52c', .25, .75], ['#a8242c', .75, 1]]], [at[3] + 1.7, [['#dfe3e6', 0, .36], ['#5f9fc4', .36, .64], ['#dfe3e6', .64, 1]]]].forEach(([u, S]) => { const a = [u, F + 1, .85], b = [u, F + 3.5, 2]; K.rod(f, a, b, .025, 'paint', 5, lin('#c9ccce')); for (const [col, s, e] of S) { const P = (q, d) => f.p(u + .02 + q * .34, b[1] - .05 - d * 1.35 - q * .55, b[2] - .05 - d * .18 + Math.sin(q * 5) * .06); for (const k of [0, 1]) for (const back of [0, 1]) { const X = [P(s + (e - s) * k / 2, 1), P(s + (e - s) * (k + 1) / 2, 1), P(s + (e - s) * (k + 1) / 2, 0), P(s + (e - s) * k / 2, 0)]; B.quad('paint', ...(back ? [X[1], X[0], X[3], X[2]] : X), 0, 0, .3, 1, lin(col)); } } });
     f.box('ashlar', 0, -1.5, 0, .6, T, .07, c, ''); f.box('ashlar', L - .7, -1.5, 0, L, T, .08, c, ''); f.mould('trim', scale(CORNICE, .6), 0, L, T - .4, c, true); }
-  { // Long house: small barred windows below, tall windows above, three of them with balconies, and a coat of arms
-    const y = Math.min(...LOW.map(p => W.ground(...p))), [f, L, T, R] = make(ARMS, LOW, y), n = 7, s = L / n, rise = u => (W.ground(...[0, 2].map(i => f.p(u, 0, .4)[i])) - y), us = Array.from({ length: n }, (_, i) => s * (i + .5)), F = 4.6, low = us.map((u, i) => i === 1 ? H(u - .8, rise(u) + .08, 1.6, F - rise(u) - .75) : H(u - .45, Math.min(F - 1.75, rise(u) + 1), .9, 1.15)), up = us.map(u => H(u - .55, F + .2, 1.1, Math.min(2.6, T - F - 1)));
-    wall(f, 'ashlar', 0, L, -1.5, F, low, c, { depth: .4 }); wall(f, 'ashlar', 0, L, F, T, up, c, { depth: .35 }); low.forEach((h, i) => { surround(f, h, c, .17, .05, i !== 1); if (i === 1) { door(f, h, lin('#3a2c20'), R); return; } f.rect('glass', h.u, h.v, h.u + h.w, h.v + h.h, -.3, [.05, .06, .07, .9]); for (let u = h.u + .13; u < h.u + h.w; u += .15) f.box('iron', u - .01, h.v, -.1, u + .01, h.v + h.h, -.08, BLACK, ''); });
-    up.forEach((h, i) => { surround(f, h, c, .2, .06, false); sash(f, h, FRAME, R, { rows: 4, solid: .3 }); if (i > 2 && i < 6) { slab(f, h.u - .45, h.u + h.w + .45, h.v, .75); plants(f, h.u - .4, h.u + h.w + .4, h.v + .85, .55, 20, R); } else f.box('trim', h.u - .25, h.v - .16, 0, h.u + h.w + .25, h.v, .12, c, ''); });
-    { const u = (us[3] + us[4]) / 2, v = F + 1.25; f.box('carved', u - .42, v, 0, u + .42, v + 1.25, .14, c, ''); K.relief(f, u - .38, v + .1, u + .38, v + 1.15, .14, 9); for (const q of [-1, 1]) for (const a of [.2, 1]) K.volute(f, u + q * .54, v + a, .04, .18, q, .14, 1.3); f.box('carved', u - .3, v + 1.25, 0, u + .3, v + 1.55, .22, c, ''); }
-    for (const u of [0, L - .7]) f.box('ashlar', u, -1.5, 0, u + .7, T, .08, c, ''); f.box('trim', 0, F - .12, 0, L, F + .04, .09, c, ''); f.mould('trim', scale(CORNICE, .6), 0, L, T - .4, c, true); plants(f, 0, L, T, .3, 40, R); }
+  { // Its side on the slope: a blind window, barred windows and a glazed white door below; nine French windows above, six of them on one long balcony, with flower boxes
+    const y = Math.min(...LOW.map(p => W.ground(...p))), [f, L, T, R] = make(ARMS, LOW, y), rise = u => { const p = f.p(u, 0, .4); return W.ground(p[0], p[2]) - y; }, F = 4.6, at = [2.1, 4.9, 8, 11.1, 13.7, 16.3, 19, 21.9, 26.2].map(u => u * L / 29.65), low = at.map((u, i) => i === 3 ? H(u, rise(u) + .05, 1.1, F - rise(u) - .75) : H(u, Math.max(rise(u) + .5, F - 2.15), .85, Math.min(1.35, F - rise(u) - 1))), up = at.map(u => H(u, F + .2, 1.05, Math.min(2.5, T - F - 1)));
+    wall(f, 'ashlar', 0, L, -1.5, F, low.slice(1), c, { depth: .4 }); wall(f, 'ashlar', 0, L, F, T, up, c, { depth: .35 });
+    low.forEach((h, i) => { if (!i) { surround(f, h, c, .14, .03); f.box('trim', h.u - .2, h.v - .14, 0, h.u + h.w + .2, h.v, .12, c, ''); return; } surround(f, h, c, .17, .04, i !== 3); if (i === 3) { sash(f, h, FRAME, R, { rows: 6, solid: .15 }); return; } f.rect('glass', h.u, h.v, h.u + h.w, h.v + h.h, -.3, [.05, .06, .07, .9]); for (let u = h.u + .12; u < h.u + h.w; u += .15) f.box('iron', u - .011, h.v, -.1, u + .011, h.v + h.h, -.078, BLACK, ''); for (let v = h.v + .2; v < h.v + h.h; v += .25) f.box('iron', h.u, v - .011, -.11, h.u + h.w, v + .011, -.09, BLACK, ''); });
+    for (const h of up) { surround(f, h, c, .16, .04, false); sash(f, h, FRAME, R, { rows: 4, solid: .25 }); }
+    for (const [a, z] of [[.75, 3.6], [up[1].u - .55, up[1].u + 1.6], [up[2].u - .5, up[7].u + 1.55], [up[8].u - .55, up[8].u + 1.6]]) { slab(f, a, z, F + .2, .85); plants(f, a + .2, z - .1, F + 1.05, .6, Math.round((z - a) * 9), R); for (let u = a + .5; u < z - .5; u += 2.6) f.box('paint', u, F + .98, .86, u + .6, F + 1.13, 1, lin('#5f3222'), ''); }
+    f.box('trim', .95, 3.35, 0, 2.05, 3.85, .03, lin('#cbbfae'), ''); text(K, f, 'COSTA DE', 1.2, 3.64, .12, { w: .035, r: .006, c: lin('#8f4a40') }); text(K, f, 'SAN DOMINGOS', 1.03, 3.43, .12, { w: .035, r: .006, c: lin('#8f4a40') });
+    f.box('metal', 7.35, 0, 0, 7.45, F, .11, lin('#3a3530'), ''); for (const u of [0, L - .7]) f.box('ashlar', u, -1.5, 0, u + .7, T, .08, c, ''); f.mould('trim', scale(CORNICE, .6), 0, L, T - .4, c, true); }
   { // Taller house: two floors of tall windows, every other one with its own balcony; plants grow along the eave
     const y = Math.min(...HIGH.map(p => W.ground(...p))), [f, L, T, R] = make(TALL, HIGH, y), n = 6, s = L / n, us = Array.from({ length: n }, (_, i) => s * (i + .5)), F = Math.max(3.4, T * .33), k = (T - F) / 2, low = us.map((u, i) => i === 2 ? H(u - .7, .5, 1.4, F - 1.05) : H(u - .45, F - 1.85, .9, 1.2));
     wall(f, 'ashlar', 0, L, -1.5, F, low, c, { depth: .4 }); low.forEach((h, i) => { surround(f, h, c, .16, .05, i !== 2); if (i === 2) door(f, h, lin('#2e3b34'), R); else sash(f, h, FRAME, R, { rows: 2, solid: 0 }); });
     for (let i = 0; i < 2; i++) { const v = F + k * i, row = us.map(u => H(u - .55, v + .2, 1.1, Math.min(2.6, k - .75))); wall(f, 'ashlar', 0, L, v, v + k, row, c, { depth: .35 }); row.forEach((h, j) => { surround(f, h, c, .2, .06, false); sash(f, h, FRAME, R, { rows: 5, solid: .2 }); if (j % 2 === 0) { slab(f, h.u - .5, h.u + h.w + .5, h.v, .8); plants(f, h.u - .4, h.u + h.w + .4, h.v - .1, .7, 18, R); } else f.box('trim', h.u - .25, h.v - .16, 0, h.u + h.w + .25, h.v, .12, c, ''); }); }
     for (const u of [0, L - .7]) f.box('ashlar', u, -1.5, 0, u + .7, T, .08, c, ''); f.mould('trim', scale(CORNICE, .7), 0, L, T - .45, c, true); plants(f, 0, L, T + .02, .35, 70, R); }
+  railed(B, W, c, GARDEN, 0);
+  { // Planter with clipped evergreens, and the bench
+    const CONCRETE = lin('#8e8c86'), DARK = lin('#4b4a46'), top = Math.max(...BED.map(p => W.ground(...p))) + .78;
+    for (let i = 1; i < BED.length; i++) { const f = Frame.wall(B, ...BED[i], ...BED[i - 1], top), L = f.length; f.box('fine', -.04, -1.2, -.16, L + .04, 0, 0, CONCRETE, ''); f.box('fine', -.04, -1.2, -1.5, L + .04, 0, -1.34, CONCRETE, ''); f.rect('fine', 0, -1.2, L, 0, 0, CONCRETE); B.quad('leaf', f.p(0, -.1, -.1), f.p(L, -.1, -.1), f.p(L, -.1, -1.4), f.p(0, -.1, -1.4), 0, 0, L, 1.3, lin('#3c4226'), [0, 1, 0]);
+      f.box('wood', .02, -.36, -1.98, L - .02, -.3, -1.5, DARK, ''); for (const u of [.25, L - .3]) f.box('iron', u, -1, -1.9, u + .06, -.36, -1.5, BLACK, '');
+      const R = random(900 + i); for (let u = .4; u < L; u += .75 + R() * .3) { const p = f.p(u, 0, -.72 - R() * .2), h = i % 2 ? .7 + R() * .35 : 1.15 + R() * .4; evergreen(B, p[0], top - .15, p[2], .42 + R() * .18, h, GREENS[R() * 3 | 0]); } }
+    for (const [p, s] of [[BED[0], 0], [BED.at(-1), 1]]) { const q = s ? BED.at(-2) : BED[1], f = Frame.wall(B, ...(s ? [...p, ...q] : [...q, ...p]), top), L = f.length; f.box('fine', s ? 0 : L - .16, -1.2, -1.5, s ? .16 : L, 0, 0, CONCRETE, ''); } }
+  const stand = (x, z, turn) => Frame.wall(B, x, z, x + Math.cos(turn), z - Math.sin(turn), W.ground(x, z));
+  const GREEN = lin('#1f5238'), LAMPS = [['#3a1210', 2.75], ['#3a2a0c', 2.47], ['#39f09a', 2.19]];
+  for (const [x, z, turn] of LIGHTS) { const f = stand(x, z, turn); f.lathe('paint', [[.14, 0], [.13, .2], [.07, .32], [.06, 2.05], [.06, 3]], 0, 0, 0, 8, GREEN); for (const [u, v, n] of [[0, 2.05, 3], [0, 1.25, 2]]) { f.box('paint', u - .15, v, .07, u + .15, v + .28 * n, .27, lin('#15261d'), ''); for (let i = 0; i < n; i++) f.box('paint', u - .09, v + .28 * i + .05, .27, u + .09, v + .28 * i + .23, .28, lin(LAMPS[n === 3 ? 2 - i : i ? 0 : 2][0]), ''); } }
+  { // Grey mast with its cabinet, and the yellow letter box
+    const m = stand(...MAST, .8), GREY = lin('#8b98a4'), y = stand(...POST, 2.6), YELLOW = lin('#e0b21c'); m.lathe('paint', [[.2, 0], [.19, .1], [.16, .12], [.09, 11]], 0, 0, 0, 10, GREY); m.box('paint', .35, .9, -.25, .95, 2.2, .1, lin('#8d918d'), ''); y.box('paint', -.27, 0, -.27, .27, 1.15, .27, YELLOW, ''); y.box('paint', -.31, 1.15, -.31, .31, 1.3, .31, YELLOW, ''); y.box('paint', -.2, 1.3, -.2, .2, 1.37, .2, YELLOW, ''); y.box('paint', -.16, .95, .27, .16, 1, .285, BLACK, ''); }
+  { // Sign at the ramp: no right turn except for deliveries
+    const f = stand(447.55, -134.6, 0), WHITEPAINT = lin('#eceae4'), RED_ = lin('#b81f2c'), disc = (r, w, col) => { const P = Array.from({ length: 28 }, (_, i) => [Math.cos(i / 14 * Math.PI) * r, 2.98 + Math.sin(i / 14 * Math.PI) * r]); B.poly('paint', P.map(p => f.p(...p, w)), P, col, f.n); };
+    f.box('metal', -.035, 0, -.035, .035, 3.4, .035, lin('#b6b9ba'), ''); f.box('paint', -.42, 2.2, .036, .42, 3.42, .06, WHITEPAINT, ''); disc(.36, .064, RED_); disc(.285, .068, WHITEPAINT); f.box('paint', -.13, 2.8, .068, -.05, 3.08, .072, BLACK, ''); f.box('paint', -.13, 3.02, .068, .1, 3.1, .072, BLACK, ''); B.poly('paint', [[.08, 2.97], [.2, 3.06], [.08, 3.15]].map(p => f.p(...p, .072)), [[0, 0], [1, 0], [0, 1]], BLACK, f.n); B.poly('paint', [[-.22, 2.8], [-.18, 2.76], [.22, 3.16], [.18, 3.2]].map(p => f.p(...p, .076)), [[0, 0], [1, 0], [1, 1], [0, 1]], RED_, f.n); for (const [v, q] of [[2.52, .2], [2.44, .34], [2.36, .36], [2.28, .27]]) f.box('paint', -q, v, .06, q, v + .035, .064, lin('#55585a'), ''); }
 }

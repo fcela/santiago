@@ -49,9 +49,9 @@ export function planRowBonaval(W) {
   const at = (b, [x, z]) => b.p.findIndex((v, i) => i % 2 === 0 && Math.hypot(v - x, b.p[i + 1] - z) < .2);
   for (const b of W.barriers) { let i; if (b.k === 'retaining_wall' && (i = at(b, SOUTH[0])) > 0 && b.p.length > i + 6) b.p = b.p.slice(0, i + 2); if (b.k === 'fence' && b.p.length > 4 && Math.hypot(b.p.at(-2) - 539.2, b.p.at(-1) + 156.2) < .2) b.p = b.p.slice(0, -4); }
 }
-export function rowBonaval(B, K, W, c) {
-  drawGroundFloors(B, K, W, c, F);
-  for (const [P, up] of [[SOUTH, 1], [NORTH, 0]]) for (let i = 1; i < P.length; i++) {
+// Granite posts with iron railings on a low base along the points P; `up`: the base holds back higher ground on the right
+export function railed(B, W, c, P, up) {
+  for (let i = 1; i < P.length; i++) {
     const [p, q] = [P[i - 1], P[i]], L = Math.hypot(q[0] - p[0], q[1] - p[1]), t = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], n = Math.round(L / 2.8), y = k => { const x = p[0] + t[0] * L * k / n, z = p[1] + t[1] * L * k / n; return Math.max(W.ground(x, z), up ? W.ground(x + t[1] * 2.5, z - t[0] * 2.5) : -1e9); };
     for (let k = 0; k < n; k++) {
       const a = y(k), b = y(k + 1), l = L / n, x = p[0] + t[0] * l * k, z = p[1] + t[1] * l * k, v = Math.max(a, b), f = Frame.wall(B, x, z, x + t[0] * l, z + t[1] * l, v), post = u => { f.box('ashlar', u - .2, -.6, -.2, u + .2, 1.15, .2, c, ''); f.box('trim', u - .25, 1.15, -.25, u + .25, 1.27, .25, c, ''); };
@@ -59,6 +59,10 @@ export function rowBonaval(B, K, W, c) {
       for (const h of [.58, 1]) f.box('iron', .2, h, -.02, l - .2, h + .035, .02, RAIL, ''); for (let u = .32; u < l - .22; u += .13) f.box('iron', u - .009, .5, -.009, u + .009, 1.02, .009, RAIL, '');
     }
   }
+}
+export function rowBonaval(B, K, W, c) {
+  drawGroundFloors(B, K, W, c, F);
+  railed(B, W, c, SOUTH, 1); railed(B, W, c, NORTH, 0);
   // Blind wall of no. 3 above the lower house to the east: bare reddish render
   { const b = W.buildings.find(b => b.id === 96960065), o = b.r[0], p = [o[2], o[3]], q = [o.at(-2), o.at(-1)], g = Math.max(W.ground(...p), W.ground(...q)), e = Frame.wall(B, 553, -151.8, 555.6, -162.5, g); e.rect('plaster', 0, -1, e.length, b.y + b.h - g, .03, lin('#7d625a')); }
   // Enamelled sign of the leather shop between its door and its window

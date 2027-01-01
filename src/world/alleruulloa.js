@@ -67,6 +67,8 @@ function front(B, K, W, c, k, seed) {
 }
 export function allerUlloa(B, K, W, c) {
   K.c = c; const f = {}; Object.entries(F).forEach(([n, k], i) => { if (W.buildings.some(b => b.id === k.id)) f[n] = front(B, K, W, c, k, 700 + i); });
+  // Cut corners of the café building, between its west and north fronts
+  if (f.bar) for (const [p, q] of [[[459.46, -141.7], [459.05, -141.4]], [[458.04, -133.11], [458.39, -132.74]]]) { const g = Frame.wall(B, ...p, ...q, F.bar.y); g.rect('ashlar', -.03, -2, g.length + .03, F.bar.top, .02, GRAN); }
   if (f.gable) { // Gable: pale panels between granite, a window in the middle and thin roof edges
     const g = f.gable, L = g.length, v = 8.2, P = [[0, v], [L, v], [L * .55, v + 2.65]], mid = { u: L * .49 - .45, v: v + .5, w: .9, h: 1.15 }; B.poly('plaster', P.map(p => g.p(...p, 0)), P, LIME, g.n); g.box('ashlar', mid.u - .25, v, 0, mid.u + 1.15, mid.v + 1.35, .04, GRAN, ''); g.rect('glass', mid.u, mid.v, mid.u + .9, mid.v + 1.15, .045, [1, 1, 1, .3]); const z = g.shift(0, 0, .2); sash(z, mid, lin(WHITE), random(9), { back: .15 });
     for (const q of [P[0], P[1]]) { K.rod(g, [...q, .1], [...P[2], .1], .1, 'trim', 5); const a = g.p(...q, .15), t = g.p(...P[2], .15), back = 9, r = [g.p(P[2][0], P[2][1], -back), g.p(q[0], q[1], -back)]; const Q = [a, t, ...r]; if (q === P[0]) Q.reverse(); B.poly('roof', Q, Q.map(p => [Math.hypot(p[0] - a[0], p[2] - a[2]), p[1]]), lin('#b4684a'), [0, 1, 0]); } }

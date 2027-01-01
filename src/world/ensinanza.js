@@ -25,7 +25,7 @@ export function cutEnsinanza(W) {
   for (let s = 0; s < LEN; s += .35) W.disc(...at(s, .05), .3);
   // Lamps stand on tall poles against the wall; the lines of the roadway are those of the map, drawn whole
   W.city.lamp = W.city.lamp.filter(([x, z]) => !(x > 352 && x < 390 && z > 50 && z < 212 && Math.abs(along(x, z)[1]) < 3.5));
-  for (const l of W.city.paint) if (l[0] > 350 && l[0] < 410 && l[1] > 40 && l[1] < 212 && along(l[0], l[1])[1] < 0) { l.all = 1; if (l.length === 8 && l[0] === l[6] && l[1] === l[7]) l.line = 1; }
+  for (const l of W.city.paint) if (l[0] > 350 && l[0] < 448 && l[1] > -72 && l[1] < 212 && along(l[0], l[1])[1] < 0) { l.all = 1; if (l.length === 8 && l[0] === l[6] && l[1] === l[7]) l.line = 1; }
   for (const o of [-3.3, 3.3]) { const e = []; for (const [x, z] of [[360.1, 200.4], [364.76, 182.8], [369.2, 165.5], [371.3, 157.1], [377, 134.3], [382.5, 112.3], [386.9, 94.6], [390.6, 81.5]]) e.push(x + .97 * o, z + .25 * o); e.all = 1; W.city.paint.push(e); }
 }
 export function ensinanza(B, K, W, c) {

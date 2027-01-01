@@ -1,4 +1,4 @@
-// Rúa da Virxe da Cerca, east side between Rúa das Trompas and the Casa das Pías: seventeen houses from street pictures of 2019 to 2026 on Mapillary, among them the hotel with
+// Rúa da Virxe da Cerca, east side from Rúa das Trompas to the corner of San Pedro: twenty-eight houses from street pictures of 2019 to 2026 on Mapillary, among them the hotel with
 // its flower balcony, the tall front with glazed bays, the white bar under a gallery and the former school with two oriels. Format of the tables in terrace.js.
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
@@ -27,8 +27,21 @@ const S = {
   485422554: [417, 32.7, 12.3, '#c9c1b0', { g: 3.7, m: 'fine', G: 'D.2:1.2#1d2022 W.68:1.7', U: ['b1:1.15', '0'], at: [[.74]], t: 's', y: [[.02, .48, 0, 0, GAL, .75], [0, 1, 1, 1, GAL, .8]] }],
   1277819983: [419.3, 27.5, 9.6, STONE, { g: 3.3, m: 'ashlar', G: 'D.2:1.1#2a2622 O.62:2#1d1f20', U: ['b2:1.05', '0'], at: [[.25, .75]], t: 's', y: [[.01, .99, 1, 1, GAL, .7]], w: [[.3, .97, 2.7, '#b8b2a2', 1.1]] }],
   485422555: [422.2, 20.8, 12.1, '#cdbd98', { g: 3.3, G: 'D.14:1.1#2a2622 W.38:1.1 D.62:1.1#2a2622 W.86:1.1', U: ['w4:1.05', '0', '0'], at: [[.14, .38, .62, .86]], t: 's', y: [[.01, .99, 1, 2, GAL, .8]], s: 1 }],
+  485422556: [426.1, 12.3, 8.7, STONE, { g: 2.9, m: 'ashlar', G: 'D.14:1.05#2a2622 W.38:1 D.64:1.05#2a2622 W.87:1', U: ['w4:1', 'wrrw:1'], at: [[.13, .4, .63, .87], [.13, .4, .63, .87]], t: 's', s: 1 }],
+  485422557: [430.7, 2, 10.9, WARM, { g: 3.7, m: 'ashlar', G: 'V.1:1.15#dcdad2 D.3:1.25#d6d3ca V.5:1.25#dcdad2 D.7:1.25#3a3028 V.9:1.15#dcdad2', U: ['w5:1.05', 'w5:1'], at: [[.1, .3, .5, .7, .9], [.1, .3, .5, .7, .9]], t: 's' }],
+  1277647468: [
+    [434.5, -7.1, 9, '#d8d6ce', { g: 3.1, G: 'd.18:1.05#d6d8d2 F.5:1.3#1f5a48 F.83:1.2#1f5a48', U: ['l3:1', 'l3:1'], at: [[.18, .5, .83], [.18, .5, .83]], t: 's', n: [[.05, .97, 2.62, 3, '#1f6b55']], a: [[0, .04, 0, 9, GRAN, 'ashlar'], [.96, 1, 0, 9, GRAN, 'ashlar']], s: 1 }],
+    [442.3, -8.6, 0, '#d8d6ce', { g: 3.1, G: '', U: ['l1:1.35', 'l1:1.35'], at: [[.87], [.87]], t: 's', a: [[.96, 1, 0, 9, GRAN, 'ashlar']] }]],
+  1277647470: [438.4, -19.1, 8.6, STONE, { g: 3.9, m: 'ashlar', G: 'D.2:1.15#cfccc2 B.6:.85 B.85:.85', U: ['w3:1.1'], at: [[.2, .6, .85]], t: 's' }],
+  192524032: [440.5, -27.2, 8.6, '#cbc2ae', { g: 3.9, G: 'W.25:1.1 D.72:1.3#22282a', U: ['b2:1.1'], at: [[.25, .72]], t: 's', s: 1, a: [[0, .05, 0, 8.6, GRAN, 'ashlar'], [.95, 1, 0, 8.6, GRAN, 'ashlar']] }],
+  1277819981: [443.2, -37, 11.8, WARM, { g: 4.2, m: 'ashlar', G: 'D.08:1.4#23292b W.26:1.25 W.42:1.25 W.58:1.25 W.74:1.25 D.92:1.4#23292b', U: ['rbbbbr:1.15', '0'], at: [[.08, .26, .42, .58, .74, .92]], t: 's', y: [[.005, .995, 1, 1, GAL, .95]] }],
+  192524024: [445.6, -46.6, 10.6, STONE, { g: 3.6, m: 'ashlar', G: 'B.24:.95 D.74:1.15#22282a', U: ['r2:1', 'r2:1'], at: [[.25, .75], [.25, .75]], t: 's', f: '#3a3f3c', s: 1 }],
+  192524030: [446.4, -50.8, 9.7, WHITE, { g: 3.3, G: 'F.3:1.5#3a2e26 D.78:1.1#3a2e26', U: ['w2:.95', 'l2:.95'], at: [[.26, .76], [.26, .76]], t: 's' }],
+  192524027: [447.3, -55.6, 9.4, '#a7a294', { g: 3.1, m: 'rubble', G: 'D.2:1.1#2a2622 B.68:1.6', U: ['r2:1', 'r2:1'], at: [[.27, .74], [.27, .74]], t: 's', s: 1 }],
+  192524029: [448.3, -61.4, 9, '#dedcd5', { g: 3.1, G: 'D.28:1.1#2b2f2c D.74:1.2#2b2f2c', U: ['w2:1.05', 'r2:1.15'], at: [[.27, .74], [.27, .74]], t: 's' }],
+  192524039: [449.4, -68.8, 8.9, STONE, { g: 3.1, m: 'ashlar', G: 'D.16:1.1#2a2622 W.5:1.05 D.84:1.1#2a2622', U: ['w3:1', 'r3:1.05'], at: [[.16, .5, .84], [.16, .5, .84]], t: 's', s: 1 }],
 };
-export const planVirxeCerca = W => planTerrace(W, S);
+export function planVirxeCerca(W) { planTerrace(W, S); const b = W.buildings.find(b => b.id === 485422557); if (b) b.flush = () => true; }
 export function virxeCerca(B, K, W, c) {
   terrace(B, K, W, c, S); const R = random(548), fine = K.fine, IRON = lin(BLACK), DARK = lin('#26292b');
   const front = (id, go) => { const b = W.buildings.find(b => b.id === id); if (!b) return; const [{ e }] = rowsOf(b, S), y = Math.min(W.ground(...e[0]), W.ground(...e[1])), f = Frame.wall(B, ...e[0], ...e[1], y); go(f, f.length); };
@@ -69,4 +82,13 @@ export function virxeCerca(B, K, W, c) {
     f.mould('trim', CORNICE.map?.(([a, b]) => [a * .5, b * .5]) || [[0, 0], [.4, .3]], 0, L, top - .3, c, true, .3);
     f.box('paint', 13.75, 3.2, .31, 15.2, 3.75, .36, lin('#e6e4dc'), ''); text(K, f, 'COLEGIO', 13.9, 3.5, .14, { w: .37, r: .01, c: DARK }); text(K, f, 'FRANCISCO JAVIER', 13.84, 3.28, .085, { w: .37, r: .008, c: DARK });
   });
+  // Curved gable with a round window over the middle of the former canning works, string courses on its floors
+  front(485422557, (f, L) => { const top = 10.9, m = L / 2, q = 1.9, P = [[m - q, top - .3], [m + q, top - .3]]; for (let k = 0; k <= 20; k++) { const a = k / 20 * Math.PI; P.push([m + Math.cos(a) * q, top + .55 + Math.sin(a) * q]); } for (const [w, s] of [[.1, 1], [-.35, -1]]) { const Q = s > 0 ? P : [...P].reverse(); B.poly('ashlar', Q.map(([u, v]) => f.p(u, v, w)), Q, lin(WARM), f.n.map(x => x * s)); }
+    for (let k = 0; k < 20; k++) { const p = k / 20 * Math.PI, t = (k + 1) / 20 * Math.PI, e = a => [m + Math.cos(a) * (q + .05), top + .55 + Math.sin(a) * (q + .05), -.1], [a, b] = [e(p), e(t)]; K.rod(f, a, b, .13, 'trim', 6); K.rod(f, [a[0], a[1], .1], [b[0], b[1], .1], .1, 'trim', 6); } for (const r of [.66, 1.15]) for (let k = 0; k < 20; k++) { const p = k / 20 * 6.283, t = (k + 1) / 20 * 6.283; K.rod(f, [m + Math.cos(p) * r, top + .75 + Math.sin(p) * r, .12], [m + Math.cos(t) * r, top + .75 + Math.sin(t) * r, .12], r < 1 ? .07 : .04, 'trim', 6); } f.lathe('trim', [[.3, top + 2.4], [.34, top + 2.55], [.2, top + 2.65], [.14, top + 2.85], [.24, top + 3], [.12, top + 3.2], [0, top + 3.35]], m, 0, -.1, 8, c);
+    { const O = []; for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283; O.push([m + Math.cos(a) * .62, top + .75 + Math.sin(a) * .62]); } B.poly('pane', O.map(([u, v]) => f.p(u, v, .115)), O, [1, 1, 1, .4], f.n); } for (const v of [3.7, 7.3]) f.box('trim', 0, v, 0, L, v + .14, .08, c, 'b'); f.mould('trim', CORNICE.map(([a, b]) => [a * .45, b * .45]), 0, L, top - .4, c); });
+  // Rusticated strips and the sign of the hotel
+  front(1277647470, (f, L) => { for (const [a, b] of [[0, .065], [.39, .47], [.935, 1]]) for (let v = .1; v < 8.2; v += .36) f.box('ashlar', L * a, v, 0, L * b, v + .31, .07, lin(STONE), 'b'); board(f, L * .1, 4, .6, 2.3, '#4d4a44', g => [...'HOTEL'].forEach((q, i) => text(K, g, q, .2, 5.7 - i * .36, .27, { w: .012, r: .025, c: lin('#d9d7cf') }))); f.mould('trim', CORNICE.map(([a, b]) => [a * .6, b * .5]), 0, L, 8.15, c); });
+  front(192524029, (f, L) => board(f, L - .2, 3, .45, 1.7, '#22262a', g => [...'LIBRERIA'].forEach((q, i) => text(K, g, q, .17, 4.48 - i * .2, .14, { w: .012, r: .012, c: lin('#dfe1e0') }))));
+  front(192524039, (f, L) => { f.box('trim', .1, 5.8, 0, L - .1, 5.96, .75, c, 'b'); railing(f, .14, L - .14, 5.96, .02, .69); });
+  front(1277647468, (f, L) => { K.rod(f, [L * .34, 4.15, 0], [L * .34, 4.15, .95], .018, 'iron', 5, IRON); f.box('paint', L * .34 - .02, 3.25, .3, L * .34 + .02, 4.05, .95, DARK, ''); });
 }

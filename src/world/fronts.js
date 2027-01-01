@@ -122,9 +122,9 @@ export const FRONTS = {
   // Rúa de Belvís and Calzada de San Pedro, east side, from the 1997 elevation sheets, matched by order and width
   97262917: 'p w w 3', 97262967: 'p w w 3', 97262899: 'p w w 4', 97262930: 'p w w 2', 97262915: 'p w w 2', 97262926: 'p w w 2', 97262957: 'p w w 2', 97262938: 'p w w 3', 97262954: 'p w w 3', 97262918: 'p w w 3', 97262872: 'p g w 3', 97262901: 'p g w 3', 97262900: 'p w w 3', 97262923: 'p w w 2', 97262891: 'p w w 3', 97262951: 'p 0 w 3', 97262933: 'p 0 w 3', 97262966: 'p 0 w 2', 97262882: 'p w w 2', 97262889: 'p 0 w 2', 97262935: 'p 0 w 3', 97262928: 'p 0 w 3', 97262912: 'p 0 w 2', 97262932: 'p 0 w 2', 97262907: 'p b w 2', 97262894: 'p 0 w 3', 97262878: 'p 0 w 3', 97262962: 'p 0 w 4', 97262892: 'p w w 5', 1230666664: 'p g w 3', 1230666665: 'p g w 3', 1230666663: 'p g w 3', 98959460: 'p ww w 4', 98959490: 'p wg w 3', 98959500: 'p ww w 3', 98959476: 'p ww w 2', 98959391: 'p ww w 3', 98959394: 'p ww w 2', 98959370: 'p w w 2', 98959483: 'p ww w 4', 98959497: 'p wg w 5',
   // Rúa da Virxe da Cerca, east side, and Calexón da Tafona, from the 1997 elevation sheets, matched by order and width
-  192524039: 's bb w 3', 192524029: 'p ww w 2', 192524027: 'p dd w 2', 192524030: 'p ww w 3', 192524024: 'p bb w 2', 192524032: 'p b w 2', 192524033: 'p ww w 2', 1277819981: 's bg w 5', 1277647470: 's w w 3', 1277647468: 's bb w 3', 1277647472: 'p w w 2', 485422557: 's ww w 5', 485422559: 'p w w 2', 485422560: 'p dg w 2', 485422561: 'p wg w 2', 485422562: 'p w w 2', 485422563: 'p wg w 2', 485422564: 'p ww w 2', 
+  192524033: 'p ww w 2', 1277647472: 'p w w 2', 485422559: 'p w w 2', 485422560: 'p dg w 2', 485422561: 'p wg w 2', 485422562: 'p w w 2', 485422563: 'p wg w 2', 485422564: 'p ww w 2', 
   // Rúa da Virxe da Cerca, houses with shops in the same drawings
-  485422556: 'p ww w 4', 
+  
   // Calexón da Tafona, last house
   485422565: 'p wg w 3',
   // Rúa de San Roque, from the 1997 elevation sheets, matched by order and width

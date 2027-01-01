@@ -2,7 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 const lin = (h, a = .2) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; };
-const PAINT = ['#e2e3e3', '#dcdddd', '#e6e6e4', '#8d9196', '#a9adb0', '#2a2d31', '#1b1d20', '#24324d', '#1d2a58', '#7a1f1e', '#a01c20', '#55606a', '#6f7f88'];
+const PAINT = ['#e2e3e3', '#dcdddd', '#e6e6e4', '#8d9196', '#a9adb0', '#2a2d31', '#1b1d20', '#24324d', '#1d2a58', '#8a1c1f', '#55606a', '#6f7f88'];
 const BLACK = lin('#121314'), TRIM = lin('#1d1f21'), RIM = lin('#9a9fa3');
 // Outline seen from the side: [position along the car (front positive), height]; then half width, belt height, pane limits [rear window, pillars, windscreen], wheels
 const KINDS = {

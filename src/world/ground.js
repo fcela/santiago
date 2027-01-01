@@ -27,6 +27,7 @@ import { pargaSurface } from './fondevila.js';
 import { muinaSurface } from './muinacorners.js';
 import { stripSurface } from './muinastrip.js';
 import { vesadaSurface } from './vesada.js';
+import { parkSurface } from './parquelazaro.js';
 import { gardenSurface } from './lazarogarden.js';
 export const TILE = 120; const NEAR = 2, SIZE = 1024;
 const OLD = [[-250, -20], [-70, -300], [60, -420], [250, -330], [330, -260], [440, -165], [455, -60], [420, 60], [360, 210], [270, 300], [120, 380], [-40, 380], [-110, 250], [-170, 120]]; // the old town, paved from wall to wall
@@ -85,6 +86,7 @@ export class Ground {
     for (const r of W.roads) if (r.n === 'Rúa dos Basquiños') line(r.p, 21, 'paver'); else if (r.n === 'Rúa do Espírito Santo') line(r.p, 26, 'slab'); // pavement up to the housefronts in the photographs
     for (const r of W.roads) if (WALLS.test(r.n)) line(r.p, 13, 'slab');
     for (const r of [...W.roads].sort((a, b) => order(a) - order(b))) {
+      if (r.s === 'grass') continue; // trodden lines on lawns do not show in the aerial photograph
       const old = mid(r); if (r.n === 'Rúa do Pombal') { pavePombal(r, line); continue; } if (r.n === 'Rúa de San Pedro' || r.n === 'Rúa dos Concheiros') { line(r.p, r.n[7] === 'S' ? 20 : 21, 'slab'); if (r.n[7] === 'S') line(r.p, 5.7, 'concrete'); /* smooth channel stone on both sides of the setts */ line(r.p, r.n[7] === 'S' ? 4.6 : 6, r.n[7] === 'S' ? 'sett' : 'paver'); continue; }
       line(r.p, r.w, old && !CAR.test(r.k) ? surf(r.s, 'slab') === 'sett' ? 'sett' : 'slab' : surf(r.s, /path|track/.test(r.k) ? 'gravel' : /footway|pedestrian|steps/.test(r.k) ? 'paver' : 'asphalt'));
     }
@@ -92,7 +94,7 @@ export class Ground {
     for (const p of GARDENS) fill([p.flat()], 'grass');
     // Rúa do Medio above Travesa de San Pedro: setts also under the parked cars on the north side, up to the houses, with a flush strip of granite between them and the roadway
     for (const r of W.roads) if (r.n === 'Rúa do Medio' && Math.max(...r.p.filter((_, i) => i % 2 === 0)) > 700) { const P = []; for (let i = 0; i < r.p.length; i += 2) if (r.p[i] < 745) P.push([r.p[i], r.p[i + 1]]); const north = d => P.flatMap(([x, z], i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [x + (b[1] - a[1]) / L * d, z - (b[0] - a[0]) / L * d]; }), s = north(1)[1] < P[0][1] ? 1 : -1; line(north(s * 4.3), 4.6, 'sett'); line(north(s * 1.95), .95, 'slab'); }
-    concheirosSurface(line, fill); viguriSurface(line, fill); pavillonSurface(W, line, fill); valinoSurface(line, fill); lazaroSurface(line, fill); fontesSurface(line, fill); bonavalSurface(line, fill); caminoSurface(fill); rodasSurface(fill); pargaSurface(fill); gardenSurface(line, fill); stripSurface(line, fill); vesadaSurface(line, fill); muinaSurface(line, fill);
+    concheirosSurface(line, fill); viguriSurface(line, fill); pavillonSurface(W, line, fill); valinoSurface(line, fill); lazaroSurface(line, fill); fontesSurface(line, fill); bonavalSurface(line, fill); caminoSurface(fill); rodasSurface(fill); pargaSurface(fill); gardenSurface(line, fill); stripSurface(line, fill); vesadaSurface(line, fill); parkSurface(line, fill); muinaSurface(line, fill);
     fill([sanPedroSquare], 'sett'); fill([belvisCobbles], 'sett'); fill([trompasRoad], 'concrete'); fill([trompasPavement], 'slab'); fill([ensinanzaCorner], 'slab'); line(arzuaPavement, 4.4, 'slab'); line([502, -606, 505, -619, 507.5, -624, 516, -626], 4, 'slab'); line(arzuaRoad, 5.7, 'concrete'); for (const [p, w] of lugoGrass) line(p, w, 'grass');
     for (const p of [[-34, 13, 26, 5], [-12, -40, -5, 66], [8, -42, 16, 62], [-36, -30, 28, -38], [-30, 60, 30, 54]]) line(p, 2.6, 'slab'); // granite strips across the square
     return jobs;

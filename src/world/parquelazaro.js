@@ -1,0 +1,52 @@
+// Park, car park and roundabout at the east end of the avenue of San Lázaro. Trees, hedges, lamps, benches and parking bays are placed by the aerial photograph of the Instituto Geográfico Nacional (PNOA, CC BY 4.0 scne.es);
+// their looks, the stele, the planted island, the east wing of the Museo Pedagóxico and the billboard follow street pictures of August to October 2026 on Mapillary. Tree heights are estimated from the width of the crowns.
+import * as THREE from 'three/webgpu';
+import { Frame } from '../engine/geometry.js';
+import { car } from './cars.js';
+import { evergreen } from './dressing.js';
+import { random } from './houses.js';
+import { palm } from './lazarogarden.js';
+import { text } from './lettering.js';
+const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; };
+// Positions read from the picture, in its pixels: 8.636 to the metre from x 2620, z -760
+const at = (u, v) => [+(2620 + u / 8.636).toFixed(1), +(-760 + v / 8.636).toFixed(1)], list = (s, h, k = 0) => s.split(' ').map(q => { const [u, v, g] = q.split(',').map(Number); return [...at(u, v), g || h, k]; });
+const TREES = [...list('632,793,8 803,788,8 886,790,7 965,790,10 1050,785,10 1130,785,7 1210,783,9 1292,783,8 1378,772,7 1483,738,6 1530,695,6 1560,645,5', 8),
+  ...list('668,720,6 712,703,6 790,706,5 812,662,7 890,702,7 680,622,6 640,605,4 1022,682,7 1105,667,8 1195,668,7 1285,672,7 1388,660,8 1455,645,8 1513,605,7 1458,580,6 1540,545,8 1400,560,7 1318,598,7 1200,610,8 1385,498,5 1420,508,6 1452,530,4 810,497,9 877,443,8 825,392,7 773,338,6 1530,455,10 1460,445,9 1505,375,8 1437,385,9 1398,350,5 1570,303,8 1522,268,8 1585,225,8 1262,236,6 1240,290,5 1173,253,6 1135,240,5 1095,227,5 1057,203,4 1015,235,7 1020,190,5 945,195,7 980,170,4 905,135,4 945,152,4 805,243,3.5 820,265,3.5 832,307,4 1445,160,8 1545,160,8 1383,152,5 1318,130,5 1208,78,7', 6),
+  ...list('668,332,7 637,415,6 600,495,7', 7), ...list('402,160,11 495,210,13 303,350,10 270,400,11 465,130,8 357,397,3 380,420,3', 9),
+  ...list('630,25 602,75 583,130 555,190 533,240 507,300 485,353 460,415 440,462 410,527 390,580 705,118 678,175 655,235 630,283 607,340 585,395 557,455 535,507 508,565 482,622', 4.6),
+  ...list('447,990 480,1070 560,1070 600,990,11 742,995 865,985 1005,995,11 1110,975 1187,990,11 1360,1000,11 1440,1020 1555,1000,12 1450,1070 855,1075,6 890,1105,6 62,1030,7 42,890,8 1632,1105,6', 10)];
+const HEDGES = [[1000, 732, 1135, 733, 1.7], [1150, 731, 1238, 729, 1.7], [1280, 727, 1325, 726, 1.4], [1392, 717, 1448, 706, 1.6]], ISLE = at(342, 867), STELE = at(935, 838), BOARD = at(285, 636), WING = [[2627.3, -686.2], [2634.4, -717.8]];
+const ROWS = [[[2665.7, -686], [2694, -753], 1], [[2678.4, -687], [2702.8, -741], -1]], LOT = [[2635.4, -696.9], [2633.9, -694], [2633.5, -691.3], [2633, -688.7], [2632, -686], [2637, -702], [2638.2, -707.5]], LANE = [[2640.8, -684, .5], [2637.7, -679, 1.1], [2635.6, -674, .9], [2643.3, -698, .2]];
+const inPark = ([x, z]) => x > 2677 && x < 2806 && z < -670 && z > -742, STEEL = lin('#8f9799'), lamps = [], benches = [];
+export function parkSurface(line, fill) {
+  fill([[2660.5, -690.5, 2690, -760, 2698.8, -760, 2669.8, -687.5]], 'paver'); fill([[2674.2, -687, 2704.3, -757, 2707, -745, 2703.3, -742.5, 2678.3, -681]], 'paver'); line([2665.5, -673, 2660, -684], 5, 'paver'); fill([[2735, -662, 2738.5, -662, 2738.7, -672, 2735, -672]], 'paver');
+}
+export function planPark(W) {
+  W.trees = W.trees.filter(([x, z]) => !(x > 2640 && x < 2806 && z < -632 && z > -762 || x > 2622 && x <= 2640 && z > -700 && z < -636)); W.trees.push(...TREES);
+  lamps.push(...W.city.lamp.filter(inPark)); benches.push(...W.city.bench.filter(inPark)); W.city.lamp = W.city.lamp.filter(p => !inPark(p) && Math.hypot(p[0] - ISLE[0], p[1] - ISLE[1]) > 2); W.city.bench = W.city.bench.filter(p => !inPark(p));
+  W.barriers = W.barriers.filter(b => !(b.k === 'wall' && Math.hypot(b.p[0] - 2665, b.p[1] + 661) < 2)); for (const [u, v, s, t, tall] of HEDGES) W.barriers.push({ k: 'hedge', tall, d: .8, c: '#3d5a28', p: [...at(u, v), ...at(s, t)] }); W.barriers.push({ k: 'hedge', tall: 2.4, d: .8, c: '#2f461f', p: [2619.5, -673.2, 2625.6, -674.6] });
+  for (const p of [...lamps, STELE, BOARD]) W.disc(p[0], p[1], .5); for (const [x, z] of benches) W.disc(x, z, .7);
+}
+export function parkLazaro(B, K, W, c) {
+  const R = random(2640), put = (x, z, a = 0) => Frame.wall(B, x, z, x + Math.cos(a), z - Math.sin(a), W.ground(x, z));
+  for (const [x, z] of lamps) { const f = put(x, z); f.lathe('metal', [[.11, 0], [.11, .7], [.06, .75], [.055, 3.9], [.03, 4]], 0, 0, 0, 10, STEEL); f.lathe('paint', [[.13, 3.85], [.14, 4.12]], 0, 0, 0, 12, lin('#e5e2d2')); f.lathe('metal', [[.46, 4.14], [.44, 4.2], [.1, 4.27], [0, 4.28]], 0, 0, 0, 16, STEEL); f.lathe('metal', [[0, 4.13], [.46, 4.14]], 0, 0, 0, 16, STEEL); }
+  for (const [x, z, a] of benches) { const f = put(x, z, a); for (let i = 0; i < 5; i++) f.box('wood', -1.45, .4, -.3 + i * .122, 1.45, .46, -.2 + i * .122, lin('#5f5347'), ''); for (const u of [-1.1, 1.1]) f.box('trim', u - .12, 0, -.24, u + .12, .4, .24, c, ''); }
+  { // Stele of dark metal, leaning a little, on a granite block
+    const f = put(...STELE, .2); f.box('rubble', -.85, -.3, -.6, .85, .85, .6, c, ''); const P = (u, v, w) => f.p(u + v * .035, .85 + v, w), D = lin('#4b5054'), q = [[-.3, -.14], [.3, -.14], [.22, .14], [-.22, .14]]; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; B.quad('paint', P(b[0], 0, b[1]), P(a[0], 0, a[1]), P(a[0] * .9, 6.3 + (a[0] > 0 ? .35 : 0), a[1]), P(b[0] * .9, 6.3 + (b[0] > 0 ? .35 : 0), b[1]), 0, 0, .6, 6.5, D); } }
+  { // Island: shrubs and grey cushions among flat stones, mast with four lamps, blue roundabout signs at the rim
+    const [x, z] = ISLE; for (let i = 0; i < 46; i++) { const a = i * 2.4, d = Math.sqrt((i + .5) / 46) * 5.6, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, r = .5 + R() * .55; if (d < .8) continue; evergreen(B, X, W.ground(X, Z) - .1, Z, r, r * (1 + R() * .5), lin(['#8f9a8c', '#a7ada0', '#4e6b2e', '#6d7f35', '#8a7a3c', '#3f5d2c', '#9aa294'][R() * 7 | 0], .3)); }
+    for (let i = 0; i < 26; i++) { const a = i / 26 * 6.28 + R() * .1, d = 6 + R() * .5, f = put(x + Math.cos(a) * d, z + Math.sin(a) * d, -a + Math.PI / 2 + R() * .4); f.box('rubble', -.45 - R() * .3, -.1, -.25, .45 + R() * .3, .18 + R() * .2, .25, lin('#a3977f'), ''); }
+    const f = put(x, z); f.lathe('metal', [[.13, 0], [.12, 1], [.06, 10.6]], 0, 0, 0, 10, STEEL); for (let i = 0; i < 4; i++) { const g = f.turn(i * Math.PI / 2 + .4); K.rod(g, [0, 10.3, 0], [0, 10.55, .9], .03, 'metal', 6, STEEL); g.lathe('paint', [[.1, 10.5], [.32, 10.5], [.3, 10.62], [.08, 10.7], [0, 10.7]], 0, 0, .95, 12, lin('#34383a')); }
+    for (const a of [1.6, 3.6, 5.4]) { const X = x + Math.cos(a) * 7.1, Z = z + Math.sin(a) * 7.1, g = put(X, Z, Math.atan2(Math.cos(a), Math.sin(a)) * 1); g.lathe('metal', [[.03, 0], [.03, 2.6]], 0, 0, 0, 7, STEEL); const s = new Frame(B, g.o, [-Math.sin(a), 0, Math.cos(a)].map(v => -v), [Math.cos(a), 0, Math.sin(a)]), disc = (r, w, k) => B.poly('paint', Array.from({ length: 24 }, (_, i) => s.p(Math.cos(i * Math.PI / 12) * r, 2.3 + Math.sin(i * Math.PI / 12) * r, w)), Array.from({ length: 24 }, () => [0, 0]), lin(k), s.n); disc(.32, .04, '#dfe3e6'); disc(.3, .045, '#1d4f9e'); for (let i = 0; i < 3; i++) { const t = i * 2.1, p = k => [Math.cos(t + k) * .17, 2.3 + Math.sin(t + k) * .17, .055]; for (let k = 0; k < 4; k++) K.rod(s, p(k * .32), p(k * .32 + .32), .022, 'paint', 4, lin('#e6e9ec')); } } }
+  { // Billboard on two posts, towards the roundabout
+    const f = put(...BOARD, .35), N = lin('#1f2355'), T = lin('#232a6a'); for (const u of [-.9, .9]) f.box('iron', u - .08, 0, -.08, u + .08, 2.6, .08, lin('#3b3f42'), ''); f.box('paint', -2.6, 2, -.06, 2.6, 5.4, .06, lin('#d9dbdc'), ''); f.box('paint', -2.6, 2, .06, 2.6, 2.7, .07, N, ''); f.box('paint', -2.6, 5.15, .06, 2.6, 5.4, .07, N, ''); f.box('paint', .5, 2.8, .06, 2.5, 5.05, .07, lin('#8b8f84'), ''); text(K, f, 'A MUIÑA', -2.3, 3.75, .36, { c: T, r: .03, w: .08 }); for (const v of [3.4, 3.2, 3]) f.box('paint', -2.3, v, .06, -.3, v + .05, .07, T, ''); }
+  { // East wing of the museum: two storeys of weathering steel with narrow upright windows over a granite ground floor; square windows in the grey part at the south end
+    const f = Frame.wall(B, ...WING[0], ...WING[1], Math.min(W.ground(2630, -687), W.ground(2636, -717))), g = f.n[0] > 0 ? f : Frame.wall(B, ...WING[1], ...WING[0], f.o[1]), L = g.length, b = W.buildings.find(b => b.id === 354872461), H = b.y + b.h - g.o[1], south = g === f, U = u => south ? u : L - u, span = (m, u0, u1, v0, v1, w0, w1, k) => g.box(m, Math.min(U(u0), U(u1)), v0, w0, Math.max(U(u0), U(u1)), v1, w1, lin(k), '');
+    span('slabs', 0, L, -1, H, .0, .05, '#8b8a85'); span('plaster', 4.6, L, 3.7, H - .5, .05, .45, '#5f3a30'); for (let u = 4.6; u < L; u += 1.25) span('iron', u, u + .02, 3.7, H - .5, .45, .46, '#4a2d26'); span('metal', 4.4, L, H - .5, H, .05, .55, '#9aa0a2');
+    for (const v of [1.3, 4.4, 7.4]) { span('pane', 1.2, 3.2, v, v + 1.5, .05, .065, '#ffffff'); span('paint', 1.25, 3.15, v + .05, v + 1.45, .065, .07, '#b9bdb8'); } for (const u of [7.2, 10.6, 13.5, 16, 19.2, 21.6, 24.5, 28]) { span('pane', u, u + 1.5, 1.2, 2.5, .05, .065, '#ffffff'); span('iron', u - .05, u + 1.55, 2.5, 2.56, .05, .1, '#3a3d3f'); }
+    for (const [v, P] of [[7.3, [7.4, 11.6, 13.4, 16.2, 20.3, 25.2, 28.3]], [4.3, [7.4, 9.2, 13.4, 14.8, 16.2, 18.7, 21.6, 25.2, 26.5]]]) for (const u of P) { span('pane', u, u + .55, v, v + 1.9, .45, .465, '#ffffff'); span('paint', u + .05, u + .5, v + .05, v + 1.85, .465, .47, '#c9cdc8'); } }
+  const pal = [[2621.4, -675.6, 9], [2624.1, -680.6, 8.4]]; for (const [x, z, h] of pal) palm(B, K, W, x, z, h, 1.9);
+  // Parking bays at right angles to the street, between the young trees; places by the lane beside the museum
+  for (const [p, q, s] of ROWS) { const L = Math.hypot(q[0] - p[0], q[1] - p[1]), d = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], a = Math.atan2(d[1] * -s, d[0] * s); for (let u = 2; u < L; u += 2.75) { const x = p[0] + d[0] * u, z = p[1] + d[1] * u; if (TREES.some(t => Math.hypot(t[0] - x, t[1] - z) < 1.5) || R() < .22 || W.onRoute(x, z).d < 3.5) continue; car(B, x, z, a + (R() < .5 ? Math.PI : 0) + (R() - .5) * .05, R, W); } }
+  for (const [x, z] of LOT) if (W.onRoute(x, z).d > 3) car(B, x, z, 1.37 + (R() < .5 ? Math.PI : 0), R, W); for (const [x, z, a] of LANE) if (W.onRoute(x, z).d > 3) car(B, x, z, Math.PI - a, R, W);
+}

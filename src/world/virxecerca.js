@@ -1,12 +1,14 @@
-// Rúa da Virxe da Cerca, east side between Rúa das Trompas and the Casa das Pías: eleven houses from street pictures of 2019 to 2026 on Mapillary, among them the hotel with
-// its flower balcony, the tall front with glazed bays and the white bar under a gallery. Format of the tables in terrace.js.
+// Rúa da Virxe da Cerca, east side between Rúa das Trompas and the Casa das Pías: seventeen houses from street pictures of 2019 to 2026 on Mapillary, among them the hotel with
+// its flower balcony, the tall front with glazed bays, the white bar under a gallery and the former school with two oriels. Format of the tables in terrace.js.
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { twig } from './dressing.js';
-import { railing, random } from './houses.js';
+import { railing, random, sash, surround, wall } from './houses.js';
+import { CORNICE } from './baroque.js';
+import { H } from './chapels.js';
 import { text } from './lettering.js';
 import { planTerrace, rowsOf, terrace } from './terrace.js';
-const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, STONE = '#8a7d68', WARM = '#9a8c74', WHITE = '#d9d7cf', GAL = '#e2e3df', BLACK = '#1f2122', GRAN = '#9a8f7c';
+const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, STONE = '#8a7d68', WARM = '#9a8c74', WHITE = '#d9d7cf', GAL = '#e2e3df', BLACK = '#1f2122', GRAN = '#9a8f7c', OCHRE = '#a8926e';
 const S = {
   485422545: [376.6, 157.9, 8.7, WHITE, { g: 3.3, G: 'd.18:1.2#3a3a26 d.58:1.1#23282a d.86:1.1#23282a', U: ['lrr:1.05', '0'], at: [[.18, .58, .84]], t: 's', p: [.75, '#857b6b'], a: [[0, 1, 3.2, 3.35, GRAN, 'ashlar']], y: [[.01, .99, 1, 1, GAL, .8]], s: 1 }],
   485422546: [379.2, 147.5, 12.4, STONE, { g: 3.4, m: 'ashlar', G: 'D.15:1.3#5a2a22 L.52:1.25 L.84:1.25', U: ['l3:1.05', '0', '0'], at: [[.15, .52, .84]], t: 's', y: [[0, 1, 1, 2, GAL, .8]], s: 1 }],
@@ -16,9 +18,15 @@ const S = {
   485422550: [387.6, 113.8, 9.3, WHITE, { g: 3.1, G: 'B.2:1.05#22272a B.5:1.05#22272a d.8:1.1#1c2022', U: ['l3:1.05', '0'], at: [[.2, .5, .8]], t: 's', f: '#4a4a44', p: [.55, '#8b8172'], y: [[.01, .99, 1, 1, GAL, .85]], s: 1 }],
   202354172: [389.8, 105.4, 12.2, WARM, { g: 3.5, m: 'fine', G: 'd.14:1.3#1b1f20 W.5:1.15 D.88:1#3c463f', U: ['b1:1.1', 'b1:1.1', 'b1:1.1'], at: [[.5], [.5], [.5]], t: 's', y: [[.02, .34, 0, 2, GAL, .7], [.66, .98, 0, 2, GAL, .7]] }],
   204417117: [392.1, 96.9, 9.2, WHITE, { g: 3.1, G: 'O.17:1.25#1b2a26 W.52:1.4#1f2f2a D.88:1.1#1d3a32', U: ['r3:1.15', '0'], at: [[.18, .5, .83]], t: 's', p: [.5, '#8b8172'], y: [[.01, .99, 1, 1, GAL, .85]], s: 1 }],
-  485422551: [393.9, 89.8, 8.8, '#8d8f8d', { g: 3.1, m: 'rubble', G: 'D.24:1.15#33302a B.68:2', U: ['w3:.95', 'r3:1'], at: [[.2, .48, .8], [.2, .5, .8]], t: 's', s: 1 }],
-  485422552: [396.2, 83, 11.5, WARM, { g: 3.3, m: 'ashlar', G: 'd.24:1.2#1c2226 R.68:2.9#a9acac', U: ['b2:1.05', 'b2:1.05', 'b2:1.05'], at: [[.27, .73], [.27, .73], [.27, .73]], t: 's', k: [[0, .1, '#cfccc2'], [.38, .46, '#cfccc2']] }],
+  485422551: [393.9, 89.8, 8.8, '#8d8f8d', { g: 3.1, m: 'rubble', G: 'D.24:1.15#33302a B.68:2', U: ['w3:.95', 'r3:1'], at: [[.2, .48, .8], [.2, .5, .8]], t: 's', s: 1, a: [[0, .125, 5.9, 8.8, OCHRE], [.275, .425, 5.9, 8.8, OCHRE], [.575, .725, 5.9, 8.8, OCHRE], [.875, 1, 5.9, 8.8, OCHRE]] }],
+  485422552: [396.2, 83, 11.5, '#bdb3a0', { g: 3.3, G: 'd.18:1.15#1c2226 R.66:2.9#8f9494', U: ['wrr:1.05', 'wrr:1.05', 'wrr:1.05'], at: [[.17, .52, .84], [.17, .52, .84], [.17, .52, .84]], t: 's', k: [[0, 1, GRAN, 0, GRAN, 'ashlar']], a: [[0, 1, 3.3, 3.5, GRAN, 'ashlar']] }],
   204417116: [399.2, 75.9, 9.7, STONE, { g: 3.3, m: 'ashlar', G: 'd.2:1.3#e2e2de d.55:1.3#e2e2de L.87:1', U: ['l3:1.05', '0'], at: [[.2, .53, .85]], t: 's', y: [[.01, .99, 1, 1, GAL, .8]] }],
+  485422570: [404.3, 63.9, 9.5, WARM, { g: 4.6, m: 'ashlar', G: '', U: [], t: 's' }],
+  1277819984: [411.3, 46.8, 10.6, WARM, { g: 3.4, m: 'ashlar', G: 'D.07:1.1#20262a O.24:1.35#1c2022 D.42:1.1#20262a D.6:1.1#1c352b L.86:1.15', U: ['rrrrr:1.05', '0'], at: [[.08, .25, .42, .62, .87]], t: 's', y: [[.005, .495, 1, 1, GAL, .7], [.505, .995, 1, 1, GAL, .95]], s: 1 }],
+  485422553: [414.8, 38.1, 10.4, '#dfded8', { g: 3.3, G: 'd.18:1.05#24443a d.5:1.05#24443a d.82:1.05#24443a', U: ['l3:1', '0'], at: [[.18, .5, .82]], t: '#eceae4', y: [[.01, .99, 1, 1, GAL, .8]] }],
+  485422554: [417, 32.7, 12.3, '#c9c1b0', { g: 3.7, m: 'fine', G: 'D.2:1.2#1d2022 W.68:1.7', U: ['b1:1.15', '0'], at: [[.74]], t: 's', y: [[.02, .48, 0, 0, GAL, .75], [0, 1, 1, 1, GAL, .8]] }],
+  1277819983: [419.3, 27.5, 9.6, STONE, { g: 3.3, m: 'ashlar', G: 'D.2:1.1#2a2622 O.62:2#1d1f20', U: ['b2:1.05', '0'], at: [[.25, .75]], t: 's', y: [[.01, .99, 1, 1, GAL, .7]], w: [[.3, .97, 2.7, '#b8b2a2', 1.1]] }],
+  485422555: [422.2, 20.8, 12.1, '#cdbd98', { g: 3.3, G: 'D.14:1.1#2a2622 W.38:1.1 D.62:1.1#2a2622 W.86:1.1', U: ['w4:1.05', '0', '0'], at: [[.14, .38, .62, .86]], t: 's', y: [[.01, .99, 1, 2, GAL, .8]], s: 1 }],
 };
 export const planVirxeCerca = W => planTerrace(W, S);
 export function virxeCerca(B, K, W, c) {
@@ -39,4 +47,26 @@ export function virxeCerca(B, K, W, c) {
   // One balcony runs along the whole upper floor of the rubble house
   front(485422551, (f, L) => { f.box('trim', .1, 5.75, 0, L - .1, 5.9, .8, c, 'b'); railing(f, .12, L - .12, 5.9, .02, .74); });
   front(204417116, (f, L) => { f.box('paint', L * .375 - .3, 1.15, .01, L * .375 + .3, 2.35, .05, DARK, ''); f.box('paint', L * .735 - .22, 1.2, .01, L * .735 + .22, 1.7, .03, lin('#2f7fae'), ''); text(K, f, 'P', L * .735 - .09, 1.33, .26, { w: .035, r: .02, c: lin('#eeeeea') }); });
+  front(485422552, (f, L) => { for (const v of [3.55, 6.25, 8.95]) { f.box('trim', L * .35, v - .16, 0, L - .05, v, .75, c, 'b'); railing(f, L * .35 + .04, L - .09, v, .02, .69); } });
+  front(1277819984, (f, L) => { f.box('trim', .15, 3.3, 0, L * .49, 3.46, .7, c, 'b'); railing(f, .2, L * .485, 3.46, .02, .64); for (const u of [.62, .87]) { f.box('trim', L * u - 1.3, 3.3, 0, L * u + 1.3, 3.46, .7, c, 'b'); railing(f, L * u - 1.25, L * u + 1.25, 3.46, .02, .64, 1, lin('#dcdcd8')); } f.box('paint', L * .735 - .25, 1.5, .01, L * .735 + .25, 2.3, .04, lin('#8fb33a'), ''); });
+  // Iron gate of the passage beside the school
+  { const f = Frame.wall(B, 407.9, 55.5, 408.8, 53.1, W.ground(408.2, 54.3)), L = f.length, G = lin('#1f3d33'); f.box('paint', .1, .05, -.3, L - .1, 2, -.26, G, ''); for (let u = .15; u < L - .1; u += .16) f.box('iron', u, 2, -.29, u + .025, 2.5 + Math.sin(Math.PI * u / L) * .8, -.27, G, ''); f.box('iron', .1, 2.45, -.3, L - .1, 2.5, -.26, G, ''); f.box('ashlar', -.1, 0, -.35, .12, 3, 0, c, ''); f.box('ashlar', L - .12, 0, -.35, L + .1, 3, 0, c, ''); W.disc(408.35, 54.3, 1); }
+  // Former school: arched doors under two oriels, barred windows with moulded frames, and a long balcony with three windows under curved pediments
+  front(485422570, (f, L) => {
+    const y = 4.75, top = 9.5, g = [0, L].map(u => { const p = f.p(u, 0, .5); return W.ground(p[0], p[2]) - f.o[1]; }), at = u => g[0] + (g[1] - g[0]) * u / L, O = [L * .1, L * .9], X = [.3, .5, .7].map(k => L * k), pane = [1, 1, 1, .5];
+    const arch = O.map(u => H(u, at(u) + .1, 1.7, 3.3, .85)), low = X.map(u => H(u, 1.35, 1.15, 2.3)), tall = X.map(u => H(u, y + .1, 1.2, 2.75));
+    wall(f.shift(0, 0, .3), 'ashlar', 0, L, -1, top, [...arch, ...low, ...tall], lin(WARM), { depth: .24 }); f.box('trim', 0, -.6, .3, L, 1, .4, c, 'b'); for (const h of arch) f.box('paint', h.u - .02, -.6, .29, h.u + h.w + .02, 1.02, .31, lin('#1b2a26'), '');
+    for (const h of arch) { f.box('paint', h.u, h.v, .03, h.u + h.w, h.v + 2.35, .09, lin('#1b2a26'), ''); f.box('paint', h.u + h.w / 2 - .02, h.v, .09, h.u + h.w / 2 + .02, h.v + 2.35, .12, lin('#101816'), ''); f.rect('pane', h.u, h.v + 2.35, h.u + h.w, h.v + h.h, .04, pane); const m = h.u + h.w / 2, s = h.v + h.h - .85; for (let k = 0; k < 14; k++) { const p = Math.PI * k / 14, q = Math.PI * (k + 1) / 14; for (const r of [.97, 1.13]) K.rod(f, [m - Math.cos(p) * r, s + Math.sin(p) * r, .33], [m - Math.cos(q) * r, s + Math.sin(q) * r, .33], .055, 'trim', 6); K.rod(f, [m, s - .05, .1], [m - Math.cos(p) * .8, s + Math.sin(p) * .8, .1], .012, 'iron', 3, IRON); } for (const a of [-1, 1]) f.box('trim', m + a * 1.05 - .13, h.v, .3, m + a * 1.05 + .13, s, .38, c, ''); }
+    for (const h of low) { const F = f.shift(0, 0, .3); f.rect('pane', h.u, h.v, h.u + h.w, h.v + h.h, .04, pane); surround(F, h, c, .22, .07); f.box('trim', h.u - .3, h.v + h.h + .22, .3, h.u + h.w + .3, h.v + h.h + .34, .46, c, ''); for (let u = h.u + .06; u < h.u + h.w; u += .14) K.rod(f, [u, h.v, .2], [u, h.v + h.h, .2], .011, 'iron', 4, IRON); for (let v = h.v + .2; v < h.v + h.h; v += .38) for (let u = h.u + .2; u < h.u + h.w; u += .26) for (let k = 0; k < (fine ? 8 : 0); k++) { const p = k / 8 * 6.283, q = (k + 1) / 8 * 6.283; K.rod(f, [u + Math.cos(p) * .11, v + Math.sin(p) * .11, .2], [u + Math.cos(q) * .11, v + Math.sin(q) * .11, .2], .009, 'iron', 3, IRON); } f.box('iron', h.u, h.v + 1.1, .18, h.u + h.w, h.v + 1.14, .22, IRON, ''); }
+    for (const h of tall) { const F = f.shift(0, 0, .3); sash(F, h, lin('#e6e6e1'), R, { rows: 4 }); surround(F, h, c, .2, .07); const m = h.u + h.w / 2; for (const a of [-1, 1]) K.volute?.(F, m + a * .78, h.v + h.h + .12, .06, .12, .1, .1, 1); for (let k = 0; k < 12; k++) { const p = .5 + 2.14 * k / 12, q = .5 + 2.14 * (k + 1) / 12, r = 1; K.rod(f, [m - Math.cos(p) * r, h.v + h.h + Math.sin(p) * r * .8 - .1, .38], [m - Math.cos(q) * r, h.v + h.h + Math.sin(q) * r * .8 - .1, .38], .075, 'trim', 6); } f.box('trim', m - .16, h.v + h.h + .2, .3, m + .16, h.v + h.h + .62, .44, c, ''); }
+    f.box('trim', 0, y - .32, .3, L, y - .1, .42, c, 'b'); { const a = L * .19, b = L * .81; f.box('trim', a, y - .16, .3, b, y + .02, 1.1, c, 'b'); f.box('trim', a + .1, y - .34, .3, b - .1, y - .16, .9, c, 'b'); railing(f, a + .05, b - .05, y + .02, .32, 1.03); if (fine) for (let u = a + .3; u < b - .2; u += .46) for (let k = 0; k < 10; k++) { const p = k / 10 * 6.283, q = (k + 1) / 10 * 6.283; K.rod(f, [u + Math.cos(p) * .17, y + .52 + Math.sin(p) * .17, 1.04], [u + Math.cos(q) * .17, y + .52 + Math.sin(q) * .17, 1.04], .01, 'iron', 3, IRON); } }
+    // Oriels: three sides of an octagon on a moulded foot, a stone balustrade below the windows
+    for (const m of O) { const P = [[-1.35, .3], [-.8, 1.1], [.8, 1.1], [1.35, .3]].map(([u, w]) => [m + u, w]), ring = (k, v0, v1, mat = 'trim') => { const Q = P.map(([u, w]) => [m + (u - m) * k, .3 + (w - .3) * k]); for (let i = 1; i < 4; i++) { const a = f.p(Q[i - 1][0], 0, Q[i - 1][1]), b = f.p(Q[i][0], 0, Q[i][1]), g = Frame.wall(B, a[0], a[2], b[0], b[2], f.o[1]); g.rect(mat, 0, v0, g.length, v1, 0, c); } for (const [v, n] of [[v1, 1], [v0, -1]]) { const A = Q.map(([u, w]) => f.p(u, v, w)); if (n < 0) A.reverse(); B.poly(mat, n > 0 ? A : A, Q.map(q => q), c, [0, n, 0]); } };
+      for (const [k, a, b] of [[.35, 4.05, 4.2], [.55, 4.2, 4.38], [.75, 4.38, 4.56], [.95, 4.56, 4.75], [1.08, 4.75, 4.9], [1, 4.9, 5.05], [1.06, 5.72, 5.86], [1, 8.3, 8.65], [1.08, 8.65, 8.82], [1.18, 8.82, 9]]) ring(k, a, b);
+      for (let i = 1; i < 4; i++) { const a = f.p(P[i - 1][0], 0, P[i - 1][1]), b = f.p(P[i][0], 0, P[i][1]), g = Frame.wall(B, a[0], a[2], b[0], b[2], f.o[1]), l = g.length, h = H(l / 2, 5.95, l - .44, 2.2); g.box('trim', .1, 5.05, -.2, l - .1, 5.72, -.14, c, ''); const n = Math.max(2, Math.round(l / .24)); for (let k = 0; k < n; k++) g.lathe('trim', [[.07, 5.05], [.05, 5.12], [.085, 5.3], [.05, 5.5], [.07, 5.72]], l * (k + .5) / n, 0, -.06, fine ? 8 : 5, c); wall(g, 'ashlar', 0, l, 5.86, 8.3, [h], lin(WARM), { depth: .2 }); sash(g, h, lin('#e6e6e1'), R, { rows: 4 }); }
+      // Curved gable over each oriel
+      for (let k = 0; k < 12; k++) { const p = .35 + 2.44 * k / 12, q = .35 + 2.44 * (k + 1) / 12; K.rod(f, [m - Math.cos(p) * 1.5, 8.75 + Math.sin(p) * .9, .5], [m - Math.cos(q) * 1.5, 8.75 + Math.sin(q) * .9, .5], .1, 'trim', 6); } }
+    f.mould('trim', CORNICE.map?.(([a, b]) => [a * .5, b * .5]) || [[0, 0], [.4, .3]], 0, L, top - .3, c, true, .3);
+    f.box('paint', 13.75, 3.2, .31, 15.2, 3.75, .36, lin('#e6e4dc'), ''); text(K, f, 'COLEGIO', 13.9, 3.5, .14, { w: .37, r: .01, c: DARK }); text(K, f, 'FRANCISCO JAVIER', 13.84, 3.28, .085, { w: .37, r: .008, c: DARK });
+  });
 }

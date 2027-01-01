@@ -35,7 +35,8 @@ const BED = [[449.9, -143.6], [451.5, -145.2], [453.3, -146.2], [455.3, -146.9],
 export function planPortaCamino(W) {
   planTerrace(W, ROWS);
   W.points.statue = W.points.statue.filter(([x, z]) => Math.hypot(x - 449.9, z + 143.7) > 1); W.city.bollard = W.city.bollard.filter(([x, z]) => !(x > 450 && x < 461 && z < -144 && z > -148));
-  W.barriers = W.barriers.filter(b => !(b.k === 'retaining_wall' && Math.hypot(b.p[0] - 463.9, b.p[1] + 156.1) < .5));
+  const beside = ([x, z]) => GARDEN.slice(1).some((q, i) => { const p = GARDEN[i], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz), u = ((x - p[0]) * dx + (z - p[1]) * dz) / l; return u > -2.5 && u < l + 2.5 && Math.abs((x - p[0]) * dz - (z - p[1]) * dx) / l < 2.5; });
+  W.barriers = W.barriers.filter(b => !(b.k === 'fence' && beside(b.p) && beside(b.p.slice(-2)))).filter(b => !(b.k === 'retaining_wall' && Math.hypot(b.p[0] - 463.9, b.p[1] + 156.1) < .5));
   for (const [x, z] of BED) W.disc(x, z + .7, .9); for (const [x, z] of [...LIGHTS, MAST, POST]) W.disc(x, z, .3);
   for (const b of W.buildings) { const e = { [CORNER]: [EAST, NORTH], [ARMS]: [LOW, GATE], [TALL]: [HIGH] }[b.id]; if (!e) continue; b.skip = both(e); b.fit = b.done = 1; if (b.id === ARMS) b.h = Math.min(...LOW.map(p => W.ground(...p))) + 8.3 - b.y; if (b.id !== CORNER) b.look = { m: 's', up: b.id === ARMS ? 'w' : 'ww', f: 'w', home: true, bays: 0 }; }
 }

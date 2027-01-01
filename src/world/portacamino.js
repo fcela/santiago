@@ -28,12 +28,20 @@ export function caminoSurface(fill) {
   fill([[431, -121, 438.6, -121, 439.2, -157.4, 438, -163.8, 434, -170.2, 426.4, -179, 405, -201.2, 405, -195, 418.4, -182.4, 423.2, -176, 427.8, -168.9, 430.2, -160, 430.9, -145.7, 430.4, -136.8]], 'slab');
   fill([[455.1, -166.2, 440.4, -181.6, 425.7, -197.6, 419, -205, 416.5, -202.6, 423.3, -195.3, 438, -179.3, 451.6, -164.6, 454, -163.6]], 'slab');
   fill([[446.9, -126, 446.9, -141, 448, -143.6, 450, -145.4, 453, -147.1, 456.5, -148, 460.5, -148.1, 463, -147.2, 469, -144.2, 477, -141.2, 476.4, -137.1, 459.5, -141.7, 458, -133.1, 449.8, -133.4, 449.4, -126]], 'slab');
+  // The square itself: slabs from the street up to the wall of the slope and the houses on the east side, also under the trees
+  fill([[461.5, -154.8, 470.6, -150.2, 474.7, -148.6, 483, -145.4, 494.6, -140.6, 505.4, -159.6, 507.5, -161.6, 482.3, -174.6, 463.9, -160.9]], 'slab');
   fill([[457.6, -163.5, 456.6, -160.9, 458, -157.6, 461.5, -154.8, 466, -154.2, 469.5, -155.2, 463.9, -156.1, 460.7, -159, 482.3, -175, 481, -176.8]], 'slab');
 }
 // Island in front of the café: planter along the kerb with a bench on its inner side. Points from west to east
 const BED = [[449.9, -143.6], [451.5, -145.2], [453.3, -146.2], [455.3, -146.9], [457.6, -147.2], [459.9, -147.1]], GARDEN = [[463.9, -156.1], [460.7, -159], [474.5, -169.2], [482.3, -175]], LIGHTS = [[447.8, -141.9, 0], [438.4, -137.2, 0], [451.6, -165.6, 2.4], [457, -164.6, 2.4], [459.9, -149.3, 1.2]], MAST = [459.4, -157.6], POST = [461.4, -146.2];
+// Square parasols of the café [x, z], placed as in the aerial photograph: six under the trees and three at the west door. Row of waste containers by the crossing, with the colour of each front
+const SHADES = [[470.7, -155.7], [472.9, -157.4], [475.5, -156.5], [478, -155.2], [473.2, -154.3], [475.8, -153.5], [453.6, -136.6], [453.2, -133.8], [456, -136.9]], BINS = [[463.3, -153.5, '#8a4a2c'], [465, -152.8, '#8a4a2c'], [466.7, -152.1, '#b08a20'], [468.4, -151.4, '#2a4f7e'], [470.1, -150.7, '#3a7040']];
+const TREES = [[486.9, -163, 18, 2, 5.6], [498.4, -157.4, 20, 2, 5.8], [493, -154.2, 17, 2, 5], [481, -160, 13, 2, 4], [467.4, -160.4, 9, 0, 4.6], [472.6, -164.6, 8.5, 0, 4], [490, -147.3, 8.5, 0, 4.4]];
 export function planPortaCamino(W) {
   planTerrace(W, ROWS);
+  // Trees of the square, from the aerial photograph and the street pictures: four dark cedars in front of the wall, broad-leaved trees by the crossing and one by the houses
+  for (const [x, z] of SHADES) W.disc(x, z, .9); for (const [x, z] of BINS) W.disc(x, z, .6);
+  W.trees = W.trees.filter(([x, z]) => !(x > 462 && x < 504 && z > -172 && z < -140)); W.trees.push(...TREES);
   W.points.statue = W.points.statue.filter(([x, z]) => Math.hypot(x - 449.9, z + 143.7) > 1); W.city.bollard = W.city.bollard.filter(([x, z]) => !(x > 450 && x < 461 && z < -144 && z > -148));
   const beside = ([x, z]) => GARDEN.slice(1).some((q, i) => { const p = GARDEN[i], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz), u = ((x - p[0]) * dx + (z - p[1]) * dz) / l; return u > -2.5 && u < l + 2.5 && Math.abs((x - p[0]) * dz - (z - p[1]) * dx) / l < 2.5; });
   W.barriers = W.barriers.filter(b => !(b.k === 'fence' && beside(b.p) && beside(b.p.slice(-2)))).filter(b => !(b.k === 'retaining_wall' && Math.hypot(b.p[0] - 463.9, b.p[1] + 156.1) < .5));
@@ -82,6 +90,15 @@ export function portacamino(B, K, W, c) {
       const R = random(900 + i); for (let u = .4; u < L; u += .75 + R() * .3) { const p = f.p(u, 0, -.72 - R() * .2), h = i % 2 ? .7 + R() * .35 : 1.15 + R() * .4; evergreen(B, p[0], top - .15, p[2], .42 + R() * .18, h, GREENS[R() * 3 | 0]); } }
     for (const [p, s] of [[BED[0], 0], [BED.at(-1), 1]]) { const q = s ? BED.at(-2) : BED[1], f = Frame.wall(B, ...(s ? [...p, ...q] : [...q, ...p]), top), L = f.length; f.box('fine', s ? 0 : L - .16, -1.2, -1.5, s ? .16 : L, 0, 0, CONCRETE, ''); } }
   const stand = (x, z, turn) => Frame.wall(B, x, z, x + Math.cos(turn), z - Math.sin(turn), W.ground(x, z));
+  { // Café terrace: dark woven chairs round small tables, one set beside the pole of each cream parasol
+    const DARK = lin('#2f2b27'), TOP = lin('#8f9192'), CLOTH = lin('#e4dcc8'), E = 1.35;
+    SHADES.forEach(([x, z], n) => { const g = stand(x, z, .3 + (n % 3) * .05); g.box('fine', -.32, 0, -.32, .32, .09, .32, lin('#77756f'), ''); g.lathe('paint', [[.035, .08], [.03, 2.78], [0, 2.8]], 0, 0, 0, 8, lin('#cfc9ba')); const q = [[-E, -E], [E, -E], [E, E], [-E, E]];
+      for (let i = 0; i < 4; i++) { const [a, b] = [q[i], q[(i + 1) % 4]], A = g.p(a[0], 2.25, a[1]), D = g.p(b[0], 2.25, b[1]), P = g.p(0, 2.75, 0), A2 = g.p(a[0], 2.07, a[1]), D2 = g.p(b[0], 2.07, b[1]); for (const l of [[A, D, P], [D, A, P]]) B.poly('paint', l, [[0, 0], [1, 0], [.5, 1]], CLOTH); B.quad('paint', A, A2, D2, D, 0, 0, 1, 1, CLOTH); B.quad('paint', D, D2, A2, A, 0, 0, 1, 1, CLOTH); }
+      const t = g.shift(.62, 0, .5); t.lathe('metal', [[.2, .02], [.18, .05], [.03, .07], [.025, .71], [.1, .72]], 0, 0, 0, 10, DARK); t.lathe('paint', [[.02, .715], [.34, .715], [.35, .73], [0, .74]], 0, 0, 0, 18, TOP);
+      for (let i = 0; i < 3; i++) { const h = t.turn(i * 2.1 + n * .7).shift(0, 0, .66); h.box('paint', -.22, .42, -.2, .22, .46, .22, DARK, ''); h.box('paint', -.22, .5, .2, .22, .86, .23, DARK, ''); for (const a of [-.2, .2]) { for (const b of [-.17, .2]) h.box('paint', a - .015, 0, b - .015, a + .015, b > 0 ? .86 : .64, b + .015, DARK, ''); h.box('paint', a - .02, .63, -.19, a + .02, .66, .21, DARK, ''); } } }); }
+  for (const [x, z, k] of BINS) { const f = stand(x, z, -.39), C = lin(k); f.box('metal', -.5, -.1, -.4, .5, .12, .4, lin('#3a3d3e'), ''); // front, sloping hood and mouth
+    const s = [[.38, .12], [.3, .98], [.12, 1.2], [-.3, 1.2], [-.38, .12]]; for (let i = 0; i < 4; i++) { const [a, b] = [s[i], s[i + 1]]; B.quad(i && i < 3 ? 'metal' : 'paint', f.p(-.46, a[1], a[0]), f.p(.46, a[1], a[0]), f.p(.46, b[1], b[0]), f.p(-.46, b[1], b[0]), 0, 0, 1, 1, i === 0 ? C : lin(i < 3 ? '#a9adae' : '#5b6062')); }
+    for (const e of [-1, 1]) { const P = e > 0 ? s.slice().reverse() : s; B.poly('paint', P.map(([w, v]) => f.p(.46 * e, v, w)), P, lin('#5b6062'), f.t ? [f.t[0] * e, f.t[1] * e, f.t[2] * e] : undefined); } f.box('paint', -.3, .8, .3, .3, .93, .335, lin('#1d1f20'), ''); }
   const GREEN = lin('#1f5238'), LAMPS = [['#3a1210', 2.75], ['#3a2a0c', 2.47], ['#39f09a', 2.19]];
   for (const [x, z, turn] of LIGHTS) { const f = stand(x, z, turn); f.lathe('paint', [[.14, 0], [.13, .2], [.07, .32], [.06, 2.05], [.06, 3]], 0, 0, 0, 8, GREEN); for (const [u, v, n] of [[0, 2.05, 3], [0, 1.25, 2]]) { f.box('paint', u - .15, v, .07, u + .15, v + .28 * n, .27, lin('#15261d'), ''); for (let i = 0; i < n; i++) f.box('paint', u - .09, v + .28 * i + .05, .27, u + .09, v + .28 * i + .23, .28, lin(LAMPS[n === 3 ? 2 - i : i ? 0 : 2][0]), ''); } }
   { // Grey mast with its cabinet, and the yellow letter box

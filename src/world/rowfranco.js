@@ -31,12 +31,6 @@ const F = groundFloors([
   [1254370113, 12.9, 308.3, 3.4, 2.8, `d.5:1.45${DARK}`, { m: 'p', p: W, U: ['r1:1.15', 'w1:1', 'w1:1'] }],
   [1254370112, 11.7, 312, 4.4, 3, `S.27:1.3${WHITE} S.74:1.3${WHITE}`, { m: 's', c: GOLD, U: ['r2:1.15', 'r2:1', 'r2:1'], B: [1, 2] }],
   // West side, from north to south: numbers 8 to 24
-  [193115451, 32.4, 209.9, 8.7, 3.4, `S.17:1.5${DARK} S.5:1.5${DARK} d.83:1.35${GREEN}`, { m: 'p', p: W, l: W, base: [.75, STONE, 'ashlar'], U: ['b3:1.2', 'w3:1.1'] }],
-  [193115447, 31.5, 217.5, 6.5, 3, `O.17:1.2 V.5:1.4${GREEN} D.83:1.2${DEEP}`, { U: ['w2:.95', 'r2:1', 'w2:.95'], B: [1] }],
-  [193115441, 30.9, 223.5, 5.6, 3, `S.24:1.1${DARK} O.68:1.3`, { U: ['r2:1.05', 'b2:1.05'] }],
-  [193115439, 30.4, 228.5, 4.4, 3, `D.22:1${DEEP} S.68:1.6#cfcdc4`, { U: ['r2:1', 'wb:.8,1'] }],
-  [1234142950, 29.9, 233.6, 5.9, 2.9, 'D.17:1.05#1d4a3c S.5:1.5#1d4a3c D.83:1.05#1d4a3c', { m: 's', c: GOLD, U: ['r3:.95', 'w3:.9'], n: [[.04, .32, 2.55, 2.8, '#2a6a58']] }],
-  [193115442, 29.3, 238.7, 4.4, 2.8, 'O.36:1.05 O.78:1.15', { U: ['r2:1.05', 'w2:.75'], f: '#2c4048' }],
   // Numbers 26 to 44
 ], STONE);
 // Terrace of the restaurant Dakar in the small square: two white parasols with its name, white tables and chairs. The number of tables is approximate.

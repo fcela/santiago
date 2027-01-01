@@ -47,7 +47,7 @@ export const FRONTS = {
   // Praza da Quintana and Praza das Praterías
   193133634: 's 0 g', 193133623: 's wg g', 541432352: 's B', 537852588: 'p wwd', 39237178: 's b',
   // Casas Reais, Praza de Salvador Parga, Praza de Cervantes and Praza da Inmaculada, from the 1997 catalogue
-  539822344: 'p bbb', 541432318: 's bb', 99091149: 's wB', 541432336: 's ww', 1255413613: 's bg', 99091169: 's rr', 99091151: 's mw', 99091159: 's wBw', 1255413608: 's rrg', 99091170: 's www', 1255413606: 'p ddg', 99091145: 'p rrB', 541432345: 'p dgg', 541432341: 's www', 1235070729: 's bbg', 193316518: 's bBw', 193316523: 's wBwg', 193316498: 's ww', 192521852: 's wwB', 193126880: 's ww', 1273133294: 's dd',
+  539822344: 'p bbb', 541432318: 's bb', 99091149: 's wB', 541432336: 's ww', 1255413613: 's bg', 99091169: 's rr', 99091151: 's mw', 1255413608: 's rrg', 99091170: 's www', 1255413606: 'p ddg', 1235070729: 's bbg', 193316518: 's bBw', 193316523: 's wBwg', 193316498: 's ww', 192521852: 's wwB', 193126880: 's ww', 1273133294: 's dd',
   // Houses matched by the unit number of the 1997 catalogue on the city's map of protected buildings: old town, then San Pedro, then Rúa da Angustia
   193133689: 's dBB', 1273133301: 's rBr', 193131588: 'p wrw', 193150714: 's Bww', 1272093964: 'p w', 541432337: 's dB', 193131578: 'p dd', 193126897: 'p ww', 539112492: 'p BBg', 711056555: 's dd', 1255413607: 'p ddg', 1255413605: 'p ddg', 541432344: 'p dgg', 192511335: 's w',
   97404986: 's mmB', 539822349: 's dww', 1235861329: 's rrw', 1235861319: 's dgw', 1235861320: 's dgw', 97262909: 'p w', 97225193: 'p ddB', 97405045: 'p w', 1235846201: 'p ww', 1235846203: 's m', 1235846205: 's mm', 1235846206: 's mm', 1235846200: 'p w',

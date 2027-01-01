@@ -35,5 +35,7 @@ const F = groundFloors([
   [192521852, 428.3, -145.5, 5.2, 3.3, `D.22:1.25${GREEN} S.7:1.9${BLACK}`],
   [192521852, 430.8, -147.7, 4, 3.3, `S.28:1.3#5fa0b8 S.72:1.3${BLACK}`]
 ], STONE);
+// Side of the corner house on Praza de Salvador Parga, from the same walk
+F.T[541432341].push([334.6, -124.9, 0, '#e6e5e0', { g: 2.9, G: 'D.2:1#1f7a62 R.9:1.1#4a5a5c', U: ['w2:1', 'w2:1', 'w2:1'], at: [[.2, .88], [.2, .88], [.2, .88]], t: 's', f: '#3a6268', p: [.5, '#b3b0a6'], a: [[.1, .3, 2.9, 3.6, '#988a76', 'ashlar'], [.78, .98, 2.9, 3.6, '#988a76', 'ashlar'], [0, 1, 2.85, 3.01, '#988a76', 'slabs'], [0, 1, 5.55, 5.71, '#988a76', 'slabs'], [0, 1, 8.25, 8.41, '#988a76', 'slabs']] }]);
 export const planRowCasasReais = W => planTerrace(W, F.T);
 export const rowCasasReais = (B, K, W, c) => drawGroundFloors(B, K, W, c, F);

@@ -8,7 +8,7 @@ import { railing, random, sash, surround, wall } from './houses.js';
 const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b, 0]; }, IRON = lin('#25302b'), WOOD = lin('#3c5a63');
 const ID = 541432340, FRONT = [[333.19, -115.14], [326.46, -112.41]];
 // Panels of small irregular stones in the square, left and right of a strip of slabs
-export function pargaSurface(fill) { fill([[329.5, -123, 335.4, -127.6, 335, -137.5, 330.8, -138.6]], 'flag'); fill([[328.3, -122.4, 321.4, -121, 325.4, -136.6, 329.6, -138.3]], 'flag'); }
+export function pargaSurface(fill) { fill([[329.5, -123, 335.4, -127.6, 335, -137.5, 330.8, -138.6]], 'flag'); fill([[328.3, -122.4, 321.4, -121, 325.4, -136.6, 329.6, -138.3]], 'flag'); fill([[330.9, -139.8, 335.3, -138.7, 336.6, -143.6, 332.4, -145.6]], 'flag'); fill([[325.6, -138.2, 329.8, -139.9, 331.2, -145.8, 326.6, -147.4, 323.2, -145.6]], 'flag'); }
 export function planFondevila(W) { const b = W.buildings.find(b => b.id === ID), s = b.skip, q = on(FRONT); b.skip = (...a) => q(...a) || !!s?.(...a); b.fit = b.done = 1; }
 export function fondevila(B, K, W, c) {
   const b = W.buildings.find(b => b.id === ID), y = Math.min(...FRONT.map(p => W.ground(...p))), f = Frame.wall(B, ...FRONT[0], ...FRONT[1], y), L = f.length, T = b.y + b.h - y, R = random(ID), F = 3.9;

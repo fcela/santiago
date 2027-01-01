@@ -18,7 +18,7 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 
 ## What is measured and what is estimated
 
-- Streets, building outlines, crossings, benches and fountains come from OpenStreetMap. Ground, building and tree heights come from the elevation models of the Instituto Geográfico Nacional.
+- Streets, building outlines, crossings, benches and fountains come from OpenStreetMap. Ground, building and tree heights come from the elevation models of the Instituto Geográfico Nacional. Trees stand where its aerial photograph shows a crown, with the width of that crown (`scripts/build-trees.py`); their species is mostly unknown.
 - The west front of the cathedral and the fronts on the square of the Pazo de Raxoi, the Hostal dos Reis Católicos and the Pazo de Xelmírez were measured on photographs. The pavement in front of the Pazo de Raxoi is set level with its arcade, because the 5 m height grid blends the drop behind the palace into the square. The northern end of Xelmírez is only visible at an angle there, so its window spacing is approximate.
 - The arcaded building and the fountain of Praza de Cervantes, the fronts of San Bieito do Campo, the Capela de Ánimas, Santa María do Camiño and San Martiño Pinario, and the north front of the cathedral were drawn from photographs, with proportions judged by eye (`src/world/landmarks.js`). Only the front of each is based on photographs; the other sides are invented.
 - The south and east sides of the cathedral were drawn from photographs, with proportions judged by eye (`src/world/quintana.js`): the Praterías front, the treasury wing and its tower, the Porta Real, the wall of the Porta Santa and the Porta dos Abades, both flights of steps, the Fonte dos Cabalos, the Casa do Cabido and the Museo das Peregrinacións. Carved figures are simplified. The nave, the cloister and most roofs are still estimates.
@@ -161,7 +161,7 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 Official data used in the game:
 
 - **Concello de Santiago de Compostela**, 1:500 base map, 2023 edition, from the city's [Xeoportal](https://xeoportal.santiagodecompostela.gal/xeoportal/) (CC BY 4.0). From its layers of buildings, street furniture and transport come the positions of lamps, bollards, benches, bins, chimneys, skylights, steps, walls, railings and road markings, and the heights of the eaves; its layer of the Ways of St James gives the official line of the French Way. The game holds a reduced version, `public/city.json`.
-- **Instituto Geográfico Nacional**, terrain and surface elevation models (CC BY 4.0 scne.es): the ground, and the heights of buildings and trees.
+- **Instituto Geográfico Nacional**, terrain and surface elevation models (CC BY 4.0 scne.es): the ground, and the heights of buildings and trees. Aerial photograph PNOA (CC BY 4.0 scne.es): the places and widths of trees.
 
 Official documents consulted for the look of the buildings, not included in the game:
 
@@ -180,5 +180,5 @@ Licences of data, models and textures: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTI
 `npm install`, then `npm run dev` (port 5210). `npm run build` writes `dist`. `npm test` needs the dev server and Chrome; it travels the whole route in each mode. A push to `main` publishes the game through GitHub Actions.
 
 - `src/engine`: renderer, geometry builder, textures. `src/world`: ground, buildings, cathedral, palaces, plants, street furniture. `src/actors`: people, horse, bicycle. `src/game`: movement, camera, interface, sound.
-- `scripts/fetch-data.mjs` downloads the map and elevation data to `data/raw`, `scripts/build-world.mjs` and `scripts/build-skyvis.mjs` turn it into the files in `public`. `scripts/fetch-textures.py` and `scripts/bake` prepare textures, figures and trees.
+- `scripts/fetch-data.mjs` downloads the map and elevation data to `data/raw`, `scripts/build-world.mjs` and `scripts/build-skyvis.mjs` turn it into the files in `public`. `scripts/build-trees.py` runs after `build-world.mjs` and places the trees from the aerial photograph. `scripts/fetch-textures.py` and `scripts/bake` prepare textures, figures and trees.
 - `node test/shot.mjs <folder> name:day:@4300` takes a screenshot 4,300 m along the route.

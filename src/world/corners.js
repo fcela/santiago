@@ -9,7 +9,7 @@ import { H, on } from './chapels.js';
 import { balcony, door, random, sash, surround, wall } from './houses.js';
 import { planTerrace, terrace } from './terrace.js';
 const lin = (h, a = .3) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; };
-const GAL = '#ebebe6', WHITE = '#dfdfda', STONE = '#9d917c', BASE = '#8d8779', GREEN = '#1f4a35', DARK = '#26292b', OCHRE = '#c9ab7f', CREAM = '#dad6bd', SLAB = '#9a968f', BAY = '#a9bcbb', BROWN = '#6a5546';
+const GAL = '#ebebe6', WHITE = '#dfdfda', STONE = '#9d917c', BASE = '#8d8779', GREEN = '#1f4a35', DARK = '#26292b', OCHRE = '#c9ab7f', CREAM = '#dad6bd', SLAB = '#9a968f', BAY = '#a9bcbb';
 // Apartment block: bays of glass from the first floor to the top every ten metres, small windows between them
 const bays = (L, first = .05) => { const n = Math.max(1, Math.round(L / 10)), y = [], at = []; for (let i = 0; i < n; i++) { const a = (i + first * n) / n; y.push([a, a + 3.3 / L, 0, 5, BAY, .9]); at.push(a + 5.2 / L, a + 7.6 / L); } return { y, at: at.filter(u => u < 1 - .8 / L) }; };
 const side = (x, z, L, G) => { const { y, at } = bays(L); return [x, z, 0, SLAB, { g: 4.2, m: 'fine', G, U: Array(6).fill('w'.repeat(at.length) + ':.9'), at: Array(6).fill(at), y, t: SLAB, f: '#c9cfce', p: [.6, '#7f7b74', 'fine'] }]; };
@@ -36,11 +36,6 @@ const T = {
     side(-199.5, -244.8, 49.6, 'S.07:2.6#c9cfce D.2:1.6#26292b S.35:3#c9cfce S.5:3#c9cfce D.65:1.6#26292b S.8:3#c9cfce S.93:2.6#c9cfce'),
     side(-188, -241.6, 47.3, 'S.07:2.6#c9cfce D.2:1.6#26292b S.35:3#c9cfce S.5:3#c9cfce D.65:1.6#26292b S.8:3#c9cfce S.93:2.6#c9cfce'),
     side(-201.1, -284.8, 41.3, 'S.1:3#c9cfce S.3:3#c9cfce D.5:1.6#26292b S.7:3#c9cfce S.9:3#c9cfce')],
-  // Hall of brown sheet on a granite base: a band of windows at the left end and two tall strips of glass
-  6662515: [
-    [-126.6, -203.9, 0, BROWN, { g: 2.2, m: 'plaster', G: '', U: ['0'], p: [1.5, '#8f7a66', 'fine'] }],
-    [-130.6, -227.5, 0, BROWN, { g: 2.2, m: 'plaster', G: '', U: ['0'], p: [1.5, '#8f7a66', 'fine'] }],
-    [-125.1, -264.8, 0, BROWN, { g: 2.2, m: 'plaster', G: '', U: ['0'], p: [1.5, '#8f7a66', 'fine'] }]],
   // Rúa da Ensinanza: white side of the narrow house with cream frames, and the slab-faced house beside it
   193108503: [329.9, 254.5, 9.2, '#d9dbd9', { g: 4.5, G: 'D.2:1#c9ab7f W.62:1#ebebe6', U: ['r2:.95'], at: [[.22, .62]], t: OCHRE, f: GAL, p: [.5, '#a9927a', 'plaster'], a: [[.95, 1, 0, 9.2, OCHRE], [0, 1, 4.3, 4.5, OCHRE], [0, 1, 8.9, 9.2, OCHRE]] }],
   193108507: [337.1, 248.8, 9.2, '#8d8a82', { g: 4.3, m: 'fine', G: 'D.16:1.1#4a3a2c W.42:1#26292b D.68:1.1#26292b W.9:.9#26292b', U: ['r3:1'], t: 's', f: GAL, y: [[.55, .97, 0, 0, GAL, .6]] }]
@@ -74,11 +69,6 @@ function narrow(B, K, W, c) {
     f.mould('plaster', scale(CORNICE, .7), -.05, L + .05, E - .35, D, true); const n = 16, P = Array.from({ length: n + 1 }, (_, i) => { const t = i / n, s = Math.abs(t * 2 - 1); return [.35 + (L - .7) * t, E + .5 + .95 * Math.sqrt(Math.max(0, 1 - s * s * .85))]; }), Q = [[.35, E], [L - .35, E], ...P.slice().reverse()]; f.B.poly('plaster', Q.map(([u, v]) => f.p(u, v, .02)), Q, G, f.n); const back = f.shift(L, 0, -.35).turn(Math.PI), Z = Q.map(([u, v]) => [L - u, v]).reverse(); f.B.poly('plaster', Z.map(([u, v]) => back.p(u, v, 0)), Z, G, back.n);
     for (let i = 1; i <= n; i++) { const [p, q] = [P[i - 1], P[i]]; K.rod(f, [...p, -.12], [...q, -.12], .1, 'plaster', 6); K.rod(f, [...p, .04], [...q, .04], .06, 'plaster', 5); } for (const u of [.3, L - .3]) K.ball(f, u, E + .5, -.1, .17, 8); K.c = c;
 }
-// Glass of the brown hall
-function hall(B, K, W, c) {
-  const [a, b] = GLASS, y = W.ground(-127, -202.5), f = Frame.wall(B, ...a, ...b, y), L = f.length, white = lin('#d9dbd8'), seam = lin('#6d523f'), pane = (u0, v0, u1, v1, nu, nv) => { f.box('paint', u0, v0, 0, u1, v1, .03, lin('#22282b'), ''); f.rect('glass', u0, v0, u1, v1, .05, [1, 1, 1, .3]); for (let i = 0; i <= nu; i++) { const u = u0 + (u1 - u0) * i / nu; f.box('paint', u - .04, v0, .04, u + .04, v1, .1, white, ''); } for (let i = 0; i <= nv; i++) { const v = v0 + (v1 - v0) * i / nv; f.box('paint', u0, v - .04, .04, u1, v + .04, .1, white, ''); } };
-    pane(.4, 2, L * .52, 3.3, 7, 1); for (const u of [.6, .76]) pane(L * u, 2, L * u + 1.1, 11, 1, 8); for (let u = 1.2; u < L; u += 1.2) if (u < L * .58 || u > L * .85) f.box('paint', u - .012, 3.4, 0, u + .012, 11.6, .015, seam, ''); for (let v = 4.6; v < 11.6; v += 1.75) f.box('paint', 0, v - .012, 0, L * .58, v + .012, .015, seam, '');
-}
 // Single-storey house beside the church of the Mercedarias, on the terrace above the street: door on the left, one window
 function small(B, K, W, c) {
   const f = Frame.wall(B, ...SMALL[0], ...SMALL[1], TERRACE).shift(0, 0, .03), L = f.length, R = random(LOW), way = H(L * .3, .05, 1, 2.05), look = H(L * .7, .85, .95, 1.35), leaf = lin('#2f4a40'); K.c = c;
@@ -90,4 +80,4 @@ function small(B, K, W, c) {
 }
 const some = ids => Object.fromEntries(ids.map(i => [i, T[i]])), group = (ids, more) => { const t = some(ids); return (B, K, W, c) => { terrace(B, K, W, c, t); more?.(B, K, W, c); }; };
 // The parts by place: each is built around its own point and hidden far away from it
-export const cornerParts = [[group([192526806, 192526803], cafe), 128, 398, STONE], [group([193108503, 193108507], narrow), 334, 252, STONE], [group([1189761930]), 206, -345, STONE], [group([186886755]), -210, -245, SLAB], [group([6662515], hall), -122, -210, '#8f7a66'], [group([], small), 267, 338, '#968c7a'], [group([192511337, 192511338, 192511360]), 462, -240, GREY], [group([1190015477, 1557635760]), 436, -470, STONE]];
+export const cornerParts = [[group([192526806, 192526803], cafe), 128, 398, STONE], [group([193108503, 193108507], narrow), 334, 252, STONE], [group([1189761930]), 206, -345, STONE], [group([186886755]), -210, -245, SLAB], [group([], small), 267, 338, '#968c7a'], [group([192511337, 192511338, 192511360]), 462, -240, GREY], [group([1190015477, 1557635760]), 436, -470, STONE]];

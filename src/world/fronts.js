@@ -37,7 +37,7 @@ export const FRONTS = {
   504518519: '#cbbfa8 www k', 504518530: '#c4b69c wb k', 504518522: '#d6cdb9 wbw k', 1281237609: '#cbbfa8 bww k', 504518524: '#c9bda4 wwb k', 504518521: '#d6cdb9 www k', 504518528: '#c2b49a bww k', 1281237610: '#dcdad1 www k', 843949318: '#bba98c www k',
   // Casas Reais, north side from east to west, then south side. Upper storeys outside the photographs: 99091158 third, 193312051 second, 193337636 and west to 193337627 second and up
   192521880: 's wgg', 192521867: 'p www/www', 99091158: 's wmw', 1255413612: 's bg', 99091156: 'p bbg',
-  99091146: 's bgg', 99091163: 's bbr', 99091162: 'p wr', 1255413617: 'p bbw', 99091157: 's Bbbw', 99091168: 's wr', 541432335: 's wb', 193337636: 's www k', 193337626: 'p www', 193337617: 's rrr', 193337645: 's BBww', 193337642: 's Bw', 193337627: 's bw',
+  1255413617: 'p bbw', 99091157: 's Bbbw', 99091168: 's wr', 541432335: 's wb', 193337636: 's www k', 193337626: 'p www', 193337617: 's rrr', 193337645: 's BBww', 193337642: 's Bw', 193337627: 's bw',
   537852585: 's d', 794409643: 's d', 794409641: 's d', 541432340: 's bw g', 193337620: 's wwr k', 193312051: 's Bb', 193312066: 'p Br', 193312054: 'p BBg/rgg', 193312067: 's wwg',
   // Praza de Cervantes
   193312050: 's bwwg w 2', 193312045: 'p wr we', 1234465947: 'p www g', 1234465946: 's mm k', 193316559: 'p#ddd3b8 bbb', 193133675: 's bbb', 193133635: 's mmd', 193133620: 's rBbg', 193133651: 's BB g', 193133645: 's rrr', 193133638: 's rrrB', 193133648: 's wrr',

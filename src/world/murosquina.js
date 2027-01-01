@@ -18,7 +18,7 @@ const T = {
   1255413610: [382.55, -172.4, 0, OLD, { g: 2.6, G: `G.4:2.1${GREEN}`, U: ['b1:1.5'], at: [[.4]], t: 's' }],
 };
 export const planMurosquina = W => { planTerrace(W, T); for (const [a, z] of [[[390.4, -166], [394.2, -164.9]], [[394.2, -164.9], [394.2, -161.6]]]) for (let i = 0; i <= 8; i++) W.disc(a[0] + (z[0] - a[0]) * i / 8, a[1] + (z[1] - a[1]) * i / 8, .3); W.disc(403.1, -162, .6); W.disc(404.3, -162.1, .6); };
-export const muroSurface = fill => fill([[394.9, -165.2, 399.6, -166.2, 403.6, -163.9, 403.2, -162.6, 394.9, -162]], 'sett');
+export const muroSurface = fill => { fill([[394.9, -165.2, 399.6, -166.2, 403.6, -163.9, 403.2, -162.6, 394.9, -162]], 'sett'); fill([[403.9, -140.3, 403.3, -150.4, 414.5, -150, 413.9, -143.3, 424, -142.3, 424, -140.2]], 'sett'); fill([[403.9, -143.2, 413.9, -140.6, 413.9, -141, 403.9, -143.6]], 'slab'); };
 export function murosquina(B, K, W, c) {
   terrace(B, K, W, c, T); const R = random(147), stone = lin(GRAN), low = (...p) => Math.min(...p.map(q => W.ground(...q)));
   { // Small square windows on the second floor of the banded house

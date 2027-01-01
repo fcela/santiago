@@ -9,7 +9,7 @@ import { pediment } from './palaces.js';
 
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; };
 const SIDE = 6.95, COL = [9.2, 4.85], DOOR = 2, MID = 9.4, TOP = 16.9, OUT = .4;
-const PANE = [.5, .6, .7, .35], STEEL = lin('#23282c'), GREEN = lin('#26332d'), IRON = [.05, .055, .055, .9];
+const PANE = [.5, .6, .7, .35], STEEL = lin('#23282c'), GREEN = lin('#1f2b26'), IRON = [.05, .055, .055, .9];
 
 // Dark glass in an arched opening, behind a steel frame: a bar where the arch springs and two uprights near the sides.
 function light(f, h) {
@@ -40,7 +40,7 @@ export function northFront(B, K, g, k, R) {
     for (const e of [0, 1]) { const x = h.u + e * h.w / 2; g.box('paint', x + .01, .05, -.5, x + h.w / 2 - .01, 4, -.42, GREEN); for (let r = 0; r < 4; r++) g.box('paint', x + .16, .25 + r * .94, -.42, x + h.w / 2 - .16, 1.02 + r * .94, -.37, GREEN); }
     K.ball(g, m, 4.72, -.3, .34, 12, 1.1); for (const e of [-1, 1]) K.volute(g, m + e * .62, 4.6, -.4, .2, e, .2); for (const q of [.55, .85, 1.12]) for (let j = 0; j < 12; j++) { const p = n => [m - Math.cos(Math.PI * n / 12) * q, s + .05 + Math.sin(Math.PI * n / 12) * q, -.45]; K.rod(g, p(j), p(j + 1), .022, 'iron', 4, IRON); } for (let j = 1; j < 12; j++) { const a = Math.PI * j / 12; K.rod(g, [m + Math.cos(a) * .55, s + .05 + Math.sin(a) * .55, -.45], [m + Math.cos(a) * 1.15, s + .05 + Math.sin(a) * 1.15, -.45], .018, 'iron', 4, IRON); }
     frame(K, g, h, .26, .2); for (const e of [-1, 1]) { const x = m + e * 1.72; g.box('trim', x - .14, .05, 0, x + .14, 6.1, .12, c); g.box('trim', x - .2, 4.5, 0, x + .2, 4.72, .26, c); K.volute(g, x, 5.9, 0, .2, e, .2); }
-    K.relief(g, m - .95, 6.5, m + .95, 8.5, .06, 50 + i); medallion(K, g, m, 7.6, .48);
+    K.relief(g, m - .95, 6.5, m + .95, 8.5, .06, 50 + i); K.arms(g, m, 6.75, .04, 1.75);
   });
   mid.forEach(h => { const m = h.u + h.w / 2; light(g, h); frame(K, g, h, .2, .12); g.box('trim', h.u - .3, h.v - .18, 0, h.u + h.w + .3, h.v, .22, c); medallion(K, g, m, 14.1, .62); for (const e of [-1, 1]) g.box('trim', m + e * 1.15 - .06, 9.6, 0, m + e * 1.15 + .06, 15.5, .07, c); });
   // Faith between the two windows
@@ -57,7 +57,7 @@ export function northFront(B, K, g, k, R) {
     light(f, up); frame(K, f, up, .24, .16); f.box('trim', up.u - .34, up.v - .2, 0, up.u + up.w + .34, up.v, .26, c); for (const e of [-1, 1]) { f.box('trim', m + e * 1.25 - .1, 9.75, 0, m + e * 1.25 + .1, 13.5, .12, c); K.volute(f, m + e * 1.3, 13.1, 0, .24, e, .22); }
     { const N = 12, p = (i, q) => { const t = i / N * 2 - 1; return [m + t * 1.65, 13.55 + q + .62 * Math.cos(t * Math.PI / 2), .24]; }; for (let i = 0; i < N; i++) { K.rod(f, p(i, 0), p(i + 1, 0), .13, 'trim', 6); K.rod(f, p(i, .2), p(i + 1, .2), .08, 'trim', 6); } f.box('trim', m - 1.6, 13.42, 0, m + 1.6, 13.6, .22, c); } K.relief(f, m - .6, 14.5, m + .6, 15.5, .05, 73);
     // Panel with a garland between the corner pilaster and the outer column
-    for (const [v0, v1] of [[1.9, 8], [11.2, 15]]) { const q = s * 10.45; for (const e of [-.38, .38]) f.box('trim', q + e - .05, v0, 0, q + e + .05, v1, .07, c); for (const v of [v0, v1]) f.box('trim', q - .43, v - .05, 0, q + .43, v + .05, .07, c); if (v0 < 5) for (let i = 0; i < 9; i++) K.ball(f, q + (i % 2 ? .07 : -.07), v1 - .7 - i * .36, .02, .17 - Math.abs(i - 3) * .012, 6, 1.2); }
+    for (const [v0, v1] of [[1.9, 8], [11.2, 15]]) { const q = s * 10.45; for (const e of [-.38, .38]) f.box('trim', q + e - .05, v0, 0, q + e + .05, v1, .07, c); for (const v of [v0, v1]) f.box('trim', q - .43, v - .05, 0, q + .43, v + .05, .07, c); if (v0 < 5) K.garland(f, q, v1 - 3.9, v1 - .7, 0, .27, s + 3); }
     for (const [v0, v1] of [[.05, 8.6], [9.6, 15.7]]) K.pilaster(f, s * (k - .42), v0, v1, 0, .36, .26);
     for (const u of COL) { f.box('trim', s * u - .68, -2, 0, s * u + .68, 1.25, 1.2, c); f.box('trim', s * u - .76, 1.25, 0, s * u + .76, 1.42, 1.28, c); K.column(f, s * u, 1.42, 8.6, .6, .43, { fluted: false }); f.box('trim', s * u - .62, MID, 0, s * u + .62, 10.85, 1.1, c); f.box('trim', s * u - .7, 10.85, 0, s * u + .7, 11.02, 1.18, c); K.column(f, s * u, 11.02, 15.7, .56, .38, { fluted: false }); for (const [v0, v1] of [[1.42, 8.6], [11.02, 15.7]]) K.pilaster(f, s * u, v0, v1, 0, .46, .1); }
     // Entablatures of the outer bays, breaking forward over each column
@@ -74,6 +74,6 @@ export function northFront(B, K, g, k, R) {
   const W = 3.6, S = 21.2, rise = x => 21.3 + 1.55 * Math.pow(Math.cos(Math.max(-1, Math.min(1, x / W)) * Math.PI / 2), .8), N = K.fine ? 20 : 8;
   g.box('fine', -W, TOP - .2, -1, W, S, .1, c, ''); for (let i = 0; i < N; i++) { const a = -W + 2 * W * i / N, b = a + 2 * W / N; B.poly('fine', [g.p(a, S - .05, .1), g.p(b, S - .05, .1), g.p(b, rise(b), .1), g.p(a, rise(a), .1)], [[a, 0], [b, 0], [b, 2], [a, 2]], c, g.n); B.poly('fine', [g.p(b, S - .05, -1), g.p(a, S - .05, -1), g.p(a, rise(a), -1), g.p(b, rise(b), -1)], [[b, 0], [a, 0], [a, 2], [b, 2]], c, g.n.map(v => -v)); B.quad('trim', g.p(a, rise(a), .1), g.p(b, rise(b), .1), g.p(b, rise(b), -1), g.p(a, rise(a), -1), 0, 0, .5, 1.1, c); for (const [q, r, w] of [[0, .17, .22], [-.24, .11, .16]]) K.rod(g, [a, rise(a) + q, w], [b, rise(b) + q, w], r, 'trim', 7); }
   for (const s of sides) { for (const u of [3.25, 1.2]) { g.box('trim', s * u - .28, 17, .1, s * u + .28, 17.9, .42, c); K.pilaster(g, s * u, 17.9, 21, .1, .22, .22); } const m = s * 2.22; for (const e of [-.55, .55]) g.box('trim', m + e - .05, 18.1, .1, m + e + .05, 20.6, .18, c); for (const v of [18.1, 20.6]) g.box('trim', m - .6, v - .05, .1, m + .6, v + .05, .18, c); K.sweep(g, s * 4.75, 17.5, s * W, 20.9, -.5, .55); g.box('trim', s * W - .35, S, -.5, s * W + .35, S + .55, .35, c, ''); urn(K, g, s * W, S + .55, -.05, 2); urn(K, g, s * 1.65, rise(1.65), -.2, 1.5); }
-  K.relief(g, -.8, 18.2, .8, 20.4, .12, 76); g.box('trim', -3.6, 20.95, .1, 3.6, 21.15, .3, c); K.relief(g, -.75, 20.9, .75, 22.5, .25, 77); K.ball(g, 0, 21.8, .2, .42, 12, 1.25);
+  K.relief(g, -.8, 18.2, .8, 20.4, .12, 76); g.box('trim', -3.6, 20.95, .1, 3.6, 21.15, .3, c); K.arms(g, 0, 20.85, .3, 1.7);
   g.box('trim', -.5, 22.6, -.7, .5, 23.3, .3, c, ''); K.statue(g, 0, 23.3, -.2, 1.95, { hat: 1 }); K.rod(g, [-.42, 23.3, -.1], [-.42, 25.5, -.1], .035, 'carved', 5); for (const s of sides) { g.box('trim', s * .85 - .3, 22.5, -.5, s * .85 + .3, 22.9, .2, c, ''); K.statue(g, s * .85, 22.85, -.15, 1.05); }
 }

@@ -14,7 +14,8 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 - `T` turns on turbo: three times the speed, without tiring.
 - `M` opens a large map. Click any point, or search a street, building or monument, to go there. A journey with such a jump gives no certificate.
 - `G` starts a flying camera: `W A S D`, `E` up, `Q` down, `Shift` faster, drag to look.
-- The button "Estimated buildings" at the bottom of the screen, or `X`, shows every building not yet checked with photographs as a grey block; checked buildings keep their look. While it is on, the maps show estimated buildings in grey and checked ones in red-brown. Adding `?blocks` to the address starts with it on.
+- `O`, or the button "Send a photo of a building", does the same for a photo of the real place. Mark the building, add the photo, and the game puts both pictures into one PNG, without the place and camera data stored in the photo. Send only photos that you took or may share: issues are public.
+- The button "Estimated buildings" at the bottom of the screen, or `X`, shows every building not yet checked with photographs as a grey block; checked buildings keep their look. While it is on, the maps show estimated buildings in grey and checked ones in red-brown. Checked buildings whose ground floor is still an estimate have a sign over it. Adding `?blocks` to the address starts with it on.
 
 ## What is measured and what is estimated
 
@@ -183,6 +184,7 @@ Play: https://fcela.github.io/santiago/ (a current desktop Chrome, Edge or Safar
 - Rúa Nova from Rúa de Xelmírez down to the houses opposite Santa María Salomé follows street pictures of 2015 on Mapillary (`src/world/ruanovaalta.js`, arcades in `src/world/arches.js`): shops and doors one by one, the front of Salón Teatro with its green boards and long balcony, hanging signs. The walls behind the arches are only partly visible in the pictures.
 - Rúa do Preguntoiro from Praza de Cervantes to the lane of San Paio (`src/world/preguntoironorte.js`) and single houses in Vía Sacra, San Miguel dos Agros, Praza de Cervantes and Rúa da Fonte Sequelo (`src/world/casassoltas.js`) have the ground floors seen in street pictures of 2015 to 2026 on Mapillary. Doors of four narrow fronts of Preguntoiro that the pictures only show from the side are placed by estimate.
 - Cantón do Toural with Almacenes Olmedo, the first houses of Rúa das Hortas, Praza de Feixoo and single fronts on Rúa do Franco and Rúa do Vilar (`src/world/cantontoural.js`): ground floors from street pictures of 2015 to 2026 on Mapillary, looked at only for checking.
+- The corner porch of Rúa do Vilar, the shop under the half-round window and the narrow house of Rúa da Raíña (`src/world/vilaresquina.js`), from panoramas of October 2026 on Mapillary, looked at only for checking.
 - Rúa da Caldeirería, lower end and fork with Rúa do Castro, and the corner of Praza da Universidade (`src/world/caldeireriabaixa.js`): shops, doors and signs from street pictures of 2015, 2017 and July 2024 on Mapillary, looked at only for checking.
 - Rúa Nova below Santa María Salomé and the palace on Cantón do Toural follow street pictures of 2015 and 2017 on Mapillary (`src/world/rowrnova.js`), with the arcades open to the street.
 - Rúa da Senra (`src/world/rowsenra.js`) and the Hotel Compostela on Praza de Galicia (`src/world/hotelcompostela.js`) follow street pictures of 2017 to 2026 on Mapillary. The heights of the hotel are scaled from the length of its west front.

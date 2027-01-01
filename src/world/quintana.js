@@ -38,7 +38,8 @@ export function squares(W) {
   for (const p of W.city.wall) if (near(p, [100.46, 83.46])) { p[0] = 102.35; p[1] = 84.1; p[2] = .5; } // between the first-floor window and the shop window
   for (const p of W.city.wall) if (near(p, [131.31, 13.49]) || near(p, [135.23, -8.81])) p[2] = 3;
   for (const b of W.buildings) {
-    if (b.id === 193319730) { b.h = 265.5 - b.y; b.skip = s => s.ax > 88 && s.bx > 88 && s.az < 88.8 && s.bz < 88.8; b.look = { m: 's', up: 'ww', f: 'w', plain: 1 }; b.fit = 1; }
+    if (b.id === 193319730) { b.h = 265.5 - b.y; b.skip = s => s.ax > 88 && s.bx > 88 && s.az < 88.8 && s.bz < 88.8 || s.ax > 111 && s.bx > 111 && s.az > 88.6 && s.bz > 88.6; // the second wall is the shop in vilaresquina.js
+      b.look = { m: 's', up: 'ww', f: 'w', plain: 1 }; b.fit = 1; }
     if (b.id === 193141441) { const before = b.skip; b.h = MUSEUM - b.y; b.skip = s => before?.(s) || near([s.ax, s.az], MUSEO[0]) || near([s.bx, s.bz], MUSEO[0]); b.look = { m: 's#a8977a', up: 'ww', f: 'k', plain: 1 }; b.fit = 1; }
     if (b.id === 206761) { b.k = 'old'; b.look = { m: 's', up: 'www', f: 'k', plain: 1 }; b.fit = 1; }
     if ([193133634, 193133623, 541432352].includes(b.id)) b.look.plain = 1;

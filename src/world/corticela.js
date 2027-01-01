@@ -3,11 +3,12 @@
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { front, planFronts, row } from './alleruulloa.js';
-import { balcony, railing } from './houses.js';
-import { iron } from './casinovilar.js';
+import { balcony, gallery, railing, random } from './houses.js';
+import { iron, slab } from './casinovilar.js';
 import { text } from './lettering.js';
+import { lineRoof } from './valdedeusroof.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, STONE = lin('#bd9858', .2), LIME = lin('#e3dccd', .15), DARK = '#1d2321', GREEN = '#1f4a35', WHITE = '#efeee9', YELLOW = lin('#e3bd50'), MAROON = lin('#5a1f22'), IRON = lin('#1d1f20'), PALE = lin('#e9e8e2'), GOLD = lin('#c9a544'), DARKEN = lin('#3a3a38');
-const CORNER = 193117469, SMITH = 1234133321, TOP = 8.5, FOOT = 4.15, Y = 251.25;
+const CORNER = 193117469, SMITH = 1234133321, LONG = 537825433, GALLERY = 5378254331, TOP = 8.5, FOOT = 4.15, Y = 251.25;
 const GOODS = [.1784, .3196, .2529, .3196, .3627]; // shop windows with shelves of goods
 const WALLS = [[-2, 4.15, 'ashlar', STONE], [4.15, TOP, 'plaster', LIME]], tall = us => row(us, FOOT + .05, 1.2, 2.95, 'f', GREEN);
 const HOUSE = [[-2, .5, 'ashlar', STONE], [.5, 11, 'plaster', LIME]];
@@ -19,8 +20,14 @@ const F = {
   ultreia: { id: 193117497, y: 251.95, top: 10.6, plain: 1, ds: GOODS, e: [[64.5, 85.5], [55, 86.4]], v: HOUSE, h: [[.237, .5, 1.75, 2.15, 'S', '#17352a'], [.535, .1, 1.15, 2.55, 'S', DARK], [.865, .6, 1, 2.05, 'R', '#c2265f'], ...row([.225, .56, .865], 3.9, 1.2, 2.35, 'f', WHITE), ...row([.225, .56, .865], 7.1, 1.15, 2.2, 'f', WHITE)], b: [] },
   portico: { id: 193117499, y: 252.35, top: 10.8, plain: 1, ds: GOODS, e: [[76.9, 83.8], [64.5, 85.5]], v: HOUSE, h: [[.36, .5, 1.7, 2.3, 'S', DARK], [.535, .2, 1.1, 2.6, 'D', '#1b2420'], [.82, .1, 1.4, 2.35, 'S', DARK], ...row([.36, .575, .85], 3.9, 1.2, 2.35, 'f', WHITE), ...row([.36, .575, .85], 7.1, 1.15, 2.2, 'f', WHITE)], b: [] },
   raina: { id: 193117499, y: 252.35, top: 10.8, plain: 1, ds: GOODS, e: [[74.8, 99.8], [77.3, 84.5]], v: HOUSE, h: [[.14, 0, 1.05, 2.6, 'S', DARK], [.375, .3, 1.1, 2.3, 'S', '#1c3a2f'], [.61, 0, 1.05, 2.6, 'D', '#1f2a26'], [.845, .3, 1.1, 2.3, 'S', '#1c3a2f'], ...row([.14, .375, .61, .845], 3.9, 1.2, 2.35, 'f', WHITE), ...row([.14, .375, .61, .845], 7.1, 1.15, 2.2, 'f', WHITE)], b: [] },
+  arched: { id: GALLERY, y: 252.9, top: 11.9, plain: 1, e: [[81.8, 87.9], [80, 94.4]], v: [[-2, 3.5, 'ashlar', STONE], [3.5, 11.9, 'plaster', LIME]], h: [[.31, 0, 1.25, 2.35, 'O', DARK], [.79, 0, 1, 2.35, 'O', DARK], ...row([.27, .74], 3.75, 1.05, 2.35, 'f', WHITE)], b: [] },
 };
-export function planCorticela(W) { planFronts(W, F); }
+export function planCorticela(W) {
+  // The long house between Rúa da Raíña and Rúa do Vilar is lower on this side: its outline is divided, and each part has its own roof
+  const long = W.buildings.find(b => b.id === LONG), west = { ...long, id: GALLERY, r: [[81.5, 94.3, 81.4, 94.8, 80, 94.4, 81.8, 87.9, 94, 92.1, 93, 97.6]], sides: null, roof: null, skip: s => [s.ax, s.bx].every(x => x > 92.5) };
+  long.r = [[94, 92.1, 97.4, 93.3, 110.4, 97, 109.4, 102.3, 93, 97.6]]; long.sides = null; long.roof = null; W.buildings.push(west); planFronts(W, F);
+  lineRoof(west, [[81.8, 87.9], [94, 92.1], [93, 97.6], [80, 94.4]], 1.3, .14); lineRoof(long, [[94, 92.1], [110.4, 97], [109.4, 102.3], [93, 97.6]], 1.2, .14);
+}
 export function corticela(B, K, W, c) {
   K.c = c; const hang = (...a) => hanging(B, K, ...a), f = {}; Object.entries(F).forEach(([n, k], i) => { f[n] = front(B, K, W, c, k, 840 + i); });
   const at = (n, t) => F[n].h.filter(h => !t || t.includes(h[4])).map(([u, v, w, h]) => ({ m: u * f[n].length, v, w, h }));
@@ -49,6 +56,7 @@ export function corticela(B, K, W, c) {
   for (const i of [3, 4]) { const h = S[i]; text(K, g, 'MAELOC', h.m - .29, 2.6, .12, { w: -.12, r: .014, c: GOLD }); } for (const u of [.57, .79]) K.rod(g, [u * L - .3, 3.5, .08], [u * L + .3, 3.56, .3], .03, 'iron', 5, IRON);
   { const u = .57 * L, q = new Frame(B, g.p(u, 3.15, .25), g.n, g.t.map(x => -x)), r = new Frame(B, g.p(u, 3.15, 1.15), g.n.map(x => -x), g.t); for (const k of [q, r]) { k.box('paint', 0, 0, -.02, .9, .5, .02, lin('#15181a'), ''); text(K, k, 'MAELOC', .1, .18, .145, { w: .025, r: .015, c: PALE }); } K.rod(g, [u, 3.75, 0], [u, 3.75, 1.2], .018, 'iron', 5, IRON); for (const w of [.35, 1.05]) K.rod(g, [u, 3.6, w], [u, 3.76, w], .012, 'iron', 4, IRON); }
   let a = [0, 3.5, .08]; for (let i = 1; i <= 16; i++) { const b = [L * i / 16, 3.48 + (i % 2) * .04, .08]; K.rod(g, a, b, .02, 'iron', 4, IRON); a = b; } g.mould('trim', [[.05, -.25], [.14, -.16], [.3, -.06], [.36, 0], [0, .02]], 0, L, 10.2, c, true);
+  raina(B, K, W, c, f.arched);
   // Rúa de Fonseca: strips of granite run from band to band beside the windows; cables and small boxes along the first floor
   for (const n of ['ultreia', 'portico', 'raina']) { const g = f[n], L = g.length, top = F[n].top; for (const v of [3.55, 6.75]) g.box('ashlar', 0, v, 0, L, v + .3, .06, STONE, ''); g.box('ashlar', 0, top - .8, 0, L, top - .2, .06, STONE, ''); g.mould('trim', [[.05, -.25], [.14, -.16], [.3, -.06], [.36, 0], [0, .02]], 0, L, top, c, true);
     g.box('ashlar', L - .55, -1.5, 0, L, top - .2, .05, STONE, ''); for (const h of at(n, 'f')) { const low = h.v < 5, full = n === 'ultreia', e = h.v + h.h, t = full ? low ? 6.75 : top - .8 : e + .2; sides(g, h, low ? 3.85 : 7.05, t, full ? .27 : .19); g.box('ashlar', h.m - h.w / 2, e, 0, h.m + h.w / 2, t, .05, STONE, ''); if (low) for (let k = 0; k < 6; k++) { const u = h.m - h.w / 2 + .15 + k * (h.w - .3) / 5; K.ball(g, u, 4.78, -.04, .07, 5, .5, PALE); } }
@@ -66,6 +74,16 @@ export function corticela(B, K, W, c) {
     { // No-entry sign on a pole at the corner
       const o = [78.05, 83.95], n = Frame.wall(B, o[0] + .5, o[1] - .25, o[0] - .5, o[1] + .25, W.ground(...o)), m = n.length / 2, disc = (r, w, c) => { const a = Array.from({ length: 24 }, (_, i) => [m + Math.cos(i * Math.PI / 12) * r, 2.75 + Math.sin(i * Math.PI / 12) * r]); B.poly('paint', a.map(p => n.p(...p, w)), a, c, n.n); }; K.rod(n, [m, 0, 0], [m, 3.1, 0], .035, 'paint', 7, lin('#9a9d9e')); disc(.33, .045, PALE); disc(.31, .05, lin('#b3202b')); n.rect('paint', m - .22, 2.69, m + .22, 2.81, .055, PALE); n.box('paint', m - .36, 2.12, .02, m + .36, 2.36, .05, PALE, ''); }
     g.box('paint', 1.3, 4.1, 0, 1.55, 4.65, .2, lin('#a9aaa3'), ''); g.box('paint', 1.62, 4.1, 0, 2.05, 4.75, .22, lin('#b9bab4'), ''); }
+}
+// Opposite, at the top of Rúa da Raíña: two arched doors with iron fans in a stone ground floor, a balcony of wrought iron along the whole front, and a white glazed gallery two storeys high
+function raina(B, K, W, c, g) {
+  const L = g.length, R = random(5433), D = lin('#16302a'); g.box('ashlar', 0, 2.95, 0, L, 3.35, .05, STONE, '');
+  for (const [u, w] of [[.31, 1.25], [.79, 1]]) { const m = u * L, r = w / 2, a = (k, q, o = 0) => [m - Math.cos(Math.PI * k / 12) * q, 2.3 + Math.sin(Math.PI * k / 12) * q, o], fan = Array.from({ length: 13 }, (_, k) => a(12 - k, r)); B.poly('paint', fan.map(p => g.p(p[0], p[1], .03)), fan, lin('#0e1211'), g.n);
+    for (let k = 0; k < 12; k++) { K.rod(g, a(k, r + .1, .02), a(k + 1, r + .1, .02), .11, 'trim', 6); K.rod(g, a(k, r * .55, .05), a(k + 1, r * .55, .05), .012, 'iron', 4, IRON); } for (let k = 1; k < 12; k++) K.rod(g, a(k, .08, .05), a(k, r, .05), .012, 'iron', 4, IRON); for (const s of [-1, 1]) g.box('ashlar', Math.min(m + s * r, m + s * (r + .22)), -1, 0, Math.max(m + s * r, m + s * (r + .22)), 2.3, .05, STONE, '');
+    g.box('paint', m - r, 2.24, -.15, m + r, 2.34, .05, D, ''); for (const s of [-1, 1]) { const x0 = s < 0 ? m - r : m + .01, x1 = s < 0 ? m - .01 : m + r; g.box('paint', x0, 0, -.14, x1, 2.24, -.08, D, ''); g.rect('paint', x0 + .1, .95, x1 - .1, 2.1, -.075, lin('#a9bdb0')); g.box('paint', x0 + .1, .15, -.08, x1 - .1, .8, -.06, D, ''); } }
+  slab(K, g, .1, L - .05, 3.65, .75, c, [.5, L * .35, L * .65, L - .5]); iron(K, g, .12, L - .07, 3.65, .74, .95, .7);
+  for (const u of [.27, .74]) { const h = { m: u * L, w: 1.05 }; for (const s of [-1, 1]) g.box('ashlar', Math.min(h.m + s * .525, h.m + s * .7), 3.65, 0, Math.max(h.m + s * .525, h.m + s * .7), 6.25, .05, STONE, ''); g.box('ashlar', h.m - .525, 6.1, 0, h.m + .525, 6.3, .05, STONE, ''); }
+  g.mould('trim', [[.1, -.3], [.4, -.22], [.62, -.08], [.7, 0], [0, 0]], .05, L - .02, 6.65, c, true); gallery(g, .08, L - .05, 6.65, 9.2, PALE, R, .62); gallery(g, .08, L - .05, 9.25, 11.75, PALE, R, .62); g.box('paint', .05, 9.14, 0, L - .02, 9.3, .68, PALE, ''); K.rod(g, [.06, -.5, .1], [.06, 11.6, .1], .055, 'paint', 7, lin('#3b302d'));
 }
 // Black board hanging from an iron arm, lettered on both sides
 function hanging(B, K, g, u, v, l, name, h) { const q = new Frame(B, g.p(u, v, .2), g.n, g.t.map(x => -x)), r = new Frame(B, g.p(u, v, .2 + l), g.n.map(x => -x), g.t); for (const k of [q, r]) { k.box('paint', 0, 0, -.02, l, .42, .02, lin('#15181a'), ''); text(K, k, name, .08, .21 - h / 2, h, { w: .025, r: .01, c: PALE }); } K.rod(g, [u, v + .6, 0], [u, v + .6, l + .3], .018, 'iron', 5, IRON); for (const w of [.3, l + .1]) K.rod(g, [u, v + .4, w], [u, v + .6, w], .01, 'iron', 4, IRON); }

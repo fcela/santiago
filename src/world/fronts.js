@@ -31,7 +31,7 @@ export const FRONTS = {
   97404899: 'p rg', 1235861334: 's wg', 97405029: 'p dg', 1235861331: 'p dg', 97404840: 'p dg', 97404852: 's dg', 539822350: 'p rr', 97404801: 'p rr', 97405002: 's w', 1272093957: 'p Bg', 97404915: 'p ww',
   // San Lázaro, from photographs of 2016: south side from east to west, then north side
   1177326863: 'p#d6d5cc w', 1177326862: 's ww k', 1177326865: 'p#dcd8cc w ke 2', 1177326860: 'p#b9bba6 w', 
-  1177326818: 'p#cdc9bb w', 1177326819: 'p#cdc9bb w', 1177326820: 'p#cdc9bb w', 1177326822: 'p#9c9888 ww k', 1177326823: '#bdb39c ww', 420895795: 'p#d6d5cc ww', 1177326857: 'p#d6d5cc w', 1177326855: 'p#b3b3ac w', 1177326854: 'p#d6d5cc w', 420895814: 'p#a5a59e r k', 1753284: 's#94805f ww',
+  1177326822: 'p#9c9888 ww k', 1177326823: '#bdb39c ww', 420895795: 'p#d6d5cc ww', 1177326857: 'p#d6d5cc w', 1177326855: 'p#b3b3ac w', 1177326854: 'p#d6d5cc w', 420895814: 'p#a5a59e r k', 1753284: 's#94805f ww',
   1270424724: 'p#d6d5cc w', 1177231345: 'p#d6d5cc b k', 
   // Opposite the modern shops before San Lázaro: blocks with paired windows, bays and corner balconies
   504518519: '#cbbfa8 www k', 504518530: '#c4b69c wb k', 504518522: '#d6cdb9 wbw k', 1281237609: '#cbbfa8 bww k', 504518524: '#c9bda4 wwb k', 504518521: '#d6cdb9 www k', 504518528: '#c2b49a bww k', 1281237610: '#dcdad1 www k', 843949318: '#bba98c www k',

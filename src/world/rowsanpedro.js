@@ -84,6 +84,7 @@ const SQUARE = {
     [868.65, -126.75, 0, '#e2e1dc', { g: 3, G: 'W.6:.8', U: ['w1:.9'], at: [[.35]], t: 's' }]],
   97230861: [
     [858.05, -115.2, 9.2, OLD, { g: 3.1, G: `D.17:1.1${BLACK} R.55:1.5#4c68a0 W.85:.8#2f4a3c`, U: ['wbw:1', 'w3:1'], at: [[.17, .55, .85], [.17, .55, .85]], t: 's', apron: 1, f: '#3f5a48', n: [[.47, .63, 2.5, 2.85, '#d8d6cc']] }],
+    [863.9, -108.75, 0, OLD, { g: 3.1, G: '', U: ['w2:.95', 'w2:.95'], t: 's', f: '#4f6a78' }],
     [869.45, -115.5, 0, OLD, { g: 3.1, G: 'B.38:.8 B.66:.8', U: ['wbw:1', 'w3:.95'], at: [[.12, .38, .66], [.12, .38, .66]], t: 's', f: '#4f6a78' }]],
   // West side, from the corner of Rúa de San Pedro up Rúa da Cruz de San Pedro
   98642008: [841.05, -116.75, 7.8, OLD, { g: 3, G: 'F.52:1.15#5b5f5c D.87:1.1#2b2724', U: ['w1:1.05', 'w1:.85'], at: [[.55], [.55]], t: 's', apron: 1, p: FOOT }],
@@ -100,6 +101,8 @@ F.T[98642017].push([837.4, -121.5, 0, W, { g: 3, G: `B.2:.8 F.52:1.05#7a2f2a D.8
 F.T[97225176].push([839.25, -141.1, 0, W, { g: 2.9, G: `F.08:1.5${WHITE} F.4:1.1${WHITE} d.63:1.05${WHITE} R.86:2.3#6f7573`, U: ['brrr:1.05', '0'], at: [[.12, .4, .66, .88]], t: 's' }]);
 export function planRowSanPedro(W) {
   planTerrace(W, F.T);
+  // The city map has zebra crossings in the square; it was paved again in 2022 and the pictures of 2024 show none
+  const square = ([x, z]) => x > 826 && x < 862 && z > -146 && z < -118; W.city.zebra = W.city.zebra.filter(l => !square(l)); W.points.crossing = W.points.crossing.filter(p => !square(p));
   // The height survey gives two trees on the north pavement; the pictures of 2016 and 2024 show none
   W.trees = W.trees.filter(t => Math.hypot(t[0] - 643, t[1] + 85) > 1.5 && Math.hypot(t[0] - 661, t[1] + 88) > 1.5);
 }

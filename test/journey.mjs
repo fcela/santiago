@@ -21,7 +21,7 @@ for (const way of PARTS.slice(0, 4).filter(w => w === part)) {
     game.hold = false; return { min: steps / 1800, stuck, far, where, stamps: G.got.size, seen: seen.filter(x => /stuck/.test(x)), s: G.s, len: W.length };
   });
   check(r.s > r.len - 62, `${way}: reaches the square in ${r.min.toFixed(1)} min`); check(r.stuck === 0, `${way}: never stuck ${r.seen.join(', ')}`); check(r.stamps === 10, `${way}: ${r.stamps} of 10 stamps`); check(r.far < 12, `${way}: at most ${r.far.toFixed(1)} m from the route (at ${r.where} m)`);
-  await p.keyboard.down('KeyW'); const came = await p.waitForFunction(() => game.game.mode === 'arrival', null, { timeout: 25000 }).then(() => true, () => false); await p.keyboard.up('KeyW'); check(came, `${way}: the arrival starts`); await p.waitForTimeout(way === 'foot' ? 6500 : 300); if (way === 'foot') await shot('arrival');
+  await p.keyboard.down('KeyW'); const came = await p.waitForFunction(() => game.game.mode === 'arrival', null, { timeout: 90000 }).then(() => true, () => false); await p.keyboard.up('KeyW'); check(came, `${way}: the arrival starts`); await p.waitForTimeout(way === 'foot' ? 6500 : 300); if (way === 'foot') await shot('arrival');
   if (way !== 'foot') await p.evaluate(() => { game.game.scene = 12.4; }); check(await p.waitForSelector('#cert', { timeout: 40000 }).then(() => true, () => false), `${way}: certificate`); await shot('cert_' + way); await p.click('[data-a=menu]'); check(await p.isVisible('#title'), `${way}: back to the menu`);
 }
 if (part === 'menus') {

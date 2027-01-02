@@ -4,8 +4,6 @@
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { drawGroundFloors, groundFloors } from './groundfloor.js';
-import { random } from './houses.js';
-import { roundTree } from './prazafonseca.js';
 import { planTerrace } from './terrace.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, ROSE = '#ab937d', TEAL = '#47565a', BROWN = '#5a4541', MAROON = '#64202c', DARK = '#2b2d2f', RED = '#6f1822', PALE = '#dddbd4', EARTH = '#4f4238', SLATE = '#45484b';
 const bays = (P, c) => P.map(u => [+(u - .06).toFixed(3), +(u + .06).toFixed(3), 0, 1, c]), twice = a => [a, a], F = groundFloors([], ROSE, ROSE), base = { m: 'ashlar', g: 3.2, gm: 'plaster', gc: '#b9a995' };
@@ -40,10 +38,4 @@ export function planMuina(W) {
 export function muina(B, K, W, c) {
   drawGroundFloors(B, K, W, c, F);
   for (const [id, p, q, u] of [[504518528, [2447.3, -664.1], [2463.7, -664.4], 1], [504518526, [2300.5, -674.8], [2325.6, -671.5], 1], [504518519, [2339.1, -669.4], [2358.4, -666.9], 0]]) { const b = W.buildings.find(b => b.id === id), e = Frame.wall(B, ...p, ...q, 0), s = u ? e.length : -.4; e.box('ashlar', s, b.y + b.h - 5.5, 0, s + .4, b.y + b.h, .4, lin(ROSE), 'd'); } // corners of the overhanging upper storeys
-  const R = random(77), [x, z] = ISLE, y = W.ground(x, z), f = new Frame(B, [x, y, z], [1, 0, 0], [0, 0, 1]), steel = lin('#9aa0a2'), cap = lin('#8a8470');
-  // Lamps of the roundabout: a straight mast and eight curved ones round it, each with a flat round lantern
-  const lamp = (g, v, w) => { g.lathe('metal', [[.08, .3], [.5, .22], [.62, .1], [.6, .04], [.3, 0]], 0, v, w, 14, cap); g.lathe('paint', [[.3, 0], [.22, -.16], [0, -.2]], 0, v, w, 12, lin('#e8e2cf')); };
-  K.rod(f, [0, 0, 0], [0, 11.4, 0], .07, 'metal', 8, steel); lamp(f, 11.2, 0);
-  for (let i = 0; i < 8; i++) { const g = f.turn(i * Math.PI / 4 + .2), h = i % 2 ? 8.6 : 7, P = [...Array(9)].map((_, k) => { const t = k / 8; return [0, h * Math.sin(t * 1.62) + (t > .9 ? -.1 : 0), .7 + 2.9 * t ** 3.2]; }); for (let k = 1; k < 9; k++) K.rod(g, P[k - 1], P[k], .05, 'metal', 6, steel); lamp(g, P[8][1] - .3, P[8][2]); }
-  for (let i = 0; i < 11; i++) { const a = i * .571 + R() * .3, d = 2.2 + R() * 3, r = .8 + R() * .5, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; roundTree(B, K, R, X, W.ground(X, Z), Z, r, -r * .35, i % 3 ? ['#3f6328', '#557a30', '#2f4d1e', '#4a6d2b', '#24401a'] : ['#7d6d3a', '#69743a', '#8a7a48', '#5a6a30', '#4a5528']); }
 }

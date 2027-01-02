@@ -1,0 +1,23 @@
+// Roundabout of Rúa da Muíña and the road west of it, from street pictures of March 2026 (Mapillary) and the aerial picture: six curved stems with hanging lanterns among junipers, raised median of flagstones, arched traffic lights, signs, purple plums round the car park.
+import * as THREE from 'three/webgpu';
+import { twig } from './dressing.js';
+import { random } from './houses.js';
+import { arched, crossing, facing, median, passRight, roundabout } from './roadsigns.js';
+const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; };
+const ISLE = [2328.9, -648], MEDIAN = [[[2253, -662.2], [2253, -661.3]], [[2285.2, -658.6], [2287.9, -656.4]], [[2300, -657.9], [2299.6, -654.9]], [[2305.4, -657.7], [2304.8, -654]]];
+const PLUMS = [[2294.8, -645.2, 5], [2299.4, -641.9, 4.6], [2303.5, -639.6, 5.2], [2279.7, -642.7, 4.3], [2284.5, -640, 4.2], [2292, -635.5, 4], [2297, -632.4, 4.2], [2305.4, -628.3, 4.2], [2312.2, -631.4, 5.4], [2311.9, -622.9, 5.2]];
+// Stems: direction and distance of the lantern (east, south), height of the tip
+const STEMS = [[-1.3, -2.3, 8.6], [-.9, 2, 6.9], [-1.4, -1.6, 5.3], [.9, 1.3, 5.5], [1.6, .9, 4.9], [-.1, 3, 7.5]];
+const POSTS = { west: [2304.7, -645.6], east: [2310.3, -662.6], exit: [2346.5, -640.8], arrow: [2286, -657.6], walk: [2303.6, -656], round: [2319.3, -650.3] };
+export function aboutSurface(fill) { fill([[...MEDIAN.map(m => m[0]), ...MEDIAN.map(m => m[1]).reverse()].flat()], 'flag'); fill([[2338.5, -641, 2347, -643, 2369, -642, 2369, -636, 2352, -635.5, 2341, -628, 2335.5, -631.5]], 'flag'); }
+export function planAbout(W) { for (const [k, r] of [['lamp', 4], ['bollard', 9]]) W.city[k] = W.city[k].filter(([x, z]) => Math.hypot(x - ISLE[0], z - ISLE[1]) > r); for (const t of W.trees) if (PLUMS.some(q => Math.hypot(q[0] - t[0], q[1] - t[1]) < 2.3)) t[2] = -1; W.trees = W.trees.filter(t => t[2] > 0); W.trees.push(...PLUMS.map(([x, z, h]) => [x, z, h, 4, h * .4, 1])); for (const p of Object.values(POSTS)) W.disc(...p, .25); }
+export function about(B, K, W) {
+  const near = K.fine !== false, R = random(2328), DARK = lin('#34383a'), LID = lin('#4b4e4e'), base = facing(B, W, ISLE, 0, 1), n = near ? 10 : 6;
+  for (const [e, s, H] of STEMS) { const r = Math.hypot(e, s), f = facing(B, W, [ISLE[0] + e / r * .5, ISLE[1] + s / r * .5], e, s), P = t => [0, H * (1.28 * t - .28 * t ** 2.4), (r - .5 + .35) * (.06 * t + .94 * t ** 3.3)], N = near ? 16 : 7; for (let i = 0; i < N; i++) K.rod(f, P(i / N), P((i + 1) / N), .085 - .045 * (i / N), 'metal', n, DARK);
+    const [, y, w] = P(.95), q = (k, a, b, r0, c) => f.lathe(k, [[r0[0], a], [r0[1], b]], 0, y, w, near ? 18 : 8, c); K.rod(f, [0, y, w], [0, y - .25, w], .015, 'metal', 5, DARK); f.lathe('metal', [[.44, -.78], [.42, -.74], [.2, -.66], [.08, -.6], [.03, -.22], [0, -.2]], 0, y, w, near ? 18 : 8, LID); f.lathe('metal', [[0, -1], [.25, -.99], [.27, -.95], [.27, -.84], [.31, -.82], [.31, -.78], [.44, -.78]], 0, y, w, near ? 18 : 8, DARK); K.ball(f, 0, y - .99, w, .2, 10, .45, lin('#8d8a7c')); }
+  // Low junipers in cushions on the east half and along the west rim, tuft of reddish grass
+  const C = ['#a3b985', '#b4c892', '#93aa76', '#c0d19f'].map(h => lin(h)), up = [0, 1, 0]; for (let i = 0; i < 44; i++) { const a = i < 30 ? -1.5 + 3 * R() : Math.PI + (R() - .5) * 2.2, d = i < 30 ? 2 + R() * 5.8 : 5 + R() * 1.6, X = ISLE[0] + Math.cos(a) * d, Z = ISLE[1] + Math.sin(a) * d, y = W.ground(X, Z), r = .55 + R() * .6; for (let k = near ? 170 : 26; k--;) { const g = R() * 6.283, e = Math.acos(R()), o = [Math.sin(e) * Math.cos(g), Math.cos(e), Math.sin(e) * Math.sin(g)], t = [-Math.sin(g), 0, Math.cos(g)]; twig(B, [X + o[0] * r, y + o[1] * r * .85, Z + o[2] * r], t, up, [o[0] * .6, .8, o[2] * .6], C[R() * 4 | 0], R, (near ? .12 : .3) + R() * .06); } }
+  for (let i = near ? 420 : 60; i--;) { const a = R() * 6.283, d = Math.sqrt(R()) * 1.1, X = ISLE[0] - 2.5 + Math.cos(a) * d, Z = ISLE[1] + 4.6 + Math.sin(a) * d, y = W.ground(X, Z), h = .7 + R() * .5; K.rod(base, [X - ISLE[0], y - base.o[1], Z - ISLE[1]], [X - ISLE[0] + Math.cos(a) * .25, y - base.o[1] + h, Z - ISLE[1] + Math.sin(a) * .25], .006, 'paint', 3, lin(['#6a4038', '#7a5040', '#8a6a4c'][R() * 3 | 0])); }
+  median(B, W, MEDIAN, 'slabs', lin('#857a69', .6));
+  arched(K, facing(B, W, POSTS.west, -.97, -.2), 1, 4.6); arched(K, facing(B, W, POSTS.east, .97, .1), 1, 3.6); arched(K, facing(B, W, POSTS.exit, -.97, -.24), 1, 3.2); passRight(K, facing(B, W, POSTS.arrow, -.99, -.12)); crossing(K, facing(B, W, POSTS.walk, -.99, -.12)); roundabout(K, facing(B, W, POSTS.round, -.97, -.24));
+}

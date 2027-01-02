@@ -34,6 +34,7 @@ import { valinoSurface } from './cancelas.js';
 import { cuttingSurface } from './lazarocutting.js';
 import { crossingsSurface } from './crossings.js';
 import { templarioSurface } from './templario.js';
+import { subidaSurface } from './subida.js';
 import { portaSurface } from './portaitineris.js';
 import { lazaroStreetSurface } from './lazarostreet.js';
 import { aboutSurface } from './muinaroundabout.js';
@@ -151,7 +152,7 @@ export class Ground {
     concheirosSurface(line, fill); concheirosSulSurface(fill); crossingSurface(line, fill); pavillonSurface(W, line, fill); valinoSurface(line, fill); streetSurface(line, fill); lazaroSurface(line, fill); fontesSurface(line, fill); bonavalSurface(line, fill); caminoSurface(fill); rodasSurface(fill); pargaSurface(fill); muroSurface(fill); atalaiaSurface(fill); roqueSurface(fill); altoSurface(fill); santaClaraSurface(fill); pastorizaSurface(fill); caetanoSurface(fill); homeSantoSurface(fill); triacastelaSurface(fill); pamplonaSurface(fill); montePostesSurface(fill); boxesSurface(fill); altiboiaSurface(fill); conservatorioSurface(fill); bombeirosSurface(fill); sanFranciscoSurface(fill); sanMartinSurface(fill); rochasSurface(fill); gardenSurface(line, fill); stripSurface(line, fill); vesadaSurface(line, fill); parkSurface(line, fill); muinaSurface(line, fill); aboutSurface(fill); lazaroStreetSurface(fill);
     fill([sanPedroSquare], 'sett'); fill([belvisCobbles], 'sett'); fill([trompasRoad], 'concrete'); fill([trompasPavement], 'slab'); virxeSurface(fill); fonteSurface(fill); odontoloxiaSurface(fill); ruaSanFranciscoSurface(fill); hortaSurface(fill); xelmirezGardenSurface(fill); fill([ensinanzaCorner], 'slab'); line(arzuaPavement, 4.4, 'slab'); line([502, -606, 505, -619, 507.5, -624, 516, -626], 4, 'slab'); line(arzuaRoad, 5.7, 'concrete'); for (const [p, w] of lugoGrass) line(p, w, 'grass');
     viguriArribaSurface(line, fill); calzadaSurface(line, fill); lagartosSurface(line); loureirosSurface(line, fill); tendasSurface(line, fill); cruzSurface(line); campoSurface(fill); schoolSurface(fill); penasSurface(fill); castroSurface(line, fill); estrelaSurface(line, fill); fill([ensinanzaBay], 'asphalt'); fill([ensinanzaWest], 'flag'); casetaSurface(fill); obradoiroSurface(fill);
-    cuttingSurface(line, fill); portaSurface(line, fill); templarioSurface(line, fill); crossingsSurface(line, fill);
+    cuttingSurface(line, fill); portaSurface(line, fill); templarioSurface(line, fill); subidaSurface(line, fill); crossingsSurface(line, fill);
     return jobs;
   }
   // Whether grass grows at a point (2 m map).

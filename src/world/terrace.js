@@ -3,6 +3,7 @@
 // x, z: middle of the street front on the map; h: eave above the street, 0 keeps the mapped one; wall: its colour. g: height of the ground floor; G: its openings from left to right,
 // "type.position:width#colour" with the position as a share of the front; gc: its colour if it differs. Types: G garage, M metal gate with a grille above,
 // r carved coats of arms [from, to, v0, v1, seed]
+// ds what the shop windows show ('goods' or 'clothes'), np no rainwater pipe
 // w awnings [from, to, height of the front edge, colour, depth]
 // R roller shutter, D door, d glazed door, W window, L window with a low rail, B window with bars, S shop window, F full-height glazing, V window behind closed panelled shutters, O dark opening, A arch to a porch, Y shop front under a large arch, H arch one can walk through, X the same with a flat lintel. U: one entry for each floor above, "type count:width"; types: w window, r tall window behind a rail,
 // b tall window with a balcony, q balcony set back into the front, 0 none; several letters give the bays one by one, as in "wbw", and so do several widths, as in "wqw:1.5,4,1". t: colour of the painted bands round the openings, "s" for granite; f: colour of the joinery; p: [height, colour] of the base.
@@ -17,7 +18,7 @@ import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { on } from './chapels.js';
 import { cables, pipe } from './frontage.js';
-import { gallery, railing, random, sash, surround, wall } from './houses.js';
+import { gallery, railing, random, sash, stock, surround, wall } from './houses.js';
 // Alpha of a wall colour that marks fresh paint, see plaster in materials.js
 export const CLEAN = 254 / 255;
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, IRON = lin('#1f2122'), DARK = lin('#1b1d1f'), PAINT = '#ecebe6';
@@ -61,7 +62,7 @@ function house(B, K, W, c, id, e, top, color, o) {
       if (cut < t) { q0.rect('pane', a, cut, b, t, -.15, [1, 1, 1, 0]); const iron = q > .72, m = Math.max(2, Math.round(h.w / (iron ? .12 : .34))); for (let i = 1; i < m; i++) { const u = a + h.w * i / m, r = iron ? .008 : .015; q0.box(iron ? 'iron' : 'paint', u - r, cut, -.15, u + r, t, -.12, iron ? IRON : col, ''); } for (const [x0, z0, x1, z1] of [[a, cut - .03, b, cut + .04], [a, t - .05, b, t], [a, cut, a + .05, t], [b - .05, cut, b, t]]) q0.box('paint', x0, z0, -.17, x1, z1, -.11, col, ''); } }
     if (h.k === 'd') sash(q0, h, col, R, { rows: 3, solid: .7, back: .14 }); if (h.k === 'F') sash(q0, h, col, R, { rows: 1, back: .12 }); if (/[WLB]/.test(h.k)) { sash(q0, h, col, R, { rows: 2, back: .13 }); if (h.k === 'B') bars(q0, h); if (h.k === 'L') railing(q0, a + .01, b - .01, s + .02, -.03, .05, .6, IRON, .11); }
     if (h.k === 'Y') { q0.rect('display', a, s, b, t, -.45, [1, 1, 1, R()]); for (const p of [.3, .66]) q0.box('paint', a + h.w * p - .03, s, -.46, a + h.w * p + .03, t, -.38, col, ''); q0.box('paint', a, s + 2.35, -.46, b, s + 2.43, -.38, col, ''); }
-    if (h.k === 'S') { q0.rect('display', a, s, b, t, -.14, [1, 1, 1, R()]); for (const u of [a, b - .06, ...(h.w > 2 ? [(a + b) / 2 - .03] : [])]) q0.box('paint', u, s, -.16, u + .06, t, -.08, col, ''); for (const v of [s, t - .06]) q0.box('paint', a, v, -.16, b, v + .06, -.08, col, ''); } }
+    if (h.k === 'S') { const q = R(); q0.rect('display', a, s, b, t, -.14, o.ds ? stock(o.ds, Math.floor(q * 5)) : [1, 1, 1, q]); for (const u of [a, b - .06, ...(h.w > 2 ? [(a + b) / 2 - .03] : [])]) q0.box('paint', u, s, -.16, u + .06, t, -.08, col, ''); for (const v of [s, t - .06]) q0.box('paint', a, v, -.16, b, v + .06, -.08, col, ''); } }
   // Floors above
   const U = o.U || [], F = o.j ? f.shift(0, 0, o.j) : f, k = U.length, S = k ? (H - g) / k : 0, holes = [], hung = o.y || [], hid = (u, i) => hung.some(([a, b, p, q]) => u > a * L - .3 && u < b * L + .3 && i >= p && i <= q);
   if (o.j) { f.box('trim', 0, g - .12, -.1, L, g, o.j, c, ''); for (const u of [0, L - .04]) f.box(mat, u, g, 0, u + .04, H, o.j, wc, ''); }
@@ -79,7 +80,7 @@ function house(B, K, W, c, id, e, top, color, o) {
   for (const [a, b, v0, v1, col] of o.n || []) { const s = ground((a + b) / 2 * L); f.box('paint', a * L, s + v0, 0, b * L, s + v1, .12, lin(col), ''); }
   // Panels storey by storey: [from, to, first floor, last floor, colour, lower and upper edge as shares of the storey, material, how far they stand out]
   for (const [a, b, i0, i1, col, lo = 0, hi = .28, m, out = .05] of o.e || []) for (let i = i0; i <= i1; i++) if (m === 'slats') { const v0 = g + (i + lo) * S, v1 = g + (i + hi) * S, k = lin(col); F.box('paint', a * L, v0, 0, b * L, v1, .015, k.map((q, j) => j < 3 ? q * .55 : q), ''); for (let v = v0; v < v1 - .05; v += .11) F.box('paint', a * L, v, 0, b * L, v + .06, .06, k, ''); } else F.box(m || 'plaster', a * L, g + (i + lo) * S, 0, b * L, Math.min(H, g + (i + hi) * S), out, lin(col), '');
-  if (o.s) { pipe(f, L - .07, ground(L), H - .15, id); if (k && !P) cables(f, L, Math.min(H - .4, ground(0) + (o.g ?? 2.9) + .1), Math.min(H - .4, ground(L) + (o.g ?? 2.9) + .1), id); }
+  if (o.s) { if (!o.np) pipe(f, L - .07, ground(L), H - .15, id); if (k && !P) cables(f, L, Math.min(H - .4, ground(0) + (o.g ?? 2.9) + .1), Math.min(H - .4, ground(L) + (o.g ?? 2.9) + .1), id); }
   F.mould('trim', [[.02, -.16], [.1, -.1], [.16, -.03], [.16, 0], [0, 0]], 0, L, H, c, true, 0);
 }
 // Wide window level with the wall: grey panel below, one broad fixed light above two narrow ones and a casement at each side

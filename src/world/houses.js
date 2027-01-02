@@ -6,7 +6,7 @@ import { Frame } from '../engine/geometry.js';
 import { horreo, shelter } from './small.js';
 const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 // Tint for 'display' that fixes what a shop window shows: 'goods' on shelves or 'clothes' on figures. The material derives it from the number in alpha (materials.js); these numbers give the wanted kind
-export const stock = (kind, i = 0) => [1, 1, 1, ({ goods: [13, 14, 15, 32, 28], clothes: [3, 7, 16, 18, 37] }[kind][i % 5] + .5) / 255];
+export const stock = (kind, i = 0) => [1, 1, 1, ({ goods: [13, 14, 15, 32, 28], clothes: [3, 7, 16, 18, 37] }[kind][i % 5]) / 255];
 export const random = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const pick = (R, a) => a[R() * a.length | 0], tone = (c, k, a = 0) => [c[0] * k, c[1] * k, c[2] * k, a];
 export const C = {

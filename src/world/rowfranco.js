@@ -45,6 +45,8 @@ function dakar(B, K, W) {
       for (let k = 0; k < 7; k++) { const h = t => { const e = (t - 3.5) / 3.5 * 1.45; return [Math.sin(e) * .27, Math.cos(e) * .25]; }, [a, b] = h(k), [c, d] = h(k + 1), T = t => .8 - Math.abs(t - 3.5) * .035, l = [q(a, .47, b * .9), q(c, .47, d * .9), q(c, T(k + 1), d * 1.1), q(a, T(k), b * 1.1)].map(p => f.p(...p)); B.quad('paint', ...l, 0, 0, 1, 1, CHAIR); B.quad('paint', l[1], l[0], l[3], l[2], 0, 0, 1, 1, CHAIR); } const p = f.p(u, 0, w); W.disc(p[0], p[2], .22); } });
 }
 const YARD = [[29.8, 250.4], [27.8, 257.9]];
+// The street sells souvenirs, wine and food: no dressed figures in its windows
+for (const rows of Object.values(F.T)) for (const r of rows) r[4].ds ??= 'goods';
 export function planRowFranco(W) { planTerrace(W, F.T); for (let i = 0; i <= 8; i++) W.disc(YARD[0][0] + (YARD[1][0] - YARD[0][0]) * i / 8, YARD[0][1] + (YARD[1][1] - YARD[0][1]) * i / 8, .6); }
 export function rowFranco(B, K, W, c) {
   drawGroundFloors(B, K, W, c, F); dakar(B, K, W);

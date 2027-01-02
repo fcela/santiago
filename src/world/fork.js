@@ -4,7 +4,7 @@ import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { H, flatter, level, on, plane } from './chapels.js';
 import { text } from './lettering.js';
-import { random, sash, surround, wall } from './houses.js';
+import { random, sash, stock, surround, wall } from './houses.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = lin('#e6e4de'), PLASTER = lin('#dedcd5'), GREEN = lin('#22343a'), IRON = lin('#1a1b1d'), WARM = lin('#a8906a'), DARK = [.05, .06, .065, .85];
 const STONE = 193319734, PLAIN = 193319758, A = [3.5, 331.3], M = [5.2, 332.6], N = [5.6, 332.9], Z = [7.4, 333.8], BACK = [6.5, 324.9], CUT = 2.6, REACH = 6.4; // length of the balcony along Rúa do Franco
 export function planFork(W) {
@@ -21,8 +21,8 @@ export function fork(B, K, W, c) {
   f.box('paint', CUT - .05, 8.22, -.1, L + .3, 8.36, .4, GREEN, ''); f.box('plaster', CUT - .02, 7.6, -.8, CUT + .02, 8.3, .02, PLASTER, '');
   for (const h of [low, tall]) { sash(f, h, WHITE, R, { rows: h === low ? 3 : 5, solid: h === tall ? .45 : 0 }); surround(f, h, c, .16, .03, h === low); } for (const h of dark) { sash(f, h, GREEN, R, { rows: 3 }); f.box('paint', h.u - .06, h.v - .06, 0, h.u + h.w + .06, h.v, .05, GREEN, ''); }
   f.box('iron', tall.u - .2, tall.v + tall.h + .04, 0, tall.u + tall.w + .2, tall.v + tall.h + .12, .06, lin('#7a4a34'), '');
-  for (const h of [show, pane]) { f.rect(h === show ? 'display' : 'glass', h.u, h.v, h.u + h.w, h.v + h.h, -.2, h === show ? [1, 1, 1, 3] : DARK); for (const v of [0, .33, .66, .96]) f.box('paint', h.u, h.v + h.h * v, -.18, h.u + h.w, h.v + h.h * v + .06, -.1, WHITE, ''); for (const k of [0, 1]) f.box('paint', h.u + (h.w - .06) * k, h.v, -.2, h.u + (h.w - .06) * k + .06, h.v + h.h, -.06, WHITE, ''); }
-  f.box('paint', 1, 2.12, 0, 2.2, 2.75, .07, lin('#17181a'), ''); text(K, f, 'RECUERDOS', 1.1, 2.5, .13, { c: WHITE, w: .085, r: .008 }); text(K, f, 'SOUVENIRS', 1.1, 2.2, .07, { c: WHITE, w: .085, r: .005 }); f.box('paint', .3, 2.3, 0, .8, 2.7, .04, lin('#4f8f82'), '');
+  for (const h of [show, pane]) { f.rect(h === show ? 'display' : 'glass', h.u, h.v, h.u + h.w, h.v + h.h, -.2, h === show ? stock('goods', 1) : DARK); for (const v of [0, .33, .66, .96]) f.box('paint', h.u, h.v + h.h * v, -.18, h.u + h.w, h.v + h.h * v + .06, -.1, WHITE, ''); for (const k of [0, 1]) f.box('paint', h.u + (h.w - .06) * k, h.v, -.2, h.u + (h.w - .06) * k + .06, h.v + h.h, -.06, WHITE, ''); }
+  f.box('paint', .95, 2.08, 0, 2.3, 2.92, .07, lin('#17181a'), ''); text(K, f, 'RECUERDOS', 1.35, 2.7, .1, { c: WHITE, w: .085, r: .007 }); text(K, f, 'PADOSIN V', 1.1, 2.43, .145, { c: WHITE, w: .085, r: .011 }); text(K, f, 'SOUVENIRS', 1.05, 2.17, .08, { c: WHITE, w: .085, r: .006 }); f.box('paint', .3, 2.3, 0, .8, 2.7, .04, lin('#4f8f82'), '');
   // Balcony round the corner, on a base that narrows downwards
   const w = Frame.wall(B, ...BACK, ...A, y), l = Math.hypot(A[0] - BACK[0], A[1] - BACK[1]), at = (g, u, d) => { const p = g.p(u, 0, d); return [p[0], p[2]]; }, path = d => [at(w, l - REACH, 0), at(w, l - REACH, d), at(w, l - .1, d), at(w, l + d * .45, d * .8), at(f, -d * .45, d * .8), at(f, .15, d), at(f, 2.45, d), at(f, 2.45, 0)], bar = (a, b, r) => K.rod(O, a, b, r, 'iron', 4), O = new Frame(B, [0, 0, 0], [1, 0, 0], [0, 0, 1]);
   const slab = (d, v0, v1) => { const P = path(d), cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length; for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]], n = [b[1] - a[1], 0, a[0] - b[0]], q = n[0] * ((a[0] + b[0]) / 2 - cx) + n[2] * ((a[1] + b[1]) / 2 - cz) < 0 ? -1 : 1, k = Math.hypot(n[0], n[2]) || 1; plane(B, 'trim', [[a[0], y + v0, a[1]], [b[0], y + v0, b[1]], [b[0], y + v1, b[1]], [a[0], y + v1, a[1]]], n.map(x => x * q / k), c); }

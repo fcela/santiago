@@ -126,7 +126,7 @@ export class Ground {
     for (const k of ['asphalt', 'gravel', 'slab']) for (const p of PAVED[k]) fill([p], k); // parking bays, tree strip and pavements west of San Lázaro
     for (const [k, p] of aprons(W)) fill([p], k);
     for (const a of W.areas) if (NAME[a.k] && a.k !== 'field' && a.k !== 'wood') fill(a.r, NAME[a.k]);
-    const mid = r => { const n = Math.floor(r.p.length / 4) * 2; return oldTown(r.p[n], r.p[n + 1]); }, order = r => /path|track/.test(r.k) ? 0 : /footway|steps|cycleway/.test(r.k) ? 1 : 2;
+    const mid = r => { const n = Math.floor(r.p.length / 4) * 2; return oldTown(r.p[n], r.p[n + 1]); }, order = r => /path|track/.test(r.k) ? 0 : /footway|steps|cycleway/.test(r.k) ? 1 : mid(r) ? 2 : /primary|secondary|tertiary/.test(r.k) ? 4 : /sett|cobble|paving|concrete/.test(r.s) ? 2 : 3; // outside the old town the asphalt of a main road runs on across the mouths of paved side streets
     for (const r of W.roads) if (CAR.test(r.k) && !mid(r)) line(r.p, r.w + 4.6, /sett|cobble|paving/.test(r.s) ? 'slab' : 'paver');
     for (const r of W.roads) if (r.n === 'Rúa do Castro' && r.w === 5 && r.p[0] < 271) r.s = 'sett'; else if (r.n === "Rúa do Castrón d'Ouro" && r.k === 'tertiary') r.s = 'sett'; // river cobbles between granite strips in the photographs
     // Paved from wall to wall: roadway, parking bays and pavements between the houses
@@ -185,7 +185,7 @@ export class Ground {
       const pav = courses(q, .3, .3, 0), pj = smoothstep(.003, .009, pav.d).oneMinus().mul(mix(float(1), float(.3), far)), pavC = rgb('#7d7c79').mul(pav.seed.mul(.14).add(.92)).mul(grain(w.mul(.8), .4)).mul(mix(float(1), float(.5), pj));
       const pour = courses(q, 4.6, 6, .5), oj = smoothstep(.008, .02, pour.d).oneMinus().mul(mix(float(1), float(.4), far)), pourC = rgb('#83827e').mul(pour.seed.mul(.12).add(.94)).mul(grain(w.mul(.45), .5)).mul(mix(float(1), float(.6), oj));
       const tx = (S, k) => tex(S.c, w.mul(k)).rgb, tn = (S, k) => tex(S.n, w.mul(k));
-      const asC = tx(T.asphalt, .28).mul(.95).mul(big.g.mul(.4).add(.8)), grC = mix(tx(T.path, .33).mul(1.7), tx(T.gravel, .5).mul(vec3(.95, .84, .66)), .55), dry = N(w.mul(.006)).b, lush = mix(vec3(.24, .46, .2), vec3(.42, .58, .28), mid.g.mul(.5).add(dry.mul(.5))), gsC = tx(T.grass, .4).mul(lush).mul(2.1).mul(big.r.mul(.6).add(.7));
+      const asC = tx(T.asphalt, .28).mul(vec3(.6, .6, .62)).mul(big.g.mul(.4).add(.8)), grC = mix(tx(T.path, .33).mul(1.7), tx(T.gravel, .5).mul(vec3(.95, .84, .66)), .55), dry = N(w.mul(.006)).b, lush = mix(vec3(.19, .38, .17), vec3(.3, .47, .24), mid.g.mul(.5).add(dry.mul(.5))), gsC = tx(T.grass, .4).mul(lush).mul(1.8).mul(big.r.mul(.6).add(.7));
       // Concrete with its small stones laid bare, and brown surfacing: flagstones with paving or with gravel in the second map
       const pebble = mod(floor(w.add(jit.mul(.05)).mul(42)), 4096), stone = hash(pebble.x.add(pebble.y.mul(4096))), chips = grain(w.mul(.47), .55).mul(mix(stone.mul(.5).add(.72), float(.99), far)), light = step(.86, stone).mul(far.oneMinus()).mul(.35).add(1), chipC = rgb('#454645').mul(chips).mul(light), resinC = rgb('#776a57').mul(chips);
       const edge = v => smoothstep(.42, .58, v), wAs = edge(m1.r), wSl = edge(m1.g), wSe = edge(m1.b), wGr = smoothstep(.3, .7, soft.r.add(mid.b.sub(.5).mul(.5))), wPa = edge(m2.g), wCo = edge(m2.r), wFl = edge(m2.b);

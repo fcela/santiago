@@ -11,7 +11,7 @@ const T = {
   1119630773: [4267.5, -1057.2, 4.6, '#dcdad2', { g: 2.7, G: 'W.25 D.6#5a4636 W.85:.8', U: ['w2:.8'] }],
   1119630774: [4274.6, -1058.5, 5.9, '#d3b08c', { g: 2.8, G: 'W.25 D.75#4a3a30', U: ['w2:1.2'], f: '#4a4038', t: 's' }],
   1119630775: [4281.3, -1061.4, 5.9, '#aaa69d', { g: 2.8, G: 'G.3:2.9#4a4d50 W.8:1.1', U: ['w2:1.25'], a: [[0, 1, 2.72, 2.84, '#8f8b82']] }],
-  1119630776: [[4288.1, -1064.3, 5.9, '#c6c8a4', { g: 2.8, G: 'G.3:2.4#dcdcd6 W.8:1', U: ['wr:1.5'], at: [[.27, .73]], t: 's' }], [4289.9, -1069.1, 5.9, '#c6c8a4', { g: 5.9, G: '' }], [4287.7, -1075, 5.9, '#c6c8a4', { g: 5.9, G: '' }]],
+  1119630776: [[4288.1, -1064.3, 5.9, '#c6c8a4', { g: 2.8, G: 'G.3:2.4#dcdcd6 W.8:1', U: ['wq:1.5'], at: [[.27, .73]], t: 's' }], [4289.9, -1069.1, 5.9, '#c6c8a4', { g: 5.9, G: '' }], [4287.7, -1075, 5.9, '#c6c8a4', { g: 5.9, G: '' }]],
   1119630780: [4311.1, -1074, 3.4, '#b8605e', { g: 3.4, G: 'W.26:1.2 W.74:1.2', t: '#e4e2dc', p: [.4, '#a55452'], a: [[0, .025, 0, 3.4, '#e4e2dc'], [.975, 1, 0, 3.4, '#e4e2dc'], [0, 1, 3.2, 3.4, '#e4e2dc']] }],
   1119630785: [4338.7, -1087.6, 5.9, '#b3c99a', { g: 2.9, G: 'W.3:.9 D.68:1#dcdcd8', U: ['wb:1.4'], at: [[.2, .66]], f: '#d9d8d0', p: [.6, '#7d3a3a'] }],
   1119630786: [4350.4, -1095.1, 3.9, '#cfc187', { g: 3.9, G: 'D.15#6e7274 W.45:1.4 W.8:1.3', t: 's', p: [.9, '#8f7f73', 'rubble'] }],
@@ -36,9 +36,11 @@ const G = {
   1112792357: [3425.2, -753.7, 11.8, '#a5969a', { g: 3, G: 'B.12:1.1 G.5:2.6#7d93a5 B.86:1.4', gc: '#cbbda8', U: ['w4:1.1', 'w4:1.1', 'w4:1.1'], f: '#5f5f60' }],
   1112792356: [3411.4, -750.4, 5.8, '#d6c9a4', { g: 3, G: 'D.05:1.1#7d93a5 D.14#5a4030 B.37:.9 G.52:2.7#7d93a5 D.72:1.2#7f8384 B.9:1.1', U: ['w5:1.15'], at: [[.13, .43, .59, .74, .9]], t: '#a59a83', p: [.35, '#5b3a34'] }],
 };
+// Dark brown concrete tiles
+const TILES = { 1119630774: '#7d5347', 1119630775: '#7d5347', 1119630776: '#764d42', 1119630780: '#6b4d42', 1119630773: '#a06a50', 1275415521: '#6d5344', 1275415522: '#7a5443' };
 // Dark stone garden wall between no. 11C and no. 15, and the front gardens of nos. 11A to 11C: low wall, railing, granite posts
-const WALLS = [['wall', 1.9, [4291.6, -1067, 4304.4, -1074.4]], ['wall', .7, [4274.6, -1052, 4279, -1053.6]], ['fence', 1.5, [4274.6, -1052, 4279, -1053.6]], ['wall', .7, [4281.6, -1054.6, 4288.6, -1057.6]], ['fence', 1.5, [4281.6, -1054.6, 4288.6, -1057.6]], ['wall', .7, [4290.4, -1058.4, 4294.2, -1060]], ['fence', 1.5, [4290.4, -1058.4, 4294.2, -1060]], ['wall', .7, [4304.6, -1068.6, 4316.6, -1072.4]], ['fence', 1.4, [4304.6, -1068.6, 4316.6, -1072.4]]];
-export function planSanMarcos(W) { for (const [k, h, p] of WALLS) W.barriers.push({ k, h, p }); planTerrace(W, T); planTerrace(W, G); const b = W.buildings.find(b => b.id === CHAPEL); if (b) { b.h = -3; b.roof = null; b.fit = b.done = 1; b.skip = () => true; } }
+const WALLS = [['wall', 1.9, [4291.6, -1067, 4304.4, -1074.4], '#3d3930'], ['wall', .7, [4274.6, -1052, 4279, -1053.6]], ['fence', 1.5, [4274.6, -1052, 4279, -1053.6]], ['wall', .7, [4281.6, -1054.6, 4288.6, -1057.6]], ['fence', 1.5, [4281.6, -1054.6, 4288.6, -1057.6]], ['wall', .7, [4290.4, -1058.4, 4294.2, -1060]], ['fence', 1.5, [4290.4, -1058.4, 4294.2, -1060]], ['wall', .7, [4304.6, -1068.6, 4316.6, -1072.4]], ['fence', 1.4, [4304.6, -1068.6, 4316.6, -1072.4]]];
+export function planSanMarcos(W) { for (const [k, h, p, c] of WALLS) W.barriers.push({ k, h, p, c: c && lin(c, .9) }); for (const b of W.buildings) if (b.id in TILES) b.tiles = lin(TILES[b.id]); planTerrace(W, T); planTerrace(W, G); const b = W.buildings.find(b => b.id === CHAPEL); if (b) { b.h = -3; b.roof = null; b.fit = b.done = 1; b.skip = () => true; } }
 export function rowSanMarcos(B, K, W, c) { terrace(B, K, W, c, T); chapel(B, K, W, c); }
 export const rowGozo = (B, K, W, c) => terrace(B, K, W, c, G);
 // Chapel of San Marcos: one white room under a two-sided tiled roof. The east gable has a green door in a granite frame, the west gable a granite arch closed with masonry.

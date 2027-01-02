@@ -44,7 +44,7 @@ const SIDES = {
   420895795: blank(1938.5, -701.8, '#a79d90', { g: 2.9 }), 1177326857: blank(1931.4, -710.7, '#a19a8d'),
   1177326822: [blank(1965.8, -702, CEMENT, { a: [[.1, 1, .5, 2.5, '#a3a29d']] }), blank(1964, -693.2, CEMENT)],
   1177326820: [1999.5, -692.4, 0, '#b1a78f', { g: 2.9, f: '#4f2c24', G: 'W.66:.5', U: ['w1:.5'], at: [[.5]], p: [1.6, '#93897a'] }],
-  420895813: blank(2017.5, -687.1, '#a8a49b', { a: [[.35, .8, .3, 1.9, '#c4c0b6']] }), 1177326863: blank(2223.3, -653, '#b6bbb2', { a: [[0, 1, 0, 2.3, '#7ba58c']] })
+  420895813: blank(2017.5, -687.1, '#a8a49b', { a: [[.35, .8, .3, 1.9, '#c4c0b6']] }), 1177326863: blank(2223.3, -653, '#cfccc4')
 };
 // Boulder wall: foot [x, z], level below it, level above it
 const LINE = [[1680, -799.6, 289.25, 289.6], [1700, -795.2, 288.75, 289.75], [1714, -792, 288.3, 289.9], [1728, -788.6, 287.95, 290], [1743, -785, 287.85, 290.25], [1760, -781, 287.55, 290.4], [1772, -778.1, 287.35, 290.4], [1789, -774, 287, 290.35], [1800, -771.2, 286.95, 290.3], [1806.6, -768.6, 286.95, 290]];
@@ -107,11 +107,13 @@ export function rochasChapel(B, K, W, c) {
   { // Rust-brown corrugated sheets over the side of the tall house
     const f = Frame.wall(B, 1940.1, -712.6, 1936.9, -691, g(1940.1, -712.6)), l = f.length, H = W.buildings.find(b => b.id === 420895795); const top = H.y + H.h - f.o[1]; for (let u = 1.2; u < l; u += .19) { const s = .75 + R() * .4, C = lin('#5d4a3f').map((v, i) => i < 3 ? v * s : .4); f.box('metal', u, .4, 0, u + .11, top, .06, C, 'd'); f.box('metal', u + .11, .4, 0, u + .19, top, .03, C.map((v, i) => i < 3 ? v * .7 : v), 'd'); } for (const v of [2.6, 5]) f.box('wood', 1.2, v, .03, l, v + .05, .066, lin('#3f332c'), ''); }
   { const f = Frame.wall(B, 2223.8, -656.9, 2215.6, -658, g(2219.7, -657.8)), l = f.length; for (const [m, word] of [[.24, 'ALVARELLOS'], [.54, 'PELUQUERIA'], [.8, 'ESTETICA']]) hood(K, f, m * l, 1.75, 2.42, .78, .8, word); }
-  { // Café tent: fabric roof on posts, planters with a raised edge along the pavement, tables
-    const y = Math.max(...TENT.map(p => g(...p))), P = (p, h) => [p[0], y + h, p[1]], m = TENT.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4], [0, 0]), CLOTH = lin('#b3ab9c', .4), EDGE = lin('#7c4b3d', .4);
-    for (let i = 0; i < 4; i++) { const a = TENT[i], b = TENT[(i + 1) % 4], q = [P(a, 2.75), P(m, 3.75), P(b, 2.75)]; B.poly('paint', q, [[0, 0], [.5, 1], [1, 0]], CLOTH); B.poly('paint', [...q].reverse(), [[0, 0], [.5, 1], [1, 0]], CLOTH.map(v => v * .7)); const f = Frame.wall(B, ...b, ...a, y), l = f.length, n = Math.round(l / .3); for (let k = 0; k < n; k++) { const u = l * k / n, e = l * (k + 1) / n; f.box('paint', u, 2.5 - (k % 2) * .05, 0, e, 2.78, .03, EDGE, ''); } f.box('metal', 0, -.2, -.06, .07, 2.75, .01, lin('#3d3a37'), ''); }
-    const f = Frame.wall(B, ...TENT[1], ...TENT[0], y), l = f.length; for (const [a, b] of [[.15, 2.5], [3.3, l - .15]]) { f.box('paint', a, -.2, -.5, b, .55, -.05, lin('#dcdbd6'), ''); f.box('paint', a - .04, .5, -.54, b + .04, .58, -.01, lin('#e6e5e0'), ''); for (let u = a + .35; u < b - .2; u += .5) { const o = f.p(u, .5, -.27); evergreen(B, o[0], o[1], o[2], .24, .42, lin(R() < .5 ? '#64804a' : '#4d6c3a')); } }
-    for (const [u, w] of [[1.3, -2.2], [3.8, -2], [1.5, -5], [4, -4.8]]) { const o = f.shift(u, 0, w); o.lathe('metal', [[.24, 0], [.22, .03], [.03, .06], [.03, .72], [.38, .73], [.38, .76], [0, .76]], 0, 0, 0, 14, lin('#8c7a63')); for (const s of [-1, 1]) { o.box('wood', s * .75 - .2, .42, -.2, s * .75 + .2, .46, .2, lin('#5a4636'), ''); o.box('wood', s * .95 - .02, .46, -.2, s * .95 + .02, .88, .2, lin('#5a4636'), ''); for (const [a, b] of [[-.17, -.17], [.17, -.17], [.17, .17], [-.17, .17]]) o.box('wood', s * .75 + a - .015, 0, b - .015, s * .75 + a + .015, .42, b + .015, lin('#3f332a'), ''); } } }
+  { // Café tent: pale cloth roof rising to a peak, tan cloth walls with long clear panels
+    const y = Math.max(...TENT.map(p => g(...p))), P = (p, h) => [p[0], y + h, p[1]], m = TENT.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4], [0, 0]), CLOTH = lin('#cfcac0', .35), TAN = lin('#a58a5e', .3), HEM = lin('#8b7753', .3);
+    for (let i = 0; i < 4; i++) { const a = TENT[i], b = TENT[(i + 1) % 4], q = [P(a, 2.5), P(m, 3.75), P(b, 2.5)]; B.poly('paint', q, [[0, 0], [.5, 1], [1, 0]], CLOTH); const f = Frame.wall(B, ...b, ...a, y), l = f.length; f.box('paint', -.04, 2.34, -.04, l + .04, 2.52, .05, HEM, ''); if (i === 3) continue; // the west side is the wall of the house
+      f.box('paint', 0, -.25, -.03, l, .95, .02, TAN, ''); f.box('paint', 0, 2.15, -.03, l, 2.4, .02, TAN, ''); const n = Math.max(1, Math.round(l / 2.9)); for (let k = 0; k <= n; k++) { const u = k / n * l, w = k % n ? .1 : .22; f.box('paint', Math.max(0, u - w), .9, -.03, Math.min(l, u + w), 2.2, .02, TAN, ''); } f.rect('pane', .1, .95, l - .1, 2.15, .005, lin('#4a4f47')); f.box('metal', -.03, -.2, -.05, .05, 2.5, .04, lin('#2f2d2a'), ''); }
+  }
+  { // Hanging sign of the hairdresser at the corner
+    const f = new Frame(B, [2224.1, g(2223.9, -657.4) + 2.95, -657.45], [-.13, 0, .99].map(v => -v), [.99, 0, .13]); f.box('paint', -.45, 0, -.04, .45, .72, .04, lin('#16181b'), ''); for (const k of [f, f.turn(Math.PI)]) { text(K, k, 'INMA', -.17, .46, .12, { c: lin('#dfe0dc'), r: .009, w: .045 }); text(K, k, 'ALVARELLOS', -.37, .28, .1, { c: lin('#dfe0dc'), r: .008, w: .045 }); } K.rod(f, [-.6, .76, 0], [.5, .76, 0], .02, 'iron', 5, lin('#1c1d1e')); }
   car(B, 2119.4, -667.4, -.05, R, W, 'van', '#1f3a33');
 }
 // Blue shops and the bed opposite

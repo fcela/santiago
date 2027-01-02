@@ -8,12 +8,11 @@ const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b, 0]; }, B
 const CURVE = 98959414, GREY = 189605746, PALE = 189605707;
 // Corners of the fronts from left to right as seen from the street
 const BOW = [[952.92, -430.17], [958.83, -441.34], [959.38, -443.63], [959.12, -446.18], [957.89, -448.7], [956.17, -450.33], [954.7, -451.13], [952.26, -451.68], [949.13, -451.19]], EAST = [[962.72, -463.7], [963.35, -474.52]], SOUTH = [[952.7, -465.73], [962.72, -463.7]], HOUSE = [[963.35, -474.52], [964.5, -483.9]];
-const SIGNALS = [[966.5, -447.5, 1], [976.9, -470.5, 1], [968.5, -461, 0], [992, -462, 0]], SIGN = [988, -473.6], BOARDS = [975.5, -478.5], KIOSK = [965.6, -471.4];
+const SIGNALS = [[985.2, -477, 1]], SIGN = [984.9, -474.4], BOARDS = [975.5, -478.5], KIOSK = [965.6, -471.4];
 const all = e => { const s = e.map(p => on(p)); return (...a) => s.some(f => f(...a)); };
 export function planAvenida(W) {
   for (const b of W.buildings) { if (b.id === CURVE) b.skip = all(BOW.slice(1).map((q, i) => [BOW[i], q])); if (b.id === GREY) { b.skip = all([EAST, SOUTH]); b.roof = null; } if (b.id === PALE) b.skip = on(HOUSE); if ([CURVE, GREY, PALE].includes(b.id)) b.fit = b.done = 1; }
-  // The photographs show open paving and road where the map has these trees
-  W.trees = W.trees.filter(([x, z]) => ![[978.2, -467.6], [993.9, -493], [970.4, -478.2], [1000.3, -480.5], [1006.7, -490.8]].some(p => Math.hypot(p[0] - x, p[1] - z) < .5));
+  W.trees = W.trees.filter(([x, z]) => Math.hypot(993.9 - x, -493 - z) > .5); // stands on the roadway
   for (const [x, z] of [...SIGNALS, SIGN, BOARDS]) W.disc(x, z, .25); W.disc(...KIOSK, .6);
 }
 export function avenida(B, K, W, c) {

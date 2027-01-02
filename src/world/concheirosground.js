@@ -4,6 +4,8 @@
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { random } from './houses.js';
+import { car } from './cars.js';
+import { roadMark } from './concheirossul.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; };
 const C = [[868.9, -141.9], [870.7, -143.6], [872, -145.2], [874.1, -148], [907.4, -199.2], [910.9, -205.8], [912.9, -210.7], [914.3, -215.4], [916.6, -226.4], [920.6, -250.4], [929.2, -307.8], [936.4, -363], [940.5, -382.5], [944.1, -393.5], [952.4, -411.8]];
 const normal = i => { const a = C[Math.max(0, i - 1)], b = C[Math.min(C.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
@@ -21,12 +23,18 @@ export function concheirosSurface(line, fill) {
   for (const [a, b] of BEDS) fill([band(a - 1, b + 1, ...BED)], 'gravel');
 }
 const CUBES = [], BLOCKS = [-384, -350, -345, -334, -329, -314, -290, -285, -264, -259], POSTS = [[-203, 6.3], [-206, 5.8], [-209.5, 5.6], [-213, 5.6], [-217, 5.8], [-220.5, 6]];
+// Cars standing at an angle between the beds: [height on the map, metres to the east, reversed in, kind, paint], as in the pictures of 9 September 2024; marks with the limit of 20: [height, metres, read going south]
+const CARS = [[-246, 6.4, 0, 'hatch', '#e6e7e7'], [-284, 6.1, 0, 'hatch', '#4b5057'], [-287.3, 6.2, 0, 'saloon', '#5f666e'], [-290.6, 6.1, 0, 'hatch', '#c9cccd'], [-293.9, 6.2, 0, 'hatch', '#8d2024'], [-297.1, 6.1, 0, 'hatch', '#e3e4e2'], [-326, 6.1, 0, 'hatch', '#2f567f'], [-329.6, 6.5, 1, 'van', '#e5e6e6'], [-333.2, 6.3, 1, 'tall', '#e5e6e6'], [-337, 6.3, 0, 'tall', '#e9e9e7']], MARKS = [[-251, .9, 0], [-294, -.9, 1], [-328, .7, 0]];
+const parked = ([z, u, back]) => { const [x, y, nx, nz] = at(z, u), s = back ? -1 : 1, q = .62; return [x, y, Math.atan2(s * (nx * Math.cos(q) - nz * Math.sin(q)), s * (nz * Math.cos(q) + nx * Math.sin(q)))]; };
 export function planConcheirosGround(W) {
   const c = W.city, row = q => inStreet(q); CUBES.push(...c.bollard.filter(([x, z]) => z < -157 && z > -201 && inStreet([x, z])));
   c.bollard = c.bollard.filter(q => !row(q)); c.lamp = c.lamp.filter(q => !(row(q) && q[1] < -245)); c.lamp.push(at(-398, -3.4).slice(0, 2)); c.bin = c.bin.filter(q => !(row(q) && q[1] < -250)); c.pit = c.pit.filter(q => !row(q)); c.paint = c.paint.filter(l => !row(l));
   // Trees that no picture of the street shows: the surveyed ones on the west pavement, and heights measured by laser that belong to the houses
   W.trees = W.trees.filter(([x, z]) => { if (!inStreet([x, z], -409, -140)) return true; const [a, b, nx, nz] = at(z), u = (x - a) * nx + (z - b) * nz; return u > 1.5 || z < -205 && z > -240 && u > -7; });
   for (const [a, b] of BEDS) { const m = (a + b) / 2; for (let z = a - 1.4; z > b + 1; z -= .8) for (const u of [BED[0] + .5, BED[1] - .5]) { const [x, y] = at(z, u); if (!W.trees.some(t => Math.hypot(t[0] - x, t[1] - y) < 1.1)) W.disc(x, y, .5); } for (const z of [m + 4.5, m - 4.5]) { const [x, y, nx, nz] = at(z, 3.05); c.bench.push([x, y, Math.atan2(-nx, -nz), 3.6]); } }
+  // The surveyed trees stand in the beds beside the roadway, with crowns of four to five metres
+  for (const t of W.trees) if (inStreet(t, -406, -240) || [[959, -416.7], [965.8, -426.4], [973.2, -437.4]].some(q => Math.hypot(t[0] - q[0], t[1] - q[1]) < .5)) { t[2] = 8 + (Math.abs(t[1]) * 7 % 1.6); t[4] = 2.5; t[5] = 1; }
+  for (const [z, u, south] of MARKS) { const [x, y, nx, nz] = at(z, u); roadMark(c, x, y, Math.atan2(nz, nx) * 180 / Math.PI + (south ? 180 : 0)); } for (const q of CARS) { const [x, z, a] = parked(q); for (const d of [-1.3, 0, 1.3]) W.disc(x + Math.sin(a) * d, z + Math.cos(a) * d, .8); }
   for (const [x, z] of CUBES) W.disc(x, z, .36); for (const z of BLOCKS) for (const d of [-.6, 0, .6]) W.disc(...at(z + d, -4.5).slice(0, 2), .4); for (const [z, u] of POSTS) W.disc(...at(z, u).slice(0, 2), .15);
 }
 const LEAF = ['#4c6a30', '#5d7a38', '#3a5526', '#6c8542', '#2c4420'].map(h => lin(h)), LAVENDER = ['#7d8a78', '#66755f', '#8f8a99', '#56664e'].map(h => lin(h)), STEEL = lin('#4b4d4f', .2), CONCRETE = lin('#a5a29a'), SOIL = lin('#4a3a2c'), IRON = lin('#2a2c2e', .2);
@@ -44,6 +52,9 @@ export function concheirosGround(B, K, W) {
   for (const z of BLOCKS) { const f = frame(z, -4.5); f.box('plaster', -.95, -.2, -.27, .95, .48, .27, CONCRETE); }
   for (const [x, z] of CUBES) { const f = new Frame(B, [x, W.ground(x, z), z], [at(z)[3], 0, -at(z)[2]], [at(z)[2], 0, at(z)[3]]); f.box('ashlar', -.27, .06, -.27, .27, .55, .27, lin('#a49a86')); f.box('iron', -.16, -.1, -.16, .16, .07, .16, IRON, ''); }
   for (const [z, u] of POSTS) frame(z, u).box('iron', -.055, -.1, -.055, .055, .95, .055, IRON);
+  for (const q of CARS) { const [x, z, a] = parked(q); car(B, x, z, a, R, W, q[3], q[4]); }
+  { // Glass bank and blue paper container at the south end of the first bed
+    const f = frame(-255.6, 6.6); f.lathe('paint', [[.78, .05], [.8, .5], [.76, 1], [.58, 1.4], [.3, 1.6], [0, 1.66]], 0, 0, 0, 18, lin('#26352d')); for (const s of [-1, 1]) f.box('paint', s * .55 - .14, 1.02, .2, s * .55 + .14, 1.28, .62, lin('#0e1412'), ''); const g = frame(-253.4, 6.6); g.box('paint', -.65, .12, -.55, .65, 1.25, .55, lin('#1e3f86'), ''); g.box('paint', -.7, 1.25, -.6, .7, 1.42, .6, lin('#1a3672'), ''); g.box('paint', -.45, 1, .55, .45, 1.14, .57, lin('#0c1526'), ''); }
   // Steel chutes for litter and hoops for bicycles between the beds
   for (const z of [-248.5, -250.5, -253, -368, -369.6, -371.2, -374, -375.6]) { const f = frame(z, 4.3); f.box('metal', -.42, -.1, -.35, .42, 1.02, .35, STEEL); f.box('metal', -.3, 1.02, -.3, .3, 1.12, .1, STEEL); W.disc(...at(z, 4.3).slice(0, 2), .45); }
   for (const z of [-377, -378, -379]) { rod(P(z, 3.7, 0), P(z, 3.7, .8), .025); rod(P(z, 4.5, 0), P(z, 4.5, .8), .025); rod(P(z, 3.7, .8), P(z, 4.5, .8), .025); }

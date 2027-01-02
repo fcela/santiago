@@ -1,5 +1,5 @@
 // Single buildings around the old town from street pictures of 2015 to 2026 on Mapillary: the café with the canopy at Porta da Mámoa and the block beside it,
-// the narrow corner house of Rúa da Ensinanza, the long cream building of Rúa dos Xasmíns, and on Rúa de Domingo García-Sabell the apartment block
+// the long cream building of Rúa dos Xasmíns, and on Rúa de Domingo García-Sabell the apartment block
 // with glazed bays and the hall clad in brown sheet; the small stone house beside the church of the Mercedarias, two blocks and a long stone
 // building on Rúa de Ramón del Valle-Inclán, and a house with its walled yard on Rúa de Tras Santa Clara. Format of the table in terrace.js.
 import * as THREE from 'three/webgpu';
@@ -36,8 +36,6 @@ const T = {
     side(-199.5, -244.8, 49.6, 'S.07:2.6#c9cfce D.2:1.6#26292b S.35:3#c9cfce S.5:3#c9cfce D.65:1.6#26292b S.8:3#c9cfce S.93:2.6#c9cfce'),
     side(-188, -241.6, 47.3, 'S.07:2.6#c9cfce D.2:1.6#26292b S.35:3#c9cfce S.5:3#c9cfce D.65:1.6#26292b S.8:3#c9cfce S.93:2.6#c9cfce'),
     side(-201.1, -284.8, 41.3, 'S.1:3#c9cfce S.3:3#c9cfce D.5:1.6#26292b S.7:3#c9cfce S.9:3#c9cfce')],
-  // Rúa da Ensinanza: white side of the narrow house with cream frames
-  193108503: [329.9, 254.5, 9.2, '#d9dbd9', { g: 4.5, G: 'D.2:1#c9ab7f W.62:1#ebebe6', U: ['r2:.95'], at: [[.22, .62]], t: OCHRE, f: GAL, p: [.5, '#a9927a', 'plaster'], a: [[.95, 1, 0, 9.2, OCHRE], [0, 1, 4.3, 4.5, OCHRE], [0, 1, 8.9, 9.2, OCHRE]] }]
 };
 // Rúa de Ramón del Valle-Inclán: stone below; above, brown stone in line with the windows and white strips between them
 const strips = n => Array.from({ length: n + 1 }, (_, i) => [Math.max(0, (i - .22) / n), Math.min(1, (i + .22) / n), 3.7, 12, '#c3c5c4']), GREY = '#948b7c', bay = (x, z, n, G) => [x, z, 0, '#80735f', { g: 3.6, m: 'fine', gc: GREY, gm: 'ashlar', G, U: [`w${n}:1.1`, `w${n}:1.1`], t: 's', f: GAL, p: [.8, '#857d70', 'fine'], a: strips(n) }];
@@ -51,22 +49,14 @@ Object.assign(T, {
     [427.7, -465, 0, '#b8ad95', { g: 3, G: 'M.82:1.6#2a5f94', U: ['0'], t: '#b8ad95' }]],
   1557635760: [439.5, -477.1, 0, '#7c786f', { g: 5, m: 'rubble', G: 'D.62:1.1#5a2f28 G.82:2.6#5a2f28', U: [], t: 's' }]
 });
-const FRONT = [[333.1, 255.8], [335.6, 252.3]], SMALL = [[269.2, 334.96], [263.67, 337.92]], LOW = 1267684171, TERRACE = 260.3, GLASS = [[-134.78, -205.42], [-118.37, -202.31]];
-// Slab paving round the narrow corner house
+const SMALL = [[269.2, 334.96], [263.67, 337.92]], LOW = 1267684171, TERRACE = 260.3, GLASS = [[-134.78, -205.42], [-118.37, -202.31]];
+// Slab paving round the low building with the arched door
 export const ensinanzaCorner = [320, 262, 324.5, 244.5, 328.5, 245, 336.8, 252.2, 334.4, 257.6, 326, 263.5];
 export const planCorners = W => { planTerrace(W, T); for (const q of W.barriers) if (q.p.some((v, i) => i % 2 === 0 && Math.hypot(v - 219.9, q.p[i + 1] + 352.4) < .5)) { q.m = 'rubble'; q.k = 'wall'; q.h = 1.1; }
-  const b = W.buildings.find(b => b.id === 193108503); if (!b) return; const old = b.skip, near = (x, z) => FRONT.some(p => Math.hypot(p[0] - x, p[1] - z) < .4); b.skip = s => near(s.ax, s.az) && near(s.bx, s.bz) || old?.(s); const low = W.buildings.find(b => b.id === LOW); if (low) { const was = low.skip, edge = on(SMALL); low.h = TERRACE + 3 - low.y; low.k = 'old'; low.look = { m: 's', up: 'w', f: 'k', plain: 1 }; low.fit = low.done = 1; low.skip = s => edge(s) || !!was?.(s); const [p, q] = SMALL, l = Math.hypot(q[0] - p[0], q[1] - p[1]), tx = (q[0] - p[0]) / l, tz = (q[1] - p[1]) / l; for (let u = -.9; u < l; u += .4) for (const w of [1, 2.2, 3.4]) W.disc(p[0] + tx * u - tz * w, p[1] + tz * u + tx * w, .3); } const r = b.r[0], n = r.length / 2; b.flush = i => near(r[2 * i], r[2 * i + 1]) && near(r[2 * ((i + 1) % n)], r[2 * ((i + 1) % n) + 1]); };
+  const low = W.buildings.find(b => b.id === LOW); if (low) { const was = low.skip, edge = on(SMALL); low.h = TERRACE + 3 - low.y; low.k = 'old'; low.look = { m: 's', up: 'w', f: 'k', plain: 1 }; low.fit = low.done = 1; low.skip = s => edge(s) || !!was?.(s); const [p, q] = SMALL, l = Math.hypot(q[0] - p[0], q[1] - p[1]), tx = (q[0] - p[0]) / l, tz = (q[1] - p[1]) / l; for (let u = -.9; u < l; u += .4) for (const w of [1, 2.2, 3.4]) W.disc(p[0] + tx * u - tz * w, p[1] + tz * u + tx * w, .3); } };
 // Canopy of the café: dark slab with a thin edge, hung from the wall
 function cafe(B, K, W, c) {
   const f = Frame.wall(B, 120, 402.9, 130.1, 397.9, W.ground(125, 401.5)); f.box('metal', .2, 4.02, 0, f.length - .1, 4.2, 1.9, lin('#23211f'), ''); for (const u of [.24, .55, .83]) f.box('glass', u * f.length - .6, 3.96, 1.05, u * f.length + .6, 4.02, 1.2, [1, .75, .4, 1], '');
-}
-// Narrow front of the corner house: weathered cement, raised door between pilasters, balcony on corbels and a curved gable
-function narrow(B, K, W, c) {
-  const [a, b] = FRONT, y = W.ground(335.2, 254.8), f = Frame.wall(B, ...a, ...b, y), L = f.length, M = L / 2, R = random(193108503), G = lin('#807c74', .8), D = lin('#6b6862', .8), way = H(M, 1.25, 1.35, 2.75), up = H(M, 5.35, 1.3, 2.75), E = 9.2; K.c = D;
-    wall(f, 'plaster', 0, L, -1, E, [way, up], G, { depth: .28 }); door(f, way, lin('#4a2f20'), R); sash(f, up, lin(GAL), R, { rows: 3 }); surround(f, way, D, .2, .09, false); surround(f, up, D, .18, .07, false); f.box('plaster', 0, -1, 0, L, 1.2, .08, lin('#cfd0ce', .7), ''); f.box('metal', M - .85, .28, .08, M + .85, .52, .09, lin(DARK), '');
-    for (const u of [.22, L - .22]) { f.box('plaster', u - .2, 1.2, 0, u + .2, E - .5, .1, D, ''); f.box('plaster', u - .26, 4.35, 0, u + .26, 4.6, .16, D, ''); } for (const s of [-1, 1]) f.box('plaster', M + s * .95 - .12, 4.4, 0, M + s * .95 + .12, 5.1, .42, D, ''); balcony(f, M - 1.35, M + 1.35, 5.3, D, .72);
-    f.mould('plaster', scale(CORNICE, .7), -.05, L + .05, E - .35, D, true); const n = 16, P = Array.from({ length: n + 1 }, (_, i) => { const t = i / n, s = Math.abs(t * 2 - 1); return [.35 + (L - .7) * t, E + .5 + .95 * Math.sqrt(Math.max(0, 1 - s * s * .85))]; }), Q = [[.35, E], [L - .35, E], ...P.slice().reverse()]; f.B.poly('plaster', Q.map(([u, v]) => f.p(u, v, .02)), Q, G, f.n); const back = f.shift(L, 0, -.35).turn(Math.PI), Z = Q.map(([u, v]) => [L - u, v]).reverse(); f.B.poly('plaster', Z.map(([u, v]) => back.p(u, v, 0)), Z, G, back.n);
-    for (let i = 1; i <= n; i++) { const [p, q] = [P[i - 1], P[i]]; K.rod(f, [...p, -.12], [...q, -.12], .1, 'plaster', 6); K.rod(f, [...p, .04], [...q, .04], .06, 'plaster', 5); } for (const u of [.3, L - .3]) K.ball(f, u, E + .5, -.1, .17, 8); K.c = c;
 }
 // Single-storey house beside the church of the Mercedarias, on the terrace above the street: door on the left, one window
 function small(B, K, W, c) {
@@ -79,4 +69,4 @@ function small(B, K, W, c) {
 }
 const some = ids => Object.fromEntries(ids.map(i => [i, T[i]])), group = (ids, more) => { const t = some(ids); return (B, K, W, c) => { terrace(B, K, W, c, t); more?.(B, K, W, c); }; };
 // The parts by place: each is built around its own point and hidden far away from it
-export const cornerParts = [[group([192526806, 192526803], cafe), 128, 398, STONE], [group([193108503], narrow), 334, 252, STONE], [group([1189761930]), 206, -345, STONE], [group([186886755]), -210, -245, SLAB], [group([], small), 267, 338, '#968c7a'], [group([192511337, 192511338, 192511360]), 462, -240, GREY], [group([1190015477, 1557635760]), 436, -470, STONE]];
+export const cornerParts = [[group([192526806, 192526803], cafe), 128, 398, STONE], [group([1189761930]), 206, -345, STONE], [group([186886755]), -210, -245, SLAB], [group([], small), 267, 338, '#968c7a'], [group([192511337, 192511338, 192511360]), 462, -240, GREY], [group([1190015477, 1557635760]), 436, -470, STONE]];

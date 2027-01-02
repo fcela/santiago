@@ -2,6 +2,7 @@
 // From drives and walks of 2015 to 2026 on Mapillary and the national aerial photograph. Estimated: depth of the basin, the back storeys of the houses west of the square, and the ground floor of the long side on Rúa de San Roque.
 import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
+import { kerb } from './hospitalino.js';
 import { planTerrace, terrace } from './terrace.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = '#e0ded7', GRAN = '#9a8f7d', GREEN = '#22372f', FOOT = '#85888c', DARK = '#2b3130', CREAM = '#d6cdb6';
 const under = (at, w, v0, v1) => at.map(u => [u - w / 2, u + w / 2, v0, v1, GRAN, 'ashlar']), ends = (k, h) => [[0, k, 0, h, GRAN, 'ashlar'], [1 - k, 1, 0, h, GRAN, 'ashlar']], BALCONIES = { g: 3.7, t: 's', f: DARK, p: [.55, GRAN, 'ashlar'] }, band = h => [0, 1, h, h + .22, GRAN, 'slabs'];
@@ -9,14 +10,12 @@ const T = {
   // North side: white houses with granite frames and cast-iron balconies
   401315328: [[270.9, -289.9, 8.6, WHITE, { ...BALCONIES, G: `W.13:1.1${DARK} D.37:1.45${DARK} D.62:1.45${DARK} W.87:1.1${DARK}`, U: ['b4:1.25'], at: [[.13, .37, .62, .87]], a: [...ends(.04, 8.3), band(3.55)] }], [279.5, -294.9, 8.6, WHITE, { ...BALCONIES, G: `D.14:1.2${DARK} W.38:1.1${DARK} D.62:1.3${DARK} W.86:1.1${DARK}`, U: ['b4:1.2'], at: [[.14, .38, .62, .86]], a: [...ends(.035, 8.3), band(3.55)] }]],
   1255038040: [260.8, -292.5, 8.5, WHITE, { ...BALCONIES, G: `D.18:1.2${DARK} W.5:1.1${DARK} D.82:1.35${DARK}`, U: ['b3:1.2'], at: [[.18, .5, .82]], a: [...ends(.045, 8.2), band(3.55)] }],
-  401315405: [254.8, -294, 8.4, WHITE, { ...BALCONIES, G: `D.27:1.25${DARK} W.73:1${DARK}`, U: ['b2:1.15'], at: [[.27, .73]], a: [band(3.55)] }],
-  401315388: [249.9, -295.2, 8.4, WHITE, { ...BALCONIES, G: `B.2:1.1${DARK} D.52:1.2${GREEN} B.82:1.05${DARK}`, U: ['b3:1.15'], at: [[.2, .52, .82]], a: [...ends(.05, 8.1), band(3.55)] }],
   // West side: low white house, and its neighbours between Rúa da Atalaia and Rúa do Hospitaliño
   193120506: [[249, -277.8, 6.9, WHITE, { g: 2.9, G: 'D.07:.9#e6e6e2 B.42:1.25#e6e6e2 B.76:1.35#e6e6e2', U: ['w4:1.05,.6,.6,1.1', 'w2:1.05'], at: [[.08, .2, .29, .7], [.32, .72]], t: 's', a: [[.03, .36, 3.1, 3.5, GRAN, 'ashlar']] }],
-    [244.3, -272.3, 0, WHITE, { g: 3.1, G: 'B.5:1.1#dcdcd8', U: [], t: 's', p: [.9, '#9a9c94'], a: under([.5], .42, 0, 1.15) }], [249.1, -285.5, 0, WHITE, { g: 3, gm: 'rubble', gc: '#a0968a', G: 'D.72:1#e9e9e6', U: ['w1:1', 'w1:1'], t: 's' }]],
-  193120510: [[240.4, -273.7, 0, '#cbc9c2', { g: 2.9, G: 'B.3:.9#3a3d3c B.74:1.1#3a3d3c', U: ['b2:1.1', 'w2:1'], t: 's', p: [1, FOOT] }], [244.4, -287.1, 0, WHITE, { g: 3, G: `B.22:1.25${GREEN} D.78:1.1${GREEN}`, U: ['w2:1.05', 'w2:1.05'], t: 's', p: [.9, FOOT], a: under([.22], .3, 0, .95) }]],
-  193120513: [[237.1, -274.9, 0, GRAN, { g: 3, m: 'ashlar', G: 'D.5:1.05#33302c', U: ['w1:1.1', '0'], t: 's', y: [[.02, .98, 1, 1, '#e9e8e3', .6]] }], [239.7, -288.7, 0, WHITE, { g: 3, G: 'D.3:1#33302c W.75:.8', U: ['r2:1', 'w2:1'], t: 's', p: [.9, FOOT] }]],
-  193120515: [[229.8, -277.4, 0, GRAN, { g: 3.2, m: 'ashlar', G: 'B.1:1 D.3:1.1#33302c B.5:1 D.7:1.1#33302c B.9:1', U: ['r5:1.05', 'w5:1.05'], t: 's' }], [232.4, -291.1, 0, WHITE, { g: 3.2, G: 'D.15:1.2#33302c W.4:1 W.6:1 D.85:1.2#33302c', U: ['r4:1.05', 'w4:1.05'], t: 's', p: [.9, FOOT] }]],
+    [244.3, -272.3, 0, WHITE, { g: 3.1, G: 'B.5:1.1#dcdcd8', U: [], t: 's', p: [.9, '#9a9c94'], a: under([.5], .42, 0, 1.15) }]],
+  193120510: [[240.4, -273.7, 0, '#cbc9c2', { g: 2.9, G: 'B.3:.9#3a3d3c B.74:1.1#3a3d3c', U: ['b2:1.1', 'w2:1'], t: 's', p: [1, FOOT] }]],
+  193120513: [[237.1, -274.9, 0, GRAN, { g: 3, m: 'ashlar', G: 'D.5:1.05#33302c', U: ['w1:1.1', '0'], t: 's', y: [[.02, .98, 1, 1, '#e9e8e3', .6]] }]],
+  193120515: [[229.8, -277.4, 0, GRAN, { g: 3.2, m: 'ashlar', G: 'B.1:1 D.3:1.1#33302c B.5:1 D.7:1.1#33302c B.9:1', U: ['r5:1.05', 'w5:1.05'], t: 's' }]],
   193120508: [221.1, -280.35, 0, WHITE, { g: 3.1, G: 'L.28:1.1 L.74:1.15', U: ['w2:1.15', 'w2:1.15'], t: 's', p: [1.95, FOOT] }],
   193120502: [216.1, -282, 0, '#d9d4c6', { g: 3.1, G: `D.28:1.3${GREEN} D.72:1#33302c`, U: ['r2:1.15', 'r2:1.15'], t: 's', a: [[0, 1, 2.9, 3.08, GRAN, 'ashlar']] }],
   193120504: [205.2, -285.7, 10.6, CREAM, { g: 3.3, G: 'W.08:.8 D.22:1.2#6b5a48 W.38:.8 D.55:1.1#6b5a48 W.72:.8 W.9:.8', U: ['w6:1,.7,1,1,.7,1', 'w6:1'], t: 's' }],
@@ -60,5 +59,5 @@ export function prazaRoque(B, K, W, c0) {
     for (let i = 0; i < 8; i++) { const g = f.turn(i * Math.PI / 4), w = .935; g.rect('display', -.3, 1.05, .3, 2.15, w, lin(['#cfd6d8', '#d9c9a0', '#b9c4cc', '#d8d8d4'][i % 4])); if (i % 2) g.rect('paint', -.28, .15, .28, .85, .945, lin('#c9d3cf')); } }
   // Kerbs: edge of the square towards Rúa do Hospitaliño and the crossing, and both edges of the roadway
   for (const [P, h] of [[[[252.3, -284.1], [274.2, -279.2], [273.4, -266.2]], .09], [[[236.5, -291.9], [251.7, -286.9], [273.7, -281.9]], .05], [[[275.2, -286.4], [247.6, -293.4], [236.5, -296.3]], .05]]) {
-    for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .8); for (let j = 0; j < n; j++) { const p = [a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n], q = [a[0] + (b[0] - a[0]) * (j + 1) / n, a[1] + (b[1] - a[1]) * (j + 1) / n], f = Frame.wall(B, ...p, ...q, Math.max(W.ground(...p), W.ground(...q))); f.box('trim', 0, -.3, -.15, f.length - .01, h, .15, c, ''); } } }
+    kerb(B, W, P, c, h); }
 }

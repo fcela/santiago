@@ -18,6 +18,8 @@ import { Frame } from '../engine/geometry.js';
 import { on } from './chapels.js';
 import { cables, pipe } from './frontage.js';
 import { gallery, railing, random, sash, surround, wall } from './houses.js';
+// Alpha of a wall colour that marks fresh paint, see plaster in materials.js
+export const CLEAN = 254 / 255;
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, IRON = lin('#1f2122'), DARK = lin('#1b1d1f'), PAINT = '#ecebe6';
 const front = (b, x, z) => { const r = b.r[0], n = r.length; let A = 0, m = 1e9, e; for (let i = 0; i < n; i += 2) A += r[i] * r[(i + 3) % n] - r[(i + 2) % n] * r[i + 1]; for (let i = 0; i < n; i += 2) { const p = [r[i], r[i + 1]], q = [r[(i + 2) % n], r[(i + 3) % n]], L = Math.hypot(p[0] - q[0], p[1] - q[1]); if (L < 2) continue; const d = Math.hypot((p[0] + q[0]) / 2 - x, (p[1] + q[1]) / 2 - z); if (d < m) { m = d; e = A > 0 ? [q, p] : [p, q]; } } return e; };
 // A front replaces the walls whose middle it covers; a short wall at the corner beside it stays
@@ -30,7 +32,7 @@ export function terrace(B, K, W, c, T) {
   K.c = c; for (const id of Object.keys(T)) { const b = W.buildings.find(b => b.id === +id); if (!b) continue; for (const { o: [x, z, , color, o], e } of rowsOf(b, T)) house(B, K, W, c, +id, e, b.y + b.h, color, o); }
 }
 function house(B, K, W, c, id, e, top, color, o) {
-  const y = Math.min(W.ground(...e[0]), W.ground(...e[1])), f = Frame.wall(B, ...e[0], ...e[1], y), L = f.length, R = random(id), n = f.n, ground = u => { const p = f.p(u, 0, .5); return Math.max(o.l || 0, W.ground(p[0], p[2]) - y); }, H = top - y, g = Math.min(H, Math.max(ground(0), ground(L)) + (o.g ?? 2.9)), wc = lin(color), gc = o.gc ? lin(o.gc) : wc, fc = lin(o.f || PAINT), band = o.t && o.t !== 's' ? lin(o.t) : null, mat = o.m || 'plaster', gm = o.gm || mat;
+  const y = Math.min(W.ground(...e[0]), W.ground(...e[1])), f = Frame.wall(B, ...e[0], ...e[1], y), L = f.length, R = random(id), n = f.n, ground = u => { const p = f.p(u, 0, .5); return Math.max(o.l || 0, W.ground(p[0], p[2]) - y); }, H = top - y, g = Math.min(H, Math.max(ground(0), ground(L)) + (o.g ?? 2.9)), wc = lin(color, o.clean ? CLEAN : 0), gc = o.gc ? lin(o.gc, o.clean ? CLEAN : 0) : wc, fc = lin(o.f || PAINT), band = o.t && o.t !== 's' ? lin(o.t) : null, mat = o.m || 'plaster', gm = o.gm || mat;
   const bands = (F, h, k = .15, sill = true) => { if (!o.t) { if (sill) F.box('trim', h.u - .08, h.v - .08, 0, h.u + h.w + .08, h.v, .07, c, ''); return; } if (!band) return surround(F, h, c, k, .025, sill); for (const [a, q, b, r] of [[h.u - k, h.v, h.u, h.v + h.h], [h.u + h.w, h.v, h.u + h.w + k, h.v + h.h], [h.u - k, h.v + h.h, h.u + h.w + k, h.v + h.h + k]]) F.box('plaster', a, q, 0, b, r, .02, band, ''); if (sill) F.box('plaster', h.u - k - .03, h.v - .12, 0, h.u + h.w + k + .03, h.v, .09, band, ''); };
   const bars = (F, h, s = .13) => { for (let u = h.u + s / 2; u < h.u + h.w; u += s) F.box('iron', u - .008, h.v, -.04, u + .008, h.v + h.h, -.02, IRON, ''); for (const v of [.15, .85]) F.box('iron', h.u, h.v + h.h * v, -.045, h.u + h.w, h.v + h.h * v + .025, -.018, IRON, ''); };
   const porch = (f, P) => { const d = P.d ?? 2.6, holes = P.at.map(([p, w]) => { const u = Math.max(.25, Math.min(L - w - .25, p * L - w / 2)), v = ground(u + w / 2) + .14, crown = g - .4, rise = P.flat ? 0 : w / 2, spring = Math.min(P.s ?? 2.3, crown - v - rise); return { u, v, w, h: spring + rise, ...(P.flat ? {} : { arch: rise }), spring: v + spring }; }).sort((a, b) => a.u - b.u);
@@ -72,7 +74,7 @@ function house(B, K, W, c, id, e, top, color, o) {
   // Awnings: [from, to, height of the front edge, colour, depth]
   for (const [a, b, v, col, d = 1] of o.w || []) { const u0 = a * L, u1 = b * L, s = ground((u0 + u1) / 2) + v, k = lin(col), top = [f.p(u0, s, d), f.p(u1, s, d), f.p(u1, s + .5, .04), f.p(u0, s + .5, .04)], n = [f.n[0] * .4, .9, f.n[2] * .4]; B.poly('paint', top, [[0, 0], [1, 0], [1, 1], [0, 1]], k, n); B.poly('paint', [...top].reverse(), [[0, 1], [1, 1], [1, 0], [0, 0]], k, n.map(q => -q)); f.box('paint', u0, s - .2, d - .015, u1, s + .01, d, k, ''); }
   for (const [a, b, v0, v1, seed] of o.r || []) K.relief(F, a * L, v0, b * L, v1, .03, seed || 5);
-  for (const [a, b, v0, v1, col, m] of o.a || []) (v0 < g ? f : F).box(m || 'plaster', a * L, v0, 0, b * L, Math.min(v1, H), .03, lin(col), '');
+  for (const [a, b, v0, v1, col, m] of o.a || []) (v0 < g ? f : F).box(m || 'plaster', a * L, v0, 0, b * L, Math.min(v1, H), .03, lin(col, o.clean ? CLEAN : 0), '');
   // Shop signs: [from, to, lower and upper edge above the pavement, colour]
   for (const [a, b, v0, v1, col] of o.n || []) { const s = ground((a + b) / 2 * L); f.box('paint', a * L, s + v0, 0, b * L, s + v1, .12, lin(col), ''); }
   // Panels storey by storey: [from, to, first floor, last floor, colour, lower and upper edge as shares of the storey, material, how far they stand out]

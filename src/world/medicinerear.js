@@ -5,6 +5,7 @@ import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { CORNICE, scale } from './baroque.js';
 import { random, sash, surround, wall } from './houses.js';
+import { evergreen } from './dressing.js';
 import { dentils } from './faculty.js';
 import { garlands, gable, shell, strip } from './medicine.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, RED = lin('#8e2226'), IRON = lin('#24282a'), both = [-1, 1], mix = (a, b, t) => a + (b - a) * t, clamp = t => Math.max(0, Math.min(1, t)), smooth = t => (t = clamp(t), t * t * (3 - 2 * t));
@@ -28,7 +29,8 @@ export function planMedicineRear(W) {
   W.cuts.push({ fine: 8, b: [-91, -200, -70, -164], f: (x, z, h) => inside(GARDEN, x, z) && x > wallX(z) + .8 ? LEVEL - .1 : h }, { fine: 8, b: [-98, -208, -78, -168], f: (x, z, h) => { const e = z > LOW[1][1] ? wallX(z) + .9 : -78; if (x < -97 || x > e || z > -169 || z < -207) return h; const k = smooth((-169 - z) / 7) * smooth((z + 207) / 9), t = W.survey(-97, z) + .05 * (x + 97); return mix(h, Math.min(h, t), k); } });
   W.cuts.push({ fine: 8, b: [-80, -246, -6, -176], f: (x, z, h) => { if (!inside(YARD, x, z)) return h; const [u, w] = onCosta(x, z); if (Math.abs(w) < .8) return h; let t = STEPS[0][1]; for (let i = 1; i < STEPS.length; i++) t = mix(t, STEPS[i][1], smooth((u - STEPS[i][0] + .6) / .9)); return mix(h, Math.max(h, t - .12), (1 - smooth((u - 58) / 9)) * (1 - smooth((x + 24) / 12))); } });
   const g = W.buildings.find(b => b.id === GARDEN_HOUSE); if (g) { g.y = LEVEL - .1; g.h = 2.9; g.fit = g.done = 1; g.look = { m: 'w#dfddd6', up: '', f: 'k', plain: 1 }; }
-  const line = P => { for (let i = 1; i < P.length; i++) { const l = len(P[i - 1], P[i]), m = Math.ceil(l / .5); for (let k = 0; k <= m; k++) W.disc(mix(P[i - 1][0], P[i][0], k / m), mix(P[i - 1][1], P[i][1], k / m), .5); } }; line(LOW); line(COSTA); line([LOW[1], ...ROUND.slice(1, 2), COSTA[0]]);
+  const line = P => { for (let i = 1; i < P.length; i++) { const l = len(P[i - 1], P[i]), m = Math.ceil(l / .5); for (let k = 0; k <= m; k++) W.disc(mix(P[i - 1][0], P[i][0], k / m), mix(P[i - 1][1], P[i][1], k / m), .5); } }; line(LOW); line(COSTA); line([COSTA[2], ...RISE]); for (const l of W.city.paint) if (Math.abs(l[0] + 20.01) < .02 && Math.abs(l[1] + 248.97) < .02) { l.splice(0, 4, -27.8, -243); } else if (l[0] > -23.3 && l[0] < -22.8 && l[1] > -245.1 && l[1] < -244.6) for (let i = 0; i < l.length; i += 2) { l[i] -= 4.4; l[i + 1] += 3.3; } // paint ends where the asphalt does
+  W.barriers = W.barriers.filter(b => !(b.k === 'retaining_wall' && Math.hypot(b.p[0] + 15.7, b.p[1] + 247.3) < .5)); line([LOW[1], ...ROUND.slice(1, 2), COSTA[0]]);
 }
 const H = (u, v0, v1, w) => ({ u: u - w / 2, v: v0, w, h: v1 - v0 });
 // One stretch of the rear: rusticated storey, main floor and upper floor, string courses and parapet. `U` window axes, `ped` how many of them carry a pediment, `curve` for the blind round walls
@@ -55,6 +57,19 @@ function barrier(B, K, W, a, b, top, c, { s0 = 0, pillars = [], foot }) {
   for (const u of pillars) { f.box('trim', u - .3, top - .5, z - .34, u + .3, top + 1.35, .16, c, ''); f.box('trim', u - .37, top + 1.35, z - .4, u + .37, top + 1.5, .22, c, ''); f.lathe('trim', [[.2, 0], [.12, .12], [.24, .32], [.24, .46], [.1, .62], [0, .66]], u, top + 1.5, (z + .1) / 2, 12, c); }
   return f;
 }
+// Wall between the gate on the Costa and the corner of the faculty: its coping and iron railing climb with the street
+const RISE = [[-15.75, -247.3], [-6.45, -254.25]], HIGH = 3.6;
+function climbing(B, K, W, c, foot) {
+  const top = RISE.map(p => W.ground(p[0] - .5, p[1] - .6) + HIGH), f = Frame.wall(B, ...RISE[1], ...RISE[0], 0), L = f.length, h = u => mix(top[1], top[0], u / L), strip = (m, v0, v1, w0, w1, co) => { const q = (u, v, w) => f.p(u, h(u) + v, w); B.poly(m, [q(0, v0, w1), q(L, v0, w1), q(L, v1, w1), q(0, v1, w1)], [[0, h(0) + v0], [L, h(L) + v0], [L, h(L) + v1], [0, h(0) + v1]], co, f.n); B.poly(m, [q(0, v1, w1), q(L, v1, w1), q(L, v1, w0), q(0, v1, w0)], [[0, 0], [L, 0], [L, w1 - w0], [0, w1 - w0]], co, [0, 1, 0]); B.poly(m, [q(0, v0, w0), q(L, v0, w0), q(L, v0, w1), q(0, v0, w1)], [[0, 0], [L, 0], [L, w1 - w0], [0, w1 - w0]], co, [0, -1, 0]); for (const [u, a, b] of [[0, w0, w1], [L, w1, w0]]) B.poly(m, [q(u, v0, a), q(u, v0, b), q(u, v1, b), q(u, v1, a)], [[0, 0], [w1 - w0, 0], [w1 - w0, v1 - v0], [0, v1 - v0]], co, f.t.map(t => u ? t : -t)); };
+  strip('ashlar', -6, -.22, -.9, 0, foot); strip('trim', -.24, 0, -.95, .12, c); strip('trim', -.36, -.24, -.3, .06, c);
+  const z = -.4; for (const v of [.14, 1]) K.rod(f, [0, h(0) + v, z], [L, h(L) + v, z], .018, 'paint', 5, IRON); for (let u = .1; u < L; u += .145) { f.box('paint', u - .009, h(u), z - .009, u + .009, h(u) + 1.15, z + .009, IRON, 'd'); K.rod(f, [u, h(u) + 1.13, z], [u, h(u) + 1.3, z], .016, 'paint', 4, IRON); }
+  const R = random(ID + 31); for (let u = .4; u < L - .4; u += .5 + R() * .4) { const near = u < 2.6, p = f.p(u, 0, -1.1 - R() * .5); evergreen(B, p[0], h(u) - .3, p[2], .35 + R() * .25, near ? 1.9 + R() * .6 : .8 + R() * .5, lin(R() < .5 ? '#7f9560' : '#8fa36c')); }
+  // Gate of dark sheet metal between two piers, the one on the right with a finial
+  const g = Frame.wall(B, ...RISE[1], ...COSTA[2], 0), a = L, b = g.length, y = W.ground(-17.5, -245.4) - .1, D = lin('#4b5052'); for (const [u, t] of [[a + .05, y + 4.5], [b - .5, y + 3.3]]) { g.box('trim', u, y - 1, -.5, u + .55, t, .1, c, ''); g.box('trim', u - .1, t, -.6, u + .65, t + .16, .2, c, ''); } g.lathe('trim', [[.3, 0], [.16, .15], [.13, .3], [.3, .55], [.3, .75], [.12, .95], [.16, 1.1], [0, 1.25]], a + .33, y + 4.66, -.2, 12, c);
+  const u0 = a + .6, u1 = b - .5, m = (u0 + u1) / 2; for (const [p, q] of [[u0, m - .01], [m + .01, u1]]) { g.box('paint', p, y, -.25, q, y + 1.9, -.2, D, ''); g.box('paint', p, y + 1.9, -.27, q, y + 1.98, -.18, D, ''); g.box('paint', p, y + 2.5, -.25, q, y + 2.56, -.2, D, ''); for (let u = p + .08; u < q; u += .13) g.box('paint', u - .01, y + 1.95, -.235, u + .01, y + 2.65, -.215, D, ''); }
+}
+// Asphalt of the Costa up to the straight edge of the granite paving of the Campiño
+export const campinoSurface = fill => { fill([[-24.5, -239.9, -31.5, -248.9, -24.5, -254, -7.5, -256.5, -15.5, -248.2]], 'slab'); fill([[-24.8, -239.6, -26.2, -241.2, -30.2, -246.5, -54.1, -228.3, -48.6, -221]], 'asphalt'); fill([[-25.3, -240, -26.2, -241.2, -50.1, -223.1, -49.2, -221.9]], 'slab'); };
 export function medicineRear(B, K, W, c) {
   const y = level(W), R = random(ID + 7); K.c = c; const side = (P, o = {}) => { for (let i = 1; i < P.length; i++) { const f = Frame.wall(B, ...P[i], ...P[i - 1], y), L = f.length; stretch(K, f, c, R, L > 3.4 ? { U: axes(L), ...o } : {}); } };
   const U = [3.6, 7.7, 12.1, 16.3, 20.2, 25.2, 30.4, 34.5], w = Frame.wall(B, ...WEST[1], ...WEST[0], y); stretch(K, w, c, R, { U, ped: 2, skip: [5] }); strip(w, .7, 7.9, 12.85, c); strip(w, .7, .45, 6.7, c);
@@ -63,6 +78,7 @@ export function medicineRear(B, K, W, c) {
     const e = cap.map(([u, o]) => w.p(u, 6.35, o)), t = [w.p(23.6, 7, .05), w.p(26.8, 7, .05)], tile = lin('#b4684a'); for (const q of [[e[0], e[1], t[0]], [e[1], e[2], t[1], t[0]], [e[2], e[3], t[1]]]) B.poly('roof', q, q.map(p => [p[0] + p[2], p[1]]), tile); }
   round(B, K, ROUND, y, c, R); round(B, K, HALL, y, c, R); side(COURT); side(EASTCOURT);
   const WALL = [c[0] * .94, c[1] * .93, c[2] * .9, .7], l = len(...LOW), m = [0, 1].map(k => mix(LOW[0][k], LOW[1][k], .52)); barrier(B, K, W, m, LOW[0], LEVEL, c, { pillars: [.3, l * .52 - .35], foot: WALL }); barrier(B, K, W, LOW[1], m, LEVEL, c, { pillars: [.35], foot: WALL });
+  climbing(B, K, W, c, WALL);
   const at = u => { const a = len(COSTA[0], COSTA[1]); return u < a ? COSTA[0].map((p, k) => mix(p, COSTA[1][k], u / a)) : COSTA[1].map((p, k) => mix(p, COSTA[2][k], (u - a) / (LONG - a))); }, stops = [...STEPS.map(s => s[0]), len(COSTA[0], COSTA[1]), 60, LONG].sort((a, b) => a - b); for (let i = 1; i < stops.length; i++) { const a = stops[i - 1], b = stops[i]; if (b - a < .05) continue; const f = barrier(B, K, W, at(b), at(a), topAt(a), c, { pillars: STEPS.some(s => s[0] === a) && a || a === 60 ? [f0(at(a), at(b)) - .32] : [], foot: WALL }); if (a <= 36 && b > 36) gate(K, f, b - 36.3, W, c); }
   // Cable along both walls under the coping
   for (const [a, b, v] of [[LOW[1], LOW[0], 245.9]]) { const f = Frame.wall(B, ...a, ...b, 0), n = 16; for (let i = 0; i < n; i++) K.rod(f, [f.length * i / n, v + (i % 2) * .06, .05], [f.length * (i + 1) / n, v + ((i + 1) % 2) * .06, .05], .022, 'iron', 4, IRON); }

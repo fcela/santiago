@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Fn, attribute, cameraPosition, clamp, dot, float, hash, instanceIndex, length, max, mix, normalViewGeometry, normalWorld, transformNormalToView, positionLocal, positionWorld, pow, sin, smoothstep, texture, uv, varying, vec2, vec3 } from 'three/tsl';
 import { clock, rgb, sunward, wet } from './materials.js';
 import { oldTown } from './ground.js';
-const KINDS = [['oak', 12.5, 9, '#93a56f'], ['plane', 13.2, 9, '#a5b077'], ['pine', 15.4, 9, '#6f8463'], ['gum', 20, 9, '#8fa092'], ['oak', 12.5, 9, '#8a5560']];
+const KINDS = [['oak', 12.5, 9, '#839a68'], ['plane', 13.2, 9, '#98a872'], ['pine', 15.4, 9, '#6f8463'], ['gum', 20, 9, '#8fa092'], ['oak', 12.5, 9, '#8a5560']];
 const LOD = [55, 170, 520, 1500], CAP = [90, 600, 4000, 9000], WIDTH = Math.cos(1.05); // trees outside a cone of 60 degrees each side of the view are left out
 export class Plants {
   static async load(scene, W, M) {
@@ -14,7 +14,7 @@ export class Plants {
     this.W = W; this.scene = scene; this.at = [1e9, 1e9, 0, 0]; this.kinds = []; const S = M.shared, gust = (p, k) => sin(clock.mul(1.1).add(p.x.mul(.07)).add(p.z.mul(.05))).mul(.6).add(sin(clock.mul(2.7).add(p.x.mul(.9)).add(p.y.mul(.6))).mul(.25)).mul(k);
     KINDS.forEach(([name, tall, , colour], k) => {
       const [g, map] = files[k]; map.colorSpace = THREE.SRGBColorSpace; map.flipY = false; map.anisotropy = 4; const part = n => g.scene.getObjectByName(n).geometry;
-      const leaf = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, alphaTest: .42 }), t = texture(map, uv()), seed = hash(instanceIndex), l = dot(t.rgb, vec3(.35, .5, .15)), base = k === 3 ? vec3(l).mul(rgb('#8fa58e')).mul(1.15) : k === 4 ? vec3(l).mul(rgb(colour)).mul(1.1) : t.rgb.mul(rgb(colour)).mul(1.75);
+      const leaf = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, alphaTest: .42 }), t = texture(map, uv()), seed = hash(instanceIndex), l = dot(t.rgb, vec3(.35, .5, .15)), base = k === 3 ? vec3(l).mul(rgb('#8fa58e')).mul(1.15) : k === 4 ? vec3(l).mul(rgb(colour)).mul(1.1) : t.rgb.mul(rgb(colour)).mul(1.3);
       leaf.colorNode = base.mul(mix(vec3(.78, .86, .8), vec3(1.16, 1.06, .86), seed)).mul(mix(float(1), float(.7), wet)); leaf.opacityNode = t.a; leaf.roughnessNode = mix(float(.95), float(.7), wet); leaf.envMapIntensity = .6;
       // Light shining through the leaves when looking towards the sun
       leaf.emissiveNode = base.mul(vec3(1, 1.05, .4)).mul(pow(max(dot(positionWorld.sub(cameraPosition).normalize(), sunward), 0), 3)).mul(.35).mul(float(1).sub(wet)); leaf.normalNode = normalViewGeometry;

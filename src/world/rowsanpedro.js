@@ -79,13 +79,14 @@ const OLD = '#e0dfd8', FOOT = [.55, '#9fa09c'];
 const SQUARE = {
   // East side: the hairdresser's at the corner and the taller house behind it
   97230863: [
-    [857.85, -125.7, 6.1, '#e2e1dc', { g: 3, G: `D.46:1.25#8d90ab D.69:1.05${BLACK}`, U: ['w2:1'], at: [[.2, .68]], t: 's', apron: 1, f: '#2b3a44' }],
-    [861.75, -130, 0, '#e2e1dc', { g: 3, G: 'B.18:.7', U: [], t: 's' }],
-    [868.65, -126.75, 0, '#e2e1dc', { g: 3, G: 'W.6:.8', U: ['w1:.9'], at: [[.35]], t: 's' }]],
+    [857.85, -125.7, 6.1, '#e2e1dc', { g: 3, G: `d.46:1.25#3b4144 D.69:1.05${BLACK}`, U: ['w2:1'], at: [[.2, .68]], t: 's', apron: 1, f: '#2b3a44', p: FOOT }],
+    [861.75, -130, 0, '#e2e1dc', { g: 3, G: 'B.3:.8', U: [], t: 's', p: FOOT }],
+    [866.85, -130.8, 0, '#e2e1dc', { g: 3, G: '', U: [], t: 's', p: FOOT }],
+    [868.65, -126.75, 0, '#e2e1dc', { g: 3, G: 'd.45:.95#5d7a72', U: ['www:.55,.45,.9'], at: [[.1, .22, .68]], t: 's', f: '#2b3a44', apron: 1, p: FOOT }]],
   97230861: [
     [858.05, -115.2, 9.2, OLD, { g: 3.1, G: `D.17:1.1${BLACK} R.55:1.5#4c68a0 W.85:.8#2f4a3c`, U: ['wbw:1', 'w3:1'], at: [[.17, .55, .85], [.17, .55, .85]], t: 's', apron: 1, f: '#3f5a48', n: [[.47, .63, 2.5, 2.85, '#d8d6cc']] }],
-    [863.9, -108.75, 0, OLD, { g: 3.1, G: '', U: ['w2:.95', 'w2:.95'], t: 's', f: '#4f6a78' }],
-    [869.45, -115.5, 0, OLD, { g: 3.1, G: 'B.38:.8 B.66:.8', U: ['wbw:1', 'w3:.95'], at: [[.12, .38, .66], [.12, .38, .66]], t: 's', f: '#4f6a78' }]],
+    [863.9, -108.75, 0, '#cbc9c1', { g: 3.1, G: 'W.3:.95#39463f W.7:.95#39463f', U: ['w2:.95', 'w2:.95'], t: 's', f: '#4f6a68' }],
+    [869.45, -115.5, 0, '#d6d4cc', { g: 3.1, G: 'W.2:.85#39463f W.52:.85#39463f W.8:.75#39463f', U: ['wff:1,1,.9', 'w3:.95'], at: [[.2, .52, .8], [.2, .52, .8]], t: 's', f: '#4f6a68' }]],
   // West side, from the corner of Rúa de San Pedro up Rúa da Cruz de San Pedro
   98642008: [841.05, -116.75, 7.8, OLD, { g: 3, G: 'F.52:1.15#5b5f5c D.87:1.1#2b2724', U: ['w1:1.05', 'w1:.85'], at: [[.55], [.55]], t: 's', apron: 1, p: FOOT }],
   98642015: [844.25, -112.6, 7.8, OLD, { g: 3, G: `D.27:1.05${BLACK} D.64:1.05${BLACK}`, U: ['w2:1', 'w1:.9'], at: [[.27, .64], [.66]], t: 's', apron: 1, p: FOOT, n: [[.86, .97, 1.2, 2.2, '#c9a83e']] }],
@@ -98,7 +99,7 @@ const SQUARE = {
 Object.assign(F.T, SQUARE);
 // Second street front of the two corner houses
 F.T[98642017].push([837.4, -121.5, 0, W, { g: 3, G: `B.2:.8 F.52:1.05#7a2f2a D.84:1.1${BLACK}`, U: ['wbw:1', 'w2:1'], at: [[.3, .57, .82], [.3, .82]], t: 's', apron: 1, p: FOOT }]);
-F.T[97225176].push([839.25, -141.1, 0, W, { g: 2.9, G: `F.08:1.5${WHITE} F.4:1.1${WHITE} d.63:1.05${WHITE} R.86:2.3#6f7573`, U: ['brrr:1.05', '0'], at: [[.12, .4, .66, .88]], t: 's' }]);
+F.T[97225176].push([839.25, -141.1, 0, W, { g: 2.9, G: `F.08:1.5${WHITE} F.4:1.1${WHITE} d.63:1.05${WHITE} R.86:2.3#6f7573`, U: ['r4:1.05', 'f4:1.05'], at: [[.12, .4, .66, .88], [.12, .4, .66, .88]], t: 's' }]);
 export function planRowSanPedro(W) {
   planTerrace(W, F.T);
   // The city map has zebra crossings in the square; it was paved again in 2022 and the pictures of 2024 show none

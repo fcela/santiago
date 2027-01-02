@@ -1,4 +1,5 @@
 // The ground: 120 m tiles. Around the player each tile has painted maps of its surfaces; far tiles use one map of the whole area.
+import { castroSurface } from './castro.js';
 import { PAVED } from './rowborobo.js';
 import { GARDENS } from './praza.js';
 import { square as sanPedroSquare } from './sanpedro.js';
@@ -122,7 +123,7 @@ export class Ground {
     for (const a of W.areas) if (NAME[a.k] && a.k !== 'field' && a.k !== 'wood') fill(a.r, NAME[a.k]);
     const mid = r => { const n = Math.floor(r.p.length / 4) * 2; return oldTown(r.p[n], r.p[n + 1]); }, order = r => /path|track/.test(r.k) ? 0 : /footway|steps|cycleway/.test(r.k) ? 1 : 2;
     for (const r of W.roads) if (CAR.test(r.k) && !mid(r)) line(r.p, r.w + 4.6, /sett|cobble|paving/.test(r.s) ? 'slab' : 'paver');
-    for (const r of W.roads) if (r.n === "Rúa do Castrón d'Ouro" && r.k === 'tertiary') r.s = 'sett'; // river cobbles between granite strips in the photographs
+    for (const r of W.roads) if (r.n === 'Rúa do Castro' && r.w === 5 && r.p[0] < 271) r.s = 'sett'; else if (r.n === "Rúa do Castrón d'Ouro" && r.k === 'tertiary') r.s = 'sett'; // river cobbles between granite strips in the photographs
     // Paved from wall to wall: roadway, parking bays and pavements between the houses
     for (const r of W.roads) if (r.n === 'Rúa dos Basquiños') line(r.p, 21, 'paver'); else if (r.n === 'Rúa do Espírito Santo') line(r.p, 26, 'slab'); // pavement up to the housefronts in the photographs
     for (const r of W.roads) if (WALLS.test(r.n)) line(r.p, 13, 'slab');
@@ -137,7 +138,7 @@ export class Ground {
     for (const r of W.roads) if (r.n === 'Rúa do Medio' && Math.max(...r.p.filter((_, i) => i % 2 === 0)) > 700) { const P = []; for (let i = 0; i < r.p.length; i += 2) if (r.p[i] < 745) P.push([r.p[i], r.p[i + 1]]); const north = d => P.flatMap(([x, z], i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [x + (b[1] - a[1]) / L * d, z - (b[0] - a[0]) / L * d]; }), s = north(1)[1] < P[0][1] ? 1 : -1; line(north(s * 4.3), 4.6, 'sett'); line(north(s * 1.95), .95, 'slab'); }
     concheirosSurface(line, fill); viguriSurface(line, fill); pavillonSurface(W, line, fill); valinoSurface(line, fill); lazaroSurface(line, fill); fontesSurface(line, fill); bonavalSurface(line, fill); caminoSurface(fill); rodasSurface(fill); pargaSurface(fill); muroSurface(fill); atalaiaSurface(fill); roqueSurface(fill); altoSurface(fill); santaClaraSurface(fill); pastorizaSurface(fill); caetanoSurface(fill); homeSantoSurface(fill); triacastelaSurface(fill); pamplonaSurface(fill); montePostesSurface(fill); boxesSurface(fill); altiboiaSurface(fill); conservatorioSurface(fill); bombeirosSurface(fill); sanFranciscoSurface(fill); sanMartinSurface(fill); rochasSurface(fill); gardenSurface(line, fill); stripSurface(line, fill); vesadaSurface(line, fill); parkSurface(line, fill); muinaSurface(line, fill);
     fill([sanPedroSquare], 'sett'); fill([belvisCobbles], 'sett'); fill([trompasRoad], 'concrete'); fill([trompasPavement], 'slab'); virxeSurface(fill); fonteSurface(fill); odontoloxiaSurface(fill); ruaSanFranciscoSurface(fill); hortaSurface(fill); xelmirezGardenSurface(fill); fill([ensinanzaCorner], 'slab'); line(arzuaPavement, 4.4, 'slab'); line([502, -606, 505, -619, 507.5, -624, 516, -626], 4, 'slab'); line(arzuaRoad, 5.7, 'concrete'); for (const [p, w] of lugoGrass) line(p, w, 'grass');
-    viguriArribaSurface(line, fill); calzadaSurface(line, fill); lagartosSurface(line); loureirosSurface(line, fill); tendasSurface(line, fill); cruzSurface(line); campoSurface(fill); schoolSurface(fill); penasSurface(fill); obradoiroSurface(fill);
+    viguriArribaSurface(line, fill); calzadaSurface(line, fill); lagartosSurface(line); loureirosSurface(line, fill); tendasSurface(line, fill); cruzSurface(line); campoSurface(fill); schoolSurface(fill); penasSurface(fill); castroSurface(line, fill); obradoiroSurface(fill);
     return jobs;
   }
   // Whether grass grows at a point (2 m map).

@@ -16,3 +16,5 @@ const L = {
   S: [.54, [...arc(.27, .74, .26, .26, 40, 270), ...arc(.27, .24, .27, .24, 90, -140)]], T: [.62, [[0, 1], [.62, 1]], [[.31, 1], [.31, 0]]], U: [.62, [[0, 1], [0, .3], ...arc(.31, .3, .31, .3, 180, 360), [.62, 1]]],
 };
 export function text(K, f, s, u, v, h, { w = .012, r = .012, c, gap = .18, slant = 0 } = {}) { const u0 = u; for (const q of s) { const l = L[q]; if (!l) { u += h * .4; continue; } for (const P of l.slice(1)) for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]]; K.rod(f, [u + (a[0] + a[1] * slant) * h, v + a[1] * h, w], [u + (b[0] + b[1] * slant) * h, v + b[1] * h, w], r, 'paint', 4, c); } u += (l[0] + gap) * h; } return u - u0; }
+// The same text with its middle at u
+export const centred = (K, f, s, u, v, h, o = {}) => { const g = o.gap ?? .18, W = [...s].reduce((a, q) => a + (L[q] ? L[q][0] + g : .4) * h, -g * h); return text(K, f, s, u - W / 2, v, h, o); };

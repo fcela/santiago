@@ -3,6 +3,7 @@
 import { drawGroundFloors, groundFloors } from './groundfloor.js';
 import { Frame } from '../engine/geometry.js';
 import { balcony } from './houses.js';
+import { sign } from './ruaraina.js';
 import { planTerrace } from './terrace.js';
 const GRAN = 'ashlar', WHITE = '#e9e8e3', BLACK = '#1d2022', GREEN = '#1f3f34', BROWN = '#4a3226', STONE = '#a29379', W = '#e4e2da';
 const white = { m: 'p', l: W, p: W };
@@ -28,8 +29,8 @@ const F = groundFloors([
   [97405079, 577.5, -92.1, 4.3, 2.9, `d.2:.9${WHITE} D.52:.95#7a2428 D.82:.9${BROWN}`, { m: 's', c: '#958770', U: ['w3:.8', 'wbw:.8'], f: WHITE }],
   // The three houses above these, up to no. 41, also face Rúa do Medio and are in travesasanpedro.js; 97404791 is out of sight in the pictures
   // South side, from west to east; openings from east to west
-  [1272093957, 485.8, -133.5, 7, 3, `d.2:1.1${WHITE} d.5:1.2${WHITE} d.81:1.2${WHITE}`, { ...white, n: [[.03, .25, 2.75, 3.15, '#e8ecef']] }],
-  [97405002, 493.3, -130.4, 9.2, 2.8, `D.3:1.1#34463a D.7:1.1#34463a`, { m: 's', c: '#94846a', k: 'rubble', base: [.9, '#7d7a72'] }],
+  [1272093957, 485.8, -133.5, 7, 3, `d.2:1.1${WHITE} d.5:1.2${WHITE} d.81:1.2${WHITE}`, white],
+  [97405002, 493.3, -130.4, 9.2, 2.8, `D.3:1.1#34463a D.7:1.1#34463a`, { m: 's', c: '#827c6f', k: 'rubble', base: [.9, '#7d7a72'] }],
   [97404801, 499.4, -127.6, 4.2, 3.1, `D.22:1.05${BROWN} S.68:1.7#3a2119`, { m: 'p', p: '#ded8c6', l: '#ded8c6' }],
   [539822350, 502.7, -125.4, 3.8, 3.1, `R.42:1.3#4a4c4c`, { m: 'p', p: '#ded8c6', l: '#ded8c6', n: [[.2, .62, 2.55, 3.05, '#8c979c']] }],
   [97404852, 508.9, -121.9, 10.3, 3.2, `D.38:1.1${BLACK} D.6:1.1${BLACK} D.83:1.1${BLACK}`, { m: 's', U: ['r3:1', '0', '0'], at: [[.12, .36, .73]], y: [[.52, .65, 0, 0, WHITE, .45], [.82, .97, 0, 0, WHITE, .45], [.02, .98, 1, 2, WHITE, .75]], arch: [[.38, .55, 2.3], [.6, .55, 2.3], [.83, .55, 2.3]] }],
@@ -57,4 +58,5 @@ F.T[97405013].push([498.95, -146.5, 0, W, { g: 3.2, G: `D.44:1.1${BLACK} W.2:.9 
 export const planSanPedroBaixo = W => planTerrace(W, F.T);
 export const sanPedroBaixo = (B, K, W, c) => {
   drawGroundFloors(B, K, W, c, F); const y = Math.min(...SIDE.map(p => W.ground(...p))), f = Frame.wall(B, ...SIDE[0], ...SIDE[1], y), up = Math.max(...SIDE.map(p => W.ground(...p))) - y; balcony(f, f.length * .61, f.length * .97, up + 3.3, c, .7);
+  const d = Frame.wall(B, 489, -132.2, 482.6, -134.8, W.ground(488.4, -132.9)); sign(K, d, .75, 2.95, .95, .55, '#eceeee', [['PAZOS COUTO', .08, .2, .1]], '#5c6468'); // dental practice, 2017
 };

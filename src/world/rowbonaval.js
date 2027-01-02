@@ -22,6 +22,8 @@ const F = groundFloors([
   [97230320, 651.8, -145.7, 7.7, 2.7, `D.32:1.1${BLACK}`, { ...white, U: [] }],
   [97230312, 658, -146.6, 4.8, 2.7, `B.5:1.2${BLACK}`, { ...white, U: [] }],
   [97230312, 660.7, -141.5, 11.2, 2.7, `W.3:1.3${BLACK} W.75:1.5${BLACK}`, { ...white, U: ['w1:1.2'], at: [[.3]], f: '#2b3336' }],
+  // North side: shop with a white roller shutter under a granite lintel
+  [97230330, 647.3, -150.8, 6.7, 3.3, `R.2:2.1#cfd1d1 D.72:1.05${BLACK}`, { m: 'p', c: '#a79d8f', n: [[.05, .36, 2.65, 2.95, '#c6c8c8']] }],
   // North side, from east to west
   [96960050, 621.7, -148.5, 8.1, 3.1, `D.14:1.05${BLACK} S.5:2.3${WHITE} D.85:1.2${WHITE}`, { m: 'p', k: 'rubble', p: '#cfccc4', U: ['w3:1.15', 'w3:1.05'] }],
   [96960050, 624.4, -154.9, 12.6, 5.4, '', { m: 'p', k: 'rubble', p: '#cfccc4', U: [] }],

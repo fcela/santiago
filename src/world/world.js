@@ -50,7 +50,7 @@ export class World {
   *cellsOf([ax, az, bx, bz]) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 20) + 1, seen = new Set(); for (let i = 0; i <= n; i++) { const k = Math.floor((ax + (bx - ax) * i / n) / 40) + ',' + Math.floor((az + (bz - az) * i / n) / 40); if (!seen.has(k)) { seen.add(k); yield k; } } }
   // Ground without raised floors: the 5 m grid, corrected by the exact profile of each street in `cuts`: { b box, f (x, z, height) => height }.
   ground(x, z) { let h = this.survey(x, z); for (const { b, f } of this.cuts) if (x > b[0] && x < b[2] && z > b[1] && z < b[3]) h = f(x, z, h); return h; }
-  // Surface of the ground mesh: as `ground`, but where a cut has a second profile `m` (a road below a bridge) that one. The bridges themselves are listed in `decks`.
+  // Surface of the ground mesh: as `ground`, but where a cut has a second profile `m` (a road below a bridge) that one. The bridges themselves are listed in `decks`, each a rectangle x0, z0, x1, z1 and, for a bridge that runs askew, a function that gives its north and south edge at x.
   bed(x, z) { let h = this.survey(x, z); for (const { b, f, m } of this.cuts) if (x > b[0] && x < b[2] && z > b[1] && z < b[3]) h = (m || f)(x, z, h); return h; }
   survey(x, z) {
     const T = this.terrain, B = this.bounds, u = Math.max(0, Math.min(T.nx - 1.001, (x - B.x0) / T.step)), v = Math.max(0, Math.min(T.nz - 1.001, (z - B.z0) / T.step)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * T.nx + i, h = this.heights;

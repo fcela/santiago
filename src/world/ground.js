@@ -32,6 +32,8 @@ import { crossingSurface } from './lugocrossing.js';
 import { pavillonSurface } from './pavillon.js';
 import { valinoSurface } from './cancelas.js';
 import { cuttingSurface } from './lazarocutting.js';
+import { crossingsSurface } from './crossings.js';
+import { templarioSurface } from './templario.js';
 import { portaSurface } from './portaitineris.js';
 import { lazaroStreetSurface } from './lazarostreet.js';
 import { aboutSurface } from './muinaroundabout.js';
@@ -149,7 +151,7 @@ export class Ground {
     concheirosSurface(line, fill); concheirosSulSurface(fill); crossingSurface(line, fill); pavillonSurface(W, line, fill); valinoSurface(line, fill); streetSurface(line, fill); lazaroSurface(line, fill); fontesSurface(line, fill); bonavalSurface(line, fill); caminoSurface(fill); rodasSurface(fill); pargaSurface(fill); muroSurface(fill); atalaiaSurface(fill); roqueSurface(fill); altoSurface(fill); santaClaraSurface(fill); pastorizaSurface(fill); caetanoSurface(fill); homeSantoSurface(fill); triacastelaSurface(fill); pamplonaSurface(fill); montePostesSurface(fill); boxesSurface(fill); altiboiaSurface(fill); conservatorioSurface(fill); bombeirosSurface(fill); sanFranciscoSurface(fill); sanMartinSurface(fill); rochasSurface(fill); gardenSurface(line, fill); stripSurface(line, fill); vesadaSurface(line, fill); parkSurface(line, fill); muinaSurface(line, fill); aboutSurface(fill); lazaroStreetSurface(fill);
     fill([sanPedroSquare], 'sett'); fill([belvisCobbles], 'sett'); fill([trompasRoad], 'concrete'); fill([trompasPavement], 'slab'); virxeSurface(fill); fonteSurface(fill); odontoloxiaSurface(fill); ruaSanFranciscoSurface(fill); hortaSurface(fill); xelmirezGardenSurface(fill); fill([ensinanzaCorner], 'slab'); line(arzuaPavement, 4.4, 'slab'); line([502, -606, 505, -619, 507.5, -624, 516, -626], 4, 'slab'); line(arzuaRoad, 5.7, 'concrete'); for (const [p, w] of lugoGrass) line(p, w, 'grass');
     viguriArribaSurface(line, fill); calzadaSurface(line, fill); lagartosSurface(line); loureirosSurface(line, fill); tendasSurface(line, fill); cruzSurface(line); campoSurface(fill); schoolSurface(fill); penasSurface(fill); castroSurface(line, fill); estrelaSurface(line, fill); fill([ensinanzaBay], 'asphalt'); fill([ensinanzaWest], 'flag'); casetaSurface(fill); obradoiroSurface(fill);
-    cuttingSurface(line, fill); portaSurface(line, fill);
+    cuttingSurface(line, fill); portaSurface(line, fill); templarioSurface(line, fill); crossingsSurface(line, fill);
     return jobs;
   }
   // Whether grass grows at a point (2 m map).
@@ -161,7 +163,7 @@ export class Ground {
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * N + i; I.push(k, k + N, k + 1, k + 1, k + N, k + N + 1); }
     const edge = []; for (let i = 0; i <= n; i++) edge.push(i); for (let j = 1; j <= n; j++) edge.push(j * N + n); for (let i = n - 1; i >= 0; i--) edge.push(n * N + i); for (let j = n - 1; j >= 0; j--) edge.push(j * N); const s = P.length / 3; for (const e of edge) { P.push(P[e * 3], P[e * 3 + 1] - 4, P[e * 3 + 2]); Q.push(Q[e * 3], Q[e * 3 + 1], Q[e * 3 + 2]); } for (let i = 0; i < edge.length - 1; i++) I.push(edge[i], edge[i + 1], s + i, edge[i + 1], s + i + 1, s + i);
     // Roadway of bridges over a cut: a grid of its own at the height of `W.ground`, in the same material
-    if (cut.length) for (const [ax, az, bx, bz] of W.decks || []) if (ax >= x0 && bx <= x0 + TILE && az >= z0 && bz <= z0 + TILE) { const u = Math.ceil(bx - ax), v = Math.ceil(bz - az), o = P.length / 3; for (let j = 0; j <= v; j++) for (let i = 0; i <= u; i++) { const x = ax + (bx - ax) * i / u, z = az + (bz - az) * j / v; P.push(x - x0, W.ground(x, Math.min(bz - .01, Math.max(az + .01, z))), z - z0); Q.push(0, 1, 0); } for (let j = 0; j < v; j++) for (let i = 0; i < u; i++) { const k = o + j * (u + 1) + i; I.push(k, k + u + 1, k + 1, k + 1, k + u + 1, k + u + 2); } }
+    if (cut.length) for (const [ax, az, bx, bz, side] of W.decks || []) if (ax >= x0 && bx <= x0 + TILE && az >= z0 && bz <= z0 + TILE) { const u = Math.ceil(bx - ax), v = Math.ceil(bz - az), o = P.length / 3; for (let j = 0; j <= v; j++) for (let i = 0; i <= u; i++) { const x = ax + (bx - ax) * i / u, [n, m] = side ? side(x) : [az, bz], z = n + (m - n) * j / v; P.push(x - x0, W.ground(Math.min(bx - .01, Math.max(ax + .01, x)), Math.min(m - .01, Math.max(n + .01, z))), z - z0); Q.push(0, 1, 0); } for (let j = 0; j < v; j++) for (let i = 0; i < u; i++) { const k = o + j * (u + 1) + i; I.push(k, k + u + 1, k + 1, k + 1, k + u + 1, k + u + 2); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Q, 3)); g.setIndex(I); g.translate(x0, 0, z0); g.computeBoundingSphere(); return g;
   }
   farMaterial(M, noise) {

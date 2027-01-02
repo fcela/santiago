@@ -4,7 +4,6 @@ import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { drawGroundFloors, groundFloors } from './groundfloor.js';
 import { random } from './houses.js';
-import { vine } from './parra.js';
 import { planTerrace, walkway } from './terrace.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, STONE = '#8b7a58', WHITE = '#e4e4df', RED = '#6e3a35';
 const HOUSE = 539736792, BEHIND = 539736793, /* its wall towards the square is the back wall of the arcade, drawn with HOUSE */ NW = [116.7, -62.5], SW = [121.2, -40.4], AT = [...Array(8)].map((_, i) => (i + .5) / 8), PIERS = AT.map(p => [p, 2.02]), LEVEL = 4.35;
@@ -16,8 +15,8 @@ F.T[HOUSE] = [
 ];
 // Tránsito da Quintana: the low café with its stone cornice, the white gable behind it and the house with the awning
 const CAFE = 193133634, GABLE = 193133623, SHOP = 537852588, PALE = '#dedcd6', BLACK = '#1d2022', PLANKS = '#2b332d';
-F.T[CAFE] = [[135.35, -35.15, 0, PALE, { g: 3.5, G: `D.22:1.3${PLANKS} O.61:1 O.86:1`, t: 's', a: [[0, 1, 0, .35, STONE, 'ashlar'], [.425, .455, 0, 3.4, STONE, 'ashlar'], [.965, 1, 0, 3.4, STONE, 'ashlar'], [0, .425, 3.02, 4.6, STONE, 'ashlar'], [.425, 1, 3.32, 4.6, STONE, 'ashlar']] }], [139.8, -28, 0, '#a89c86', { g: 3.5, m: 'ashlar', G: `W.3:1.1#23312a W.75:1.1#23312a`, t: 's' }]];
-F.T[SHOP] = [133.4, -42.5, 0, '#c9c6bd', { g: 3.3, G: `M.17:2${PLANKS} S.7:2.3${BLACK}`, t: 's', s: 1, f: WHITE, U: ['w3:1.35,1.35,.8', 'w3:1.1', 'w3:1.1'], w: [[.52, .9, 2.35, '#6d6b64', 1]], a: [[.3, .5, 2.6, 2.95, STONE, 'ashlar']] }];
+F.T[CAFE] = [[135.35, -35.15, 0, '#c9bdb0', { g: 3.5, G: `D.22:1.3${PLANKS} O.61:1 O.86:1`, t: 's', a: [[0, 1, 0, .35, STONE, 'ashlar'], [.425, .455, 0, 3.4, STONE, 'ashlar'], [.965, 1, 0, 3.4, STONE, 'ashlar'], [0, .425, 3.02, 4.6, STONE, 'ashlar'], [.425, 1, 3.32, 4.6, STONE, 'ashlar']] }], [139.8, -28, 0, '#a89c86', { g: 3.5, m: 'ashlar', G: `W.3:1.1#23312a W.75:1.1#23312a`, t: 's' }]];
+F.T[SHOP] = [133.4, -42.5, 0, '#b7b7b4', { g: 3.3, G: `M.17:2${PLANKS} S.7:2.3${BLACK}`, t: 's', s: 1, f: WHITE, U: ['w3:1.35,1.35,.8', 'w3:1.1', 'd3:1.1'], w: [[.52, .9, 2.35, '#6d6b64', 1]], a: [[.3, .5, 2.6, 2.95, STONE, 'ashlar']] }];
 F.T[GABLE] = [143.7, -34.6, 0, PALE, { g: 3.6, G: '', U: ['w2:.75', 'w2:.75', 'w1:.8'], at: [[.62, .8], [.55, .82], [.55]], t: 's', f: '#4f8a90', a: [[.96, 1, 3.6, 11, STONE, 'ashlar']] }];
 // Parapet between the court and the street above it, seat wall, and the edge at the head of the stairs, from east to west
 const EAST = [[114.9, -35.1], [109.7, -56.4]], SEAT = [[109.7, -56.4], [102.2, -54.9]], TURN = [[102.2, -54.9], [100.5, -57.4]], HEAD = [[100.5, -57.4], [89.3, -54.2]], RUN = 2.9, TOP = 264.85, STEPS = 7;
@@ -50,7 +49,6 @@ export function praza(B, K, W, c) {
   // Glazed attic set back on the roof of the house
   { const b = W.buildings.find(b => b.id === HOUSE), f = Frame.wall(B, ...NW, ...SW, b.y + b.h), L = f.length, u0 = L * .26, u1 = L * .77, w = lin('#dfe3e4'), T = 2.9; f.box('paint', u0, -.3, -5, u1, T, -1.5, w, 'b'); f.box('roof', u0 - .35, T, -5.4, u1 + .35, T + .16, -1.1, lin('#8d6a56'), ''); const N = 11, d = (u1 - u0 - .2) / N; for (let i = 0; i < N; i++) for (const [v0, v1] of [[.35, 1.5], [1.6, 2.7]]) f.rect('glass', u0 + .1 + d * i + .06, v0, u0 + .1 + d * (i + 1) - .06, v1, -1.48, [1, 1, 1, R()]); for (let i = 0; i <= N; i++) f.box('paint', u0 + .06 + d * i, .2, -1.5, u0 + .14 + d * i, T, -1.42, w, '');
     for (const u of [u0, u1]) { const g = f.shift(u, 0, -3.25).turn(u === u0 ? -Math.PI / 2 : Math.PI / 2); for (let k = -2; k < 2; k++) g.rect('glass', k * .85 + .05, .35, k * .85 + .8, 2.7, .02, [1, 1, 1, R()]); } f.box('ashlar', u0 - .9, -.5, -4.4, u0 + .1, 4.1, -3.5, c, ''); f.box('trim', u0 - 1, 4.1, -4.5, u0 + .2, 4.25, -3.4, c, ''); }
-  { const f = Frame.wall(B, 136.8, -27.8, 142.8, -28.1, ground(139.8, -27)); vine(f, .1, f.length - .1, 2.5, 3.7, .05, .4, near ? 1500 : 600, R); }
   // Parapet along the street above the court, its top following the pavement
   const slope = (p, q, yp, yq) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), t = [(q[0] - p[0]) / l, (yq - yp) / l, (q[1] - p[1]) / l]; return [new Frame(B, [p[0], yp, p[1]], t, [-t[2], 0, t[0]]), l]; };
   { const [p, q] = EAST, n = 6, at = k => [p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n], y = P => ground(P[0] + .8, P[1] - .2); for (let k = 0; k < n; k++) { const a = at(k), e = at(k + 1), [f, l] = slope(a, e, y(a), y(e)); f.box('ashlar', 0, -2.6, -.24, l, .72, .24, c, ''); f.box('trim', 0, .72, -.28, l, .86, .28, c, ''); const out = f.n[0] > 0 ? 1 : -1; f.box('slabs', 0, -.4, Math.min(out * .2, out * 1.7), l, .03, Math.max(out * .2, out * 1.7), c, 'b'); } }

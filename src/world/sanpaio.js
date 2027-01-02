@@ -1,0 +1,65 @@
+// San Paio de Antealtares, the convent on the east side of Praza da Quintana. The front on the square (95 m) is measured on panoramas of 15 October 2026 (Mapillary) projected onto the plane of the wall:
+// two rows of square windows with hoods, small barred windows below, two string courses, the marble plaque and the cross. The ranges round the cloister and the garden, the church with its
+// eight-sided dome and lantern, and the bell tower stand where the PNOA aerial picture shows them, with the heights of the national surface survey.
+import * as THREE from 'three/webgpu';
+import { Frame } from '../engine/geometry.js';
+import { CORNICE, scale } from './baroque.js';
+import { H, arc } from './chapels.js';
+import { random, surround, wall } from './houses.js';
+import { bell } from './parishes.js';
+const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, DARK = [.03, .035, .04, .9], WOOD = lin('#1f211e'), IRON = lin('#1a1b1c'), TILE = lin('#b98e74'), MARBLE = lin('#cfcbc0', .4), BRONZE = lin('#33403b');
+const ID = 206761, EAVE = 277.3, N = [169.3, -28.2], S = [174.25, 67.1], TOWER = [186.7, -11.5], DOME = [200.5, -23.4], NAVE = 286.3;
+const COLS = [14.3, 17.2, 20.5, 23.9, 27.4, 30.8, 34.2, 37.6, 41, 44.4, 47.8, 51.3, ...Array.from({ length: 11 }, (_, i) => 54.9 + 3.62 * i)], LOW = [23.6, 29.9, 36.1, 42.5, 49.1, 55.6, 62.7, 70.1, 77.6, 85.6];
+export function planSanPaio(W) { const b = W.buildings.find(b => b.id === ID), k = b.skip; b.h = EAVE - b.y; b.roof = null; b.fit = b.done = 1; b.look = { ...b.look, up: 'ww' }; b.flush = () => true; b.skip = s => s.ax < 174.4 && s.bx < 174.4 || !!k?.(s); }
+// Tiled surface through the given points [x, z, height]; rows of tiles run along the eaves
+export function tile(B, P) {
+  const p = P.map(([x, z, y]) => [x, y, z]), sub = (a, b) => a.map((v, i) => v - b[i]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
+  for (let i = 1; i < p.length - 1; i++) { let t = [p[0], p[i], p[i + 1]], n = unit(cross(sub(t[1], t[0]), sub(t[2], t[0]))); if (n[1] < 0) { t = [t[0], t[2], t[1]]; n = n.map(v => -v); } const h = unit([n[2], 0, -n[0]]), up = cross(n, h); B.poly('roof', t, t.map(q => [q[0] * h[0] + q[2] * h[2], q[0] * up[0] + q[1] * up[1] + q[2] * up[2]]), TILE, n); }
+}
+function front(B, K, W, c) {
+  const f = Frame.wall(B, ...N, ...S, 0), L = f.length, R = random(ID), up = COLS.map(u => H(u, 275, 1.3, 1.7)), mid = COLS.map(u => H(u, 271.1, 1.3, 1.7)), small = LOW.map(u => H(u, 267.4, .9, 1.75)), old = [4.9, 7.9, 10.8], a = old.map(u => H(u, 275, 1.25, 1.35)), b = old.map(u => H(u, 270.9, 1.2, 2.1));
+  wall(f, 'ashlar', 0, L, 257, 270.2, small, c, { depth: .6 }); wall(f, 'ashlar', 0, L, 270.2, 273.8, [...mid, ...b], c, { depth: .5 }); wall(f, 'ashlar', 0, L, 273.8, EAVE, [...up, ...a], c, { depth: .5 });
+  // Windows: dark wooden lattice in a frame that stands out a little, flat hood above and thin sill below
+  for (const h of [...up, ...mid]) { const open = R() < .8; f.rect(open ? 'pane' : 'paint', h.u, h.v, h.u + h.w, h.v + h.h, -.06, open ? DARK : WOOD); for (const [p, q, r, s] of [[0, 0, .09, h.h], [h.w - .09, 0, h.w, h.h], [0, 0, h.w, .09], [0, h.h - .09, h.w, h.h], [h.w / 2 - .045, 0, h.w / 2 + .045, h.h]]) f.box('paint', h.u + p, h.v + q, -.08, h.u + r, h.v + s, .05, WOOD); if (!open) for (let v = .2; v < h.h - .1; v += .11) f.box('paint', h.u + .09, h.v + v, -.06, h.u + h.w - .09, h.v + v + .035, .01, lin('#33352f')); else for (const t of [.35, .68]) f.box('paint', h.u, h.v + h.h * t, -.06, h.u + h.w, h.v + h.h * t + .04, .01, WOOD); f.box('trim', h.u - .14, h.v + h.h, 0, h.u + h.w + .14, h.v + h.h + .13, .3, c, ''); f.box('trim', h.u - .1, h.v - .12, 0, h.u + h.w + .1, h.v, .12, c, ''); }
+  for (const h of [...small, ...a, ...b]) { f.rect('pane', h.u, h.v, h.u + h.w, h.v + h.h, -.4, DARK); for (let u = h.u + .12; u < h.u + h.w; u += .16) K.rod(f, [u, h.v, -.12], [u, h.v + h.h, -.12], .013, 'iron', 4, IRON); for (const t of [.3, .65]) K.rod(f, [h.u, h.v + h.h * t, -.12], [h.u + h.w, h.v + h.h * t, -.12], .013, 'iron', 4, IRON); surround(f, h, c, .18, .035); }
+  for (const v of [270, 273.65]) { f.box('trim', 0, v, 0, L, v + .22, .14, c, ''); f.box('trim', 0, v - .1, 0, L, v, .07, c, ''); } f.box('trim', 0, 276.75, 0, L, 276.9, .08, c, ''); f.mould('trim', scale(CORNICE, .75), -.2, L, EAVE - .55, c, true, .1); f.box('ashlar', 12.35, 257, 0, 12.95, 276.8, .13, c, 'bd'); f.box('ashlar', 0, 257, 0, .7, 276.8, .1, c, 'bd');
+  // Blocked windows left as faint panels, and the stone bench along the foot
+  for (const u of [5.2, 8.1, 11, 14.3, 17.3]) { f.box('trim', u - .5, 266.9, 0, u + .5, 268.4, .018, c); f.box('fine', u - .36, 267.05, 0, u + .36, 268.25, .024, c); }
+  for (let u = 20; u < L - 1; u += 3) { const q = Math.min(L - 1, u + 3), g = s => { const p = f.p(s, 0, .6); return W.ground(p[0], p[2]); }, y = Math.min(g(u), g(q)); f.box('trim', u, y - .6, 0, q, y + .42, .45, c, ''); }
+  // Marble plaque in a bronze frame with a crest, a wreath under it, and the tall plain cross
+  { const m = 44.7, v = 264.15; f.box('paint', m - 1.5, v - .15, 0, m + 1.5, v + 1.75, .09, BRONZE, ''); f.box('fine', m - 1.2, v + .1, .05, m + 1.2, v + 1.4, .11, MARBLE, ''); for (let i = 0; i < 7; i++) f.box('paint', m - 1 + (i % 3) * .08, v + 1.22 - i * .16, .11, m + 1 - (i * 7 % 4) * .09, v + 1.27 - i * .16, .113, lin('#6a675f')); f.box('paint', m - .6, v + 1.75, 0, m + .6, v + 2, .1, BRONZE, ''); K.ball(f, m, v + 2.1, .05, .22, 8, 1.1, BRONZE); for (const s of [-1, 1]) K.volute(f, m + s * 1.35, v + 1.85, .02, .2, s, .08); for (let i = 0; i < 18; i++) { const t = i / 18 * Math.PI * 2; K.ball(f, m - .1 + Math.cos(t) * .42, v - .8 + Math.sin(t) * .42, .08, .09, 5, 1, BRONZE); }
+    const u = 52.1, s = lin('#a9a294', .5); f.box('trim', u - .13, 261.9, 0, u + .13, 267, .1, s, ''); f.box('trim', u - 1.25, 265.75, 0, u + 1.25, 266, .1, s, ''); }
+}
+const plain = (B, mat, a, b, v0, v1, c, holes = [], depth = .4) => { const f = Frame.wall(B, ...a, ...b, 0); wall(f, mat, 0, f.length, v0, v1, holes, c, { depth }); f.mould('trim', scale(CORNICE, .7), -.15, f.length + .15, v1 - .5, c, true, .1); return f; };
+function roofs(B) {
+  const E = EAVE, e = E - .12, R = 280.4, Q = 280.7;
+  // West range with its overhang on the square
+  tile(B, [[169.7, -10.9, e], [171.75, 28, e], [181.3, 26, R], [180, -13, R]]); tile(B, [[171.75, 28, e], [173.9, 67.5, e], [184.3, 62, Q], [184, 28, Q]]); tile(B, [[171.75, 28, e], [184, 28, Q], [181.3, 26, R]]); tile(B, [[173.9, 67.5, e], [195.2, 70.5, e], [184.3, 62, Q]]); tile(B, [[195.2, 70.5, e], [193.7, 29.3, e], [184, 28, Q], [184.3, 62, Q]]); tile(B, [[185, -7, e], [180, -13, R], [181.3, 26, R], [186.1, 16.3, e]]);
+  // North end, rising against the church
+  tile(B, [[169, -29.2, e], [184.6, -30.9, e], [184.6, -17, 283.6]]); tile(B, [[169, -29.2, e], [184.6, -17, 283.6], [169.7, -10.9, e]]); tile(B, [[169.7, -10.9, e], [184.6, -17, 283.6], [180, -13, R]]); tile(B, [[180, -13, R], [184.6, -15, 285.9], [185, -7, e]]); tile(B, [[180, -13, R], [184.6, -17, 283.6], [184.6, -15, 285.9]]);
+  // Church aisle on the cloister, the ranges south and east of it, and the wing beside the garden
+  tile(B, [[185, -7, e], [202.6, -7, e], [208, -8, 280.6], [208, -15, 286], [184.6, -15, 285.9]]); tile(B, [[186.1, 16.3, e], [203.1, 15.4, e], [206, 22.5, R], [181.3, 26, R]]); tile(B, [[193.3, 29.7, e], [222, 29, e], [224, 22.5, Q], [206, 22.5, R], [184, 28, Q]]); tile(B, [[184, 28, Q], [206, 22.5, R], [181.3, 26, R]]);
+  tile(B, [[202.4, -7.3, e], [203.1, 15.4, e], [206, 22.5, R], [224, 22.5, Q], [221, -4, 281.3], [208, -8, 280.6]]); tile(B, [[229.3, -12.3, e], [236.5, 23, e], [224, 22.5, Q], [221, -4, 281.3]]); tile(B, [[208, -8, 280.6], [221, -4, 281.3], [229.3, -12.3, e], [217, -15, 280.5], [208, -15, 283]]); tile(B, [[236.5, 23, e], [243.7, 58.5, e], [236.5, 56, 281.5], [230, 27, 281.5]]); tile(B, [[224, 22.5, Q], [236.5, 23, e], [230, 27, 281.5]]); tile(B, [[224.7, 31.2, e], [230, 27, 281.5], [236.5, 56, 281.5], [231.8, 65.6, e]]); tile(B, [[222, 29, e], [224, 22.5, Q], [230, 27, 281.5], [224.7, 31.2, e]]); tile(B, [[243.7, 58.5, e], [237.8, 61, e], [236.5, 56, 281.5]]); tile(B, [[237.8, 61, e], [231.8, 66, e], [236.5, 56, 281.5]]);
+  tile(B, [[217, -30.5, e], [222.4, -21.6, e], [229.3, -12.3, e], [217, -15, 280.5]]);
+}
+function church(B, K, W, c) {
+  const v0 = 274, c0 = c, T = NAVE, [x0, x1, z0, z1] = [184.6, 217, -30.5, -15], m = (z0 + z1) / 2, pale = lin('#b9b2a5', .7);
+  { const f = plain(B, 'ashlar', [x0, z0], [x0, z1], v0, T, c), L = f.length; f.box('plaster', 2.6, 283.6, 0, L - 2.2, 285.5, .03, pale, ''); const u = 7.4, v = 283.7; B.poly('pane', Array.from({ length: 11 }, (_, i) => f.p(u + Math.cos(Math.PI * i / 10) * 1.15, v + Math.sin(Math.PI * i / 10) * 1.15, .05)), Array.from({ length: 11 }, (_, i) => [i, 0]), DARK, f.n); arc(K, f, u, v, 1.25, .06, .1, 14); for (const d of [-.4, .4]) f.box('trim', u + d - .05, v, .04, u + d + .05, v + 1.05, .1, c); }
+  plain(B, 'ashlar', [x1, z0], [x0, z0], v0, T, c); plain(B, 'ashlar', [x1, z1], [x1, z0], v0, T, c); plain(B, 'ashlar', [x0, z1], [x1, z1], v0, T, c); const o = .55, e = T - .1, r = 290;
+  tile(B, [[x0 - o, z0 - o, e], [x0 - o, z1 + o, e], [x0 + 7.4, m, r]]); tile(B, [[x1 + o, z0 - o, e], [x1 + o, z1 + o, e], [x1 - 7.4, m, r]]); tile(B, [[x0 - o, z0 - o, e], [x1 + o, z0 - o, e], [x1 - 7.4, m, r], [x0 + 7.4, m, r]]); tile(B, [[x0 - o, z1 + o, e], [x1 + o, z1 + o, e], [x1 - 7.4, m, r], [x0 + 7.4, m, r]]);
+  // North arm
+  const [a0, a1, q] = [192, 207.5, -37.3], k = 282.2; plain(B, 'ashlar', [a1, q], [a0, q], v0, k, c); plain(B, 'ashlar', [a0, q], [a0, z0], v0, k, c); plain(B, 'ashlar', [a1, z0], [a1, q], v0, k, c); tile(B, [[a0 - .4, q - .4, k], [a1 + .4, q - .4, k], [203, -29.5, 290], [197.5, -29.5, 290]]); tile(B, [[a0 - .4, q - .4, k], [197.5, -29.5, 290], [a0 - .4, z0 + 1, 286.3]]); tile(B, [[a1 + .4, q - .4, k], [203, -29.5, 290], [a1 + .4, z0 + 1, 286.3]]);
+  // Eight-sided drum under a tiled pyramid, with a pinnacle on every corner
+  const P = (r, i) => { const a = Math.PI / 8 + i * Math.PI / 4; return [DOME[0] + Math.cos(a) * r, DOME[1] + Math.sin(a) * r]; }; for (let i = 0; i < 8; i++) { const a = P(7.3, i), b = P(7.3, i + 1); plain(B, 'ashlar', b, a, 284, 290.3, c); tile(B, [[...P(7.8, i), 290.2], [...P(7.8, i + 1), 290.2], [...P(1.9, i + 1), 294.9], [...P(1.9, i), 294.9]]); const t = new Frame(B, [a[0], 290.3, a[1]], [1, 0, 0], [0, 0, 1]); K.pinnacle(t, 0, 0, 0, 1.5, .24); }
+  // Lantern: eight tall windows between small pilasters, cornice, stone cap, ball and cross
+  const t = Frame.wall(B, DOME[0] - 1, DOME[1], DOME[0] + 1, DOME[1], 0).shift(1, 0, 0); K.prism(t, 8, 1.95, 294.5, 298.6, 'ashlar', (g, w) => { const h = H(w / 2, 295.5, .72, 2.35, .36); wall(g, 'ashlar', 0, w, 294.5, 298.6, [h], c0, { depth: .25 }); g.rect('glass', h.u, h.v, h.u + h.w, h.v + h.h, -.24, [1, 1, 1, .6]); g.box('trim', -.1, 295, -.1, .1, 298.2, .14, c0, ''); g.box('trim', -.12, 298.2, -.2, w + .12, 298.6, .26, c0, ''); g.box('trim', -.1, 294.5, -.1, w + .1, 295.1, .14, c0, ''); });
+  t.lathe('fine', [[2.1, 0], [2, .5], [1.6, 1.15], [.95, 1.7], [.4, 2], [.3, 2.5], [.42, 2.6], [.2, 2.9], [0, 3]], 0, 298.6, 0, 18, c); K.ball(t, 0, 301.9, 0, .3, 8); K.cross(t, 0, 302.1, 0, 1.9, IRON);
+}
+// Bell tower: plain shaft, belfry with one arch on each side between pilasters, cornice with pinnacles and a stone dome
+function tower(B, K, W, c) {
+  const t = Frame.wall(B, TOWER[0] - 1, TOWER[1], TOWER[0] + 1, TOWER[1], 0).shift(1, 0, 0), side = (r, each) => { for (let i = 0; i < 4; i++) each(t.turn(i * Math.PI / 2).shift(-r, 0, r), 2 * r); }, V = 288.3;
+  side(2.25, (q, k) => { q.rect('ashlar', 0, 276, k, V, 0, c); q.box('trim', -.18, V - .1, -.2, k + .18, V + .35, .2, c, ''); for (const s of [.35, k - .35]) K.volute(q, s, V + .9, .02, .35, s < 1 ? 1 : -1, .2); });
+  side(2, (q, k) => { const h = H(k / 2, V + 1.25, 1.1, 2.7, .55); wall(q, 'ashlar', 0, k, V, V + 6, [h], c, { depth: .5 }); arc(K, q, k / 2, V + 3.4, .68, .04, .1, 14); for (const s of [.32, k - .32]) { q.box('trim', s - .22, V + .5, 0, s + .22, V + 5.2, .16, c, 'bd'); q.box('trim', s - .28, V + 5, 0, s + .28, V + 5.25, .22, c, ''); } q.box('trim', k / 2 - .9, V + 4.2, 0, k / 2 + .9, V + 4.35, .14, c, ''); q.mould('trim', scale(CORNICE, .8), -.15, k + .15, V + 5.4, c, true, .1); });
+  bell(K, t, 0, V + 1.7, 0, .5); t.box('trim', -2.35, V + 6, -2.35, 2.35, V + 6.2, 2.35, c, ''); for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) if (i || j) K.pinnacle(t, i * 2.05, V + 6.2, j * 2.05, i && j ? 1.15 : .8, .18); t.lathe('fine', [[1.85, 0], [1.8, .5], [1.5, 1.15], [1, 1.7], [.45, 2.05], [.3, 2.5], [.4, 2.6], [.15, 3], [0, 3.1]], 0, V + 6.2, 0, 18, c); K.ball(t, 0, V + 9.4, 0, .25, 8); K.cross(t, 0, V + 9.6, 0, 1.8, IRON);
+}
+export function sanPaio(B, K, W, c) { K.c = c; front(B, K, W, c); roofs(B); church(B, K, W, c); tower(B, K, W, c); }

@@ -16,7 +16,7 @@ const F = groundFloors([
 ], STONE);
 // The garden of the monastery lies high above the street behind a rendered wall with a level top; its height comes from two of the panoramas (11 m at the corner, 14 m at the monastery)
 const LINE = [[194.89, 70.13], [225.86, 75.14], [233.73, 65.82]], TOP = 275.6, lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; };
-F.T[206761] = [184.6, 68.6, 0, '#9d9078', { g: 15, m: 'ashlar', G: '', U: ['w5:1.1', 'w5:1.1'], t: 's' }];
+F.T[206761] = [184.6, 68.6, 0, '#9d9078', { g: 9.6, m: 'ashlar', G: '', U: ['w5:1.1', 'w5:1.1'], t: 's' }];
 export function planRowConga(W) {
   planTerrace(W, F.T); W.barriers = W.barriers.filter(b => !(b.k === 'wall' && Math.hypot(b.p[0] - LINE[0][0], b.p[1] - LINE[0][1]) < .1));
   W.trees = W.trees.filter(([x, z]) => !(x > 198 && x < 234 && z > 62 && z < 76)); // weeds on the wall in the height survey; no tree shows above it in the panoramas

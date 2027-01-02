@@ -29,7 +29,7 @@ Object.assign(F.T, {
 // Round trees between the parking bays and the road, counted along the road from the traffic lights
 const TREES = [1.6, 7, 14, 19, 24, 31].map(s => [1971 - .958 * s, -721.7 - .287 * s]);
 const strip = (a, b, s0, s1) => [[s0, a], [s1, a], [s1, b], [s0, b]].flatMap(([s, d]) => [1969 - .958 * s + .287 * d, -715 - .287 * s - .958 * d]);
-export const PAVED = { asphalt: [strip(9.5, 23, -10, 32)], gravel: [strip(5.5, 9.5, 0, 34)], slab: [strip(1, 5.5, -6, 34), [1997, -716.5, 2010, -713, 2012, -722, 2028, -722, 2036, -712, 2046, -712.5, 2066, -709, 2070, -695, 2086, -692, 2086, -688, 2064, -692.5, 2040, -698, 2020, -702.5, 1996, -709.5]] };
+export const PAVED = { asphalt: [strip(9.5, 23, -10, 32)], grass: [strip(5.5, 9.5, 0, 34)], slab: [strip(1, 5.5, -6, 34), [1997, -716.5, 2010, -713, 2012, -722, 2028, -722, 2036, -712, 2046, -712.5, 2066, -709, 2070, -695, 2086, -692, 2086, -688, 2064, -692.5, 2040, -698, 2020, -702.5, 1996, -709.5]] };
 export function planBorobo(W) {
   { const b = W.buildings.find(b => b.id === 1117491677), up = 1.7 / .44; b.k = 'house'; b.roof = { v: [2018.6, -738.6, 0, 2025.7, -737.8, 0, 2024.1, -722.2, 0, 2016.5, -723.1, 0, 2022.15, -738.2, up, 2020.3, -722.65, up], p: [[2, 5, 4, 1], [0, 4, 5, 3]] }; b.flush = i => i % 2 === 0; }
   planTerrace(W, F.T); W.trees = W.trees.filter(t => Math.hypot(t[0] - 2059.6, t[1] + 705.2) > 2 && Math.hypot(t[0] - 2047, t[1] + 706) > 2); for (const [x, z] of [...TREES, [2059.4, -704.6]]) W.disc(x, z, .4); W.city.lamp = W.city.lamp.filter(l => !TREES.some(t => Math.hypot(t[0] - l[0], t[1] - l[1]) < 1.5));

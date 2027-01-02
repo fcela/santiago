@@ -15,7 +15,6 @@ const S = {
   192527631: [[294.2, 295.9, 0, CREAM, { g: 3.6, G: 'W.18:1.3 W.5:1.3 D.8:1.3#4a3020', U: ['w3:1.15'], t: 's' }], [287.7, 295.3, 0, WHITE, { g: 3.6, G: '', U: ['w1:1.25'], at: [[.74]], t: 's' }], [291.2, 289.3, 0, WHITE, { g: 3.6, G: 'W.3:1 W.7:1', U: ['w3:1'], t: 's' }]],
   192527630: [[303.6, 291.7, 0, CREAM, { g: 2.9, G: 'D.42:1.1#8a3a22 d.8:1.8#4a4a48', U: ['w3:.95', 'w2:.95'], at: [[.12, .42, .8], [.12, .42]], t: 's', y: [[.6, 1, 1, 1, GAL, .5]], w: [[.55, .98, 2.45, '#d8cfbd', 1.5]] }], [306.2, 286, 0, WHITE, { g: 2.9, G: 'B.25:1.8#e6e5e0 d.7:1.4#4a4a48', U: ['w1:1', '0'], at: [[.3]], t: 's', y: [[0, 1, 1, 1, GAL, .5]], w: [[.05, .95, 2.45, '#d8cfbd', 1.6]] }]],
   // East side of Virxe da Cerca, from the corner with the green shop northwards
-  1125224104: [[331.3, 306.8, 0, WHITE, { g: 3.5, G: 'S.14:2.8#8fae2a M.45:2.4#8d8f8e M.75:2.4#8d8f8e', U: ['w3:1.15', 'w3:1.15'], t: 's', a: [[.02, .28, 3, 3.35, '#2b2f2c']] }], [325.85, 299.1, 0, WHITE, plain]],
   // Arcade on Rúa das Orfas: three arches on round columns, then one wide arch under a balcony
   1189112015: [[130.7, 331.65, 0, STONE, { g: 4.2, m: 'ashlar', G: 'S.25:2#3a2c22 S.55:2#3a2c22 D.85:1.2#4a2218', U: ['r3:1.15', 'r3:1.1'], at: [[.18, .5, .82], [.18, .5, .82]], P: { at: [[.18, 2.2], [.5, 2.2], [.82, 2.2]], c: WHITE }, t: 's' }], [127.9, 337.3, 0, STONE, { g: 4.2, m: 'ashlar', G: 'D.5:1.8#2b1d18', U: ['b1:1.3', 'r1:1.15'], P: { at: [[.5, 3.2]], c: '#7f776a' }, t: 's', f: '#5a463c' }]],
   // Praza da Atalaia
@@ -38,7 +37,7 @@ export const planRowMazarelos = W => {
 };
 export const atalaiaSurface = fill => fill([SQUARE.flat()], 'flag');
 const part = ids => { const T = Object.fromEntries(ids.map(i => [i, S[i]])); return (B, K, W, c) => terrace(B, K, W, c, T); };
-export const mazarelosWall = part([193108494, 193108512, 193108514, 192527631, 192527630]), cercaEast = part([1125224104]), orfasArcade = part([1189112015]);
+export const mazarelosWall = part([193108494, 193108512, 193108514, 192527631, 192527630]), orfasArcade = part([1189112015]);
 const houses = part([193124131, 193124133, 193124123, 193124141, 193124129, 193124125, 193124135, 626039024]);
 export function atalaia(B, K, W, c) {
   houses(B, K, W, c); const C = h => new Color(h), lin = h => { const q = C(h); return [q.r, q.g, q.b, 0]; }, R = random(1931241);

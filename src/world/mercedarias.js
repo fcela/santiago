@@ -12,7 +12,7 @@ const ID = 2594593, WALL = [[323.76, 304.04], [286.98, 324.97]], FRONT = [[286.6
 class Line { constructor(p, k) { this.k = k; this.s = []; let l = 0; for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], n = Math.hypot(b[0] - a[0], b[1] - a[1]); this.s.push({ a, d: [(b[0] - a[0]) / n, (b[1] - a[1]) / n], l: n, s: l }); l += n; } this.length = l; }
   at(s, u) { const g = this.s.findLast(g => s >= g.s) || this.s[0], t = s - g.s; return [g.a[0] + g.d[0] * t - g.d[1] * u * this.k, g.a[1] + g.d[1] * t + g.d[0] * u * this.k]; }
   near(x, z) { let m = 1e9, r = null; const n = this.s.length - 1, past = g => (x - g.a[0]) * g.d[0] + (z - g.a[1]) * g.d[1]; if (past(this.s[0]) < 0 || past(this.s[n]) > this.s[n].l) return null; this.s.forEach(g => { const X = x - g.a[0], Z = z - g.a[1], q = X * g.d[0] + Z * g.d[1], t = Math.max(0, Math.min(g.l, q)), e = Math.hypot(X - g.d[0] * t, Z - g.d[1] * t); if (e < m) { m = e; r = [g.s + t, Math.sign((Z * g.d[0] - X * g.d[1]) * this.k) * e]; } }); return r; } }
-const SOUTH = new Line([[268.4, 330.5], [278.1, 325.3], [286.3, 320.6], [294.4, 315.7], [302.1, 311.1], [309.5, 306], [317, 301.2]], 1), NORTH = new Line([[273.5, 314], [279.5, 310.8], [287.2, 306], [294.8, 301.2], [302, 296.6], [306, 293.8]], -1);
+const SOUTH = new Line([[268.4, 330.5], [278.1, 325.3], [286.3, 320.6], [294.4, 315.7], [302.1, 311.1], [309.5, 306], [317, 301.2]], 1), NORTH = new Line([[273.5, 314], [279.5, 310.8], [287.2, 306], [294.8, 301.2], [302, 296.6], [306, 293.8], [311.9, 289.9], [316.2, 286.5], [319.3, 282.4]], -1);
 // Behind each wall a paved strip covers the step of the terrain, whose points stand 1.25 m apart: the ground rises at JUMP, the paving reaches BACK
 const JUMP = 1.7, BACK = 3.1, smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, slope = s => smooth((SOUTH.length - s) / 15), rise = s => 1.05 * Math.min(smooth(s / 9), smooth((NORTH.length - s) / 7));
 const south = (W, s, h) => h + (LEVEL - h) * slope(s), north = (s, u, h) => h + rise(s) * (1 - smooth((u - 3.1) / 5));
@@ -20,8 +20,8 @@ const south = (W, s, h) => h + (LEVEL - h) * slope(s), north = (s, u, h) => h + 
 const upper = (W, l, s, u) => { const h = W.survey(...l.at(s, u)); return l === SOUTH ? south(W, s, h) : north(s, u, h); };
 export function planMercedarias(W) {
   W.cuts.push({ b: [262, 292, 332, 345], f(x, z, h) { const q = SOUTH.near(x, z); return !q || q[1] < JUMP || q[1] > 12 ? h : south(W, q[0], h); } });
-  W.cuts.push({ b: [266, 278, 312, 316], f(x, z, h) { const q = NORTH.near(x, z); return !q || q[1] < JUMP || q[1] > 8 ? h : north(q[0], q[1], h); } });
-  W.floors.push((x, z) => { if (x < 262 || x > 322 || z < 288 || z > 336) return null; for (const l of [SOUTH, NORTH]) { const q = l.near(x, z); if (q && q[1] > .1 && q[1] < BACK) return upper(W, l, q[0], q[1]) + .03; } return null; });
+  W.cuts.push({ b: [266, 274, 322, 316], f(x, z, h) { const q = NORTH.near(x, z); return !q || q[1] < JUMP || q[1] > 8 ? h : north(q[0], q[1], h); } });
+  W.floors.push((x, z) => { if (x < 262 || x > 322 || z < 278 || z > 336) return null; for (const l of [SOUTH, NORTH]) { const q = l.near(x, z); if (q && q[1] > .1 && q[1] < BACK) return upper(W, l, q[0], q[1]) + .03; } return null; });
   for (const l of [SOUTH, NORTH]) for (let s = 0; s < l.length - (l === SOUTH ? 5 : 3); s += .35) W.disc(...l.at(s, .05), .3);
   for (let i = 0; i <= 10; i++) W.disc(268.4 + .8 * i / 10, 330.5 + 4.4 * i / 10, .3);
   const b = W.buildings.find(b => b.id === ID); if (!b) return; b.h = LEVEL + E - b.y; b.k = 'old'; b.look = { m: 's', up: 'w', f: 'k', plain: 1 }; b.fit = b.done = 1; flatter(b, 1.9); const e = [WALL, FRONT, WING].map(on); b.skip = s => e.some(q => q(s)); const r = b.r[0], n = r.length / 2; b.flush = i => e[1]({ ax: r[2 * i], az: r[2 * i + 1], bx: r[2 * ((i + 1) % n)], bz: r[2 * ((i + 1) % n) + 1] });

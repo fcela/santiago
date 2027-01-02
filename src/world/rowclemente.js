@@ -15,8 +15,6 @@ const S = {
   504637345: [-86.8, -174.9, 0, '#d5d2ca', { g: 3.2, G: 'D.36:1.5#4a2c1a', U: ['w1:1.2'], at: [[.38]], t: 's' }],
   // Block between Rúa de Xelmírez and Rúa da Conga: ashlar ground floor with arches, wrought balconies, corner strips
   193141443: [[176.1, 71.9, 0, '#cfc6b0', { g: 3.5, gm: 'ashlar', gc: GRAN, G: 'A.1:1.2#4a4038 A.3:1.2#4a4038 A.5:1.2#4a4038 A.7:1.2#4a4038 A.9:1.2#4a4038', U: ['b5:1.1', 'r5:1.1'], t: 's', a: [[0, .045, 3.5, 12, GRAN, 'ashlar'], [.955, 1, 3.5, 12, GRAN, 'ashlar']] }], [181.3, 83.3, 0, WHITE, { g: 3.5, gm: 'ashlar', gc: GRAN, G: 'A.09:1.3#4a4038 A.25:1.3#4a4038 A.41:1.3#4a4038 A.58:1.3#4a4038 A.75:1.3#4a4038 A.91:1.3#4a4038', U: ['b6:1.15', 'r6:1.1'], t: 's', a: [[0, .04, 3.5, 12, GRAN, 'ashlar'], [.96, 1, 3.5, 12, GRAN, 'ashlar'], [0, 1, 7.4, 7.6, GRAN, 'ashlar']] }], [172.2, 92.4, 0, WHITE, { g: 3.6, gm: 'ashlar', gc: GRAN, G: 'A.12:1.2#4a4038 A.36:1.2#4a4038 A.61:1.2#3a2456 A.85:2.5#3a2456', U: ['b4:1.15', 'r4:1.1'], t: 's', a: [[.95, 1, 3.6, 12.6, GRAN, 'ashlar']] }]],
-  // Corner with a coat of arms between the windows of the main floor
-  539527187: [247.6, -167.6, 0, '#8f8674', { g: 3.7, m: 'ashlar', G: 'd.3:1.4#2f4a40 B.74:1.05', U: ['b2:1.2', 'r2:1.1', 'w2:1.05'], t: 's', f: GREEN, r: [[.41, .59, 4.7, 6.5, 7]] }],
   // Rúa do Pombal side
   543776211: [-304.6, 3.5, 0, '#aba596', { g: 3.7, m: 'ashlar', G: 'S.16:1.8#4a2c24 S.38:1.2#4a2c24 D.58:1.2#5a2a20 S.82:1.8#4a2c24', U: ['w6:.85', 'w6:.85'], f: '#4a2c24' }],
   543776210: [-299.9, 14, 0, WHITE, { g: 3.6, gm: 'rubble', gc: '#8a8172', G: 'B.2:.9 M.52:1.6#e6e5e0 d.88:1.05', U: ['w3:1.05', 'w3:1.05'], t: 's' }],
@@ -29,4 +27,4 @@ export function planRowClemente(W) {
   for (const b of W.barriers) if (b.k === 'wall' && Math.hypot(b.p[0] + 81.7, b.p[1] + 196.3) < .3) b.p = [...b.p.slice(0, 4), -87, -178.8];
 }
 const part = ids => { const T = Object.fromEntries(ids.map(i => [i, S[i]])); return (B, K, W, c) => terrace(B, K, W, c, T); };
-export const clementeSouth = part([1189750634, 16849528, 201205335, 1232794107, 1232794108, 1248684846, 100510279]), clementeNorth = part([504637345]), clementeEast = part([193141443, 539527187]), clementeWest = part([543776211, 543776210]);
+export const clementeSouth = part([1189750634, 16849528, 201205335, 1232794107, 1232794108, 1248684846, 100510279]), clementeNorth = part([504637345]), clementeEast = part([193141443]), clementeWest = part([543776211, 543776210]);

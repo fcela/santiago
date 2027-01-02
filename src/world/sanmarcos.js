@@ -28,9 +28,11 @@ const T = {
   // Rúa de Senandes: yellow house with a white gable
   1119630779: [[4317.4, -1041.6, 4, '#c9a750', { g: 4, G: 'W.3:1.1 W.6:1.1 D.88#3f5f8f', t: '#e0ded6' }], [4324.2, -1039.6, 4, '#cfcfc9', { g: 4, G: 'W.4:1.1' }]],
 };
+// Painted corner blocks of the white house, by turns long and short, on a front l metres wide
+const QUOINS = l => Array.from({ length: 33 }, (_, i) => { const w = (i % 2 ? .3 : .52) / l, v = .9 + i * .224; return [[0, w, v, v + .224, '#4a7bab'], [1 - w, 1, v, v + .224, '#4a7bab']]; }).flat();
 const G = {
   // Foot of Rúa do Gozo: white brick house with blue corners, tall grey-pink house, no. 10 with its garage, and the terrace beside it
-  975591859: [[3440.7, -762.6, 8.3, '#d5d8dc', { g: 3, G: 'W.25:.9 W.75:.9', U: ['w2:1', 'w2:1'], t: '#4a7bab', p: [.9, '#4a7bab'], a: [[0, .03, 0, 8.3, '#4a7bab'], [.97, 1, 0, 8.3, '#4a7bab']] }], [3435, -757.4, 8.3, '#d5d8dc', { g: 3, G: 'W.7:.9', U: ['w1:1', 'w1:1'], at: [[.62], [.62]], t: '#4a7bab', p: [.9, '#4a7bab'], a: [[0, .035, 0, 8.3, '#4a7bab'], [.965, 1, 0, 8.3, '#4a7bab']] }]],
+  975591859: [[3440.7, -762.6, 8.3, '#d5d8dc', { g: 3, G: 'W.25:.9 W.75:.9', U: ['w2:1', 'w2:1'], t: '#4a7bab', p: [.9, '#4a7bab'], a: QUOINS(11.9) }], [3435, -757.4, 8.3, '#d5d8dc', { g: 3, G: 'W.7:.9', U: ['w1:1', 'w1:1'], at: [[.62], [.62]], t: '#4a7bab', p: [.9, '#4a7bab'], a: QUOINS(9.15) }]],
   1112792357: [3425.2, -753.7, 11.8, '#a5969a', { g: 3, G: 'B.12:1.1 G.5:2.6#7d93a5 B.86:1.4', gc: '#cbbda8', U: ['w4:1.1', 'w4:1.1', 'w4:1.1'], f: '#5f5f60' }],
   1112792356: [3411.4, -750.4, 5.8, '#d6c9a4', { g: 3, G: 'D.05:1.1#7d93a5 D.14#5a4030 B.37:.9 G.52:2.7#7d93a5 D.72:1.2#7f8384 B.9:1.1', U: ['w5:1.15'], at: [[.13, .43, .59, .74, .9]], t: '#a59a83', p: [.35, '#5b3a34'] }],
 };

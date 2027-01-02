@@ -41,7 +41,10 @@ export class World {
   // Two lines to walk: `main`, the French Way of OpenStreetMap, and `official`, which takes the streets of the city's outline in two stretches.
   lines(ways) {
     const M = this.route, near = q => M.reduce((a, p, i) => Math.hypot(p[0] - q[0], p[1] - q[1]) < Math.hypot(M[a][0] - q[0], M[a][1] - q[1]) ? i : a, 0); let R = [], from = 0; this.bends = [];
-    for (const [, , l] of ways) { const i = near(l[0]), j = near(l.at(-1)); R.push(...M.slice(from, i)); const a = R.length; R.push(...l.map(p => [p[0], p[1], 0])); this.bends.push([M[i][2], M[j][2], a, R.length - 1]); from = j + 1; } R.push(...M.slice(from)); R = R.map(p => p.slice()); for (let k = 0; k < R.length; k++) R[k][2] = k ? R[k - 1][2] + Math.hypot(R[k][0] - R[k - 1][0], R[k][1] - R[k - 1][1]) : 0;
+    for (const [, , l] of ways) { const i = near(l[0]), j = near(l.at(-1)); R.push(...M.slice(from, i)); const a = R.length; R.push(...l.map(p => [p[0], p[1], 0])); this.bends.push([M[i][2], M[j][2], a, R.length - 1]); from = j + 1; } R.push(...M.slice(from));
+    // Where a stretch joins the French Way a few metres beside it, the line would go out and back over the same ground: those two points are left out
+    for (let i = R.length - 2; i > 0; i--) if (Math.hypot(R[i - 1][0] - R[i + 1][0], R[i - 1][1] - R[i + 1][1]) < .5) { R.splice(i, 2); for (const b of this.bends) for (const k of [2, 3]) if (b[k] > i) b[k] -= 2; else if (b[k] === i) b[k]--; }
+    R = R.map(p => p.slice()); for (let k = 0; k < R.length; k++) R[k][2] = k ? R[k - 1][2] + Math.hypot(R[k][0] - R[k - 1][0], R[k][1] - R[k - 1][1]) : 0;
     for (const b of this.bends) { b[2] = R[b[2]][2]; b[3] = R[b[3]][2]; } this.routes = { main: M, official: R };
   }
   use(k) { this.line = k; this.route = this.routes[k]; this.length = this.route.at(-1)[2]; }

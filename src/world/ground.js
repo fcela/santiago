@@ -20,7 +20,7 @@ import { virxeSurface } from './residencia.js';
 import { arzuaPavement, arzuaRoad } from './rowarzua.js';
 import { lugoGrass } from './rowlugo.js';
 import * as THREE from 'three/webgpu';
-import { Fn, abs, clamp, cos, dFdx, dFdy, dot, float, floor, fract, hash, length, max, min, mix, mod, normalWorldGeometry, positionWorld, sin, smoothstep, step, texture, vec2, vec3, normalize, transformNormalToView, If, vec4, frameId, interleavedGradientNoise, screenCoordinate, select, sqrt } from 'three/tsl';
+import { Fn, abs, clamp, cos, dFdx, dFdy, dot, float, floor, fract, hash, length, max, min, mix, mod, normalWorldGeometry, positionWorld, sin, smoothstep, step, texture, vec2, vec3, normalize, transformNormalToView, If, vec4, frameId, interleavedGradientNoise, screenCoordinate, select, sqrt, uniform } from 'three/tsl';
 import { clock, lamps, rgb, tex, wet } from './materials.js';
 import { fresnel, rings } from './streetlight.js';
 import { pavement } from './rowconde.js';
@@ -35,6 +35,7 @@ import { cuttingSurface } from './lazarocutting.js';
 import { crossingsSurface } from './crossings.js';
 import { templarioSurface } from './templario.js';
 import { subidaSurface } from './subida.js';
+import { gozoSurface } from './gozo.js';
 import { portaSurface } from './portaitineris.js';
 import { lazaroStreetSurface } from './lazarostreet.js';
 import { aboutSurface } from './muinaroundabout.js';
@@ -152,7 +153,7 @@ export class Ground {
     concheirosSurface(line, fill); concheirosSulSurface(fill); crossingSurface(line, fill); pavillonSurface(W, line, fill); valinoSurface(line, fill); streetSurface(line, fill); lazaroSurface(line, fill); fontesSurface(line, fill); bonavalSurface(line, fill); caminoSurface(fill); rodasSurface(fill); pargaSurface(fill); muroSurface(fill); atalaiaSurface(fill); roqueSurface(fill); altoSurface(fill); santaClaraSurface(fill); pastorizaSurface(fill); caetanoSurface(fill); homeSantoSurface(fill); triacastelaSurface(fill); pamplonaSurface(fill); montePostesSurface(fill); boxesSurface(fill); altiboiaSurface(fill); conservatorioSurface(fill); bombeirosSurface(fill); sanFranciscoSurface(fill); sanMartinSurface(fill); rochasSurface(fill); gardenSurface(line, fill); stripSurface(line, fill); vesadaSurface(line, fill); parkSurface(line, fill); muinaSurface(line, fill); aboutSurface(fill); lazaroStreetSurface(fill);
     fill([sanPedroSquare], 'sett'); fill([belvisCobbles], 'sett'); fill([trompasRoad], 'concrete'); fill([trompasPavement], 'slab'); virxeSurface(fill); fonteSurface(fill); odontoloxiaSurface(fill); ruaSanFranciscoSurface(fill); hortaSurface(fill); xelmirezGardenSurface(fill); fill([ensinanzaCorner], 'slab'); line(arzuaPavement, 4.4, 'slab'); line([502, -606, 505, -619, 507.5, -624, 516, -626], 4, 'slab'); line(arzuaRoad, 5.7, 'concrete'); for (const [p, w] of lugoGrass) line(p, w, 'grass');
     viguriArribaSurface(line, fill); calzadaSurface(line, fill); lagartosSurface(line); loureirosSurface(line, fill); tendasSurface(line, fill); cruzSurface(line); campoSurface(fill); schoolSurface(fill); penasSurface(fill); castroSurface(line, fill); estrelaSurface(line, fill); fill([ensinanzaBay], 'asphalt'); fill([ensinanzaWest], 'flag'); casetaSurface(fill); obradoiroSurface(fill);
-    cuttingSurface(line, fill); portaSurface(line, fill); templarioSurface(line, fill); subidaSurface(line, fill); crossingsSurface(line, fill);
+    cuttingSurface(line, fill); portaSurface(line, fill); templarioSurface(line, fill); gozoSurface(line, fill); subidaSurface(line, fill); crossingsSurface(line, fill);
     return jobs;
   }
   // Whether grass grows at a point (2 m map).
@@ -182,7 +183,7 @@ export class Ground {
   nearMaterial(M, noise, s) {
     const { N, T, grad, courses, rained, make, openSky, street, groundAt } = M.shared, W = this.W;
     return make({}, () => {
-      const w = positionWorld.xz, local = w.sub(vec2(W.bounds.x0, W.bounds.z0)).div(TILE).fract(), jit = N(w.mul(.31)).rg.sub(.5), m1 = texture(s.ta, local), m2 = texture(s.tb, local), ang = texture(s.td, local).r.mul(255 / 255 * Math.PI), big = N(w.mul(.017)), mid = N(w.mul(.11));
+      const w = positionWorld.xz, local = w.sub(uniform(s.origin)).div(TILE).clamp(0, 1), jit = N(w.mul(.31)).rg.sub(.5), m1 = texture(s.ta, local), m2 = texture(s.tb, local), ang = texture(s.td, local).r.mul(255 / 255 * Math.PI), big = N(w.mul(.017)), mid = N(w.mul(.11));
       const soft = texture(s.tb, local.add(jit.mul(.011))), far = smoothstep(.006, .05, length(vec2(length(dFdx(w)), length(dFdy(w)))));
       const ca = cos(ang), sa = sin(ang), q = vec2(w.x.mul(ca).add(w.y.mul(sa)), w.y.mul(ca).sub(w.x.mul(sa))), across = mod(q.yx, 512); // positive, because the random numbers need it; slabs lie across the street
       const grain = (p, k) => clamp(dot(grad(T.grain.c, p, w).rgb, vec3(.33)).div(.115), .4, 1.7).mul(k).add(1 - k);
@@ -220,7 +221,7 @@ export class Ground {
     const x0 = this.W.bounds.x0 + a * TILE, z0 = this.W.bounds.z0 + b * TILE;
     for (const [c, n, bg] of [[s.a, SIZE, '#000'], [s.b, SIZE / 2, '#000'], [s.d, 256, '#000']]) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = bg; c.fillRect(0, 0, n, n); const k = n / TILE; c.setTransform(k, 0, 0, k, -x0 * k, -z0 * k); c.lineJoin = c.lineCap = 'round'; }
     for (const j of this.index.get(a + ',' + b) || []) { j.a(s.a); j.a(s.b); s.b.globalCompositeOperation = 'source-over'; j.e(s.b); if (j.d) j.d(s.d); }
-    s.ta.needsUpdate = s.tb.needsUpdate = s.td.needsUpdate = true; s.mesh.geometry.dispose(); s.mesh.geometry = this.geometry(a, b, 1);
+    s.ta.needsUpdate = s.tb.needsUpdate = s.td.needsUpdate = true; s.mesh.geometry.dispose(); s.mesh.geometry = this.geometry(a, b, 1); s.origin.set(this.W.bounds.x0 + a * TILE, this.W.bounds.z0 + b * TILE);
   }
   update(x, z, all = false) {
     const a = Math.floor((x - this.W.bounds.x0) / TILE), b = Math.floor((z - this.W.bounds.z0) / TILE);

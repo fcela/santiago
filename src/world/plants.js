@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Fn, attribute, cameraPosition, clamp, dot, float, hash, instanceIndex, length, max, mix, normalViewGeometry, normalWorld, transformNormalToView, positionLocal, positionWorld, pow, sin, smoothstep, texture, uv, varying, vec2, vec3 } from 'three/tsl';
 import { clock, rgb, sunward, wet } from './materials.js';
 import { oldTown } from './ground.js';
+import { Wild } from './wild.js';
 const KINDS = [['oak', 12.5, 9, '#839a68'], ['plane', 13.2, 9, '#98a872'], ['pine', 15.4, 9, '#6f8463'], ['gum', 20, 9, '#8fa092'], ['oak', 12.5, 9, '#8a5560']];
 const LOD = [55, 170, 520, 1500], CAP = [90, 600, 4000, 9000], WIDTH = Math.cos(1.05); // trees outside a cone of 60 degrees each side of the view are left out
 export class Plants {
@@ -27,7 +28,7 @@ export class Plants {
     // Trees standing in a building or in the middle of a street are left out; a sixth value of 1 marks a tree seen on a pavement.
     this.trees = []; const r = W.route; let seed = 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647; for (const [x, z, h, k, r, kerb] of W.trees) { const a = R() * 6.28, s = R(); if (W.blocked(x, z) || (!kerb && W.way(x, z) < .7) || (x > -62 && x < 40 && z > -50 && z < 72) || (x > 60 && x < 150 && z > -100 && z < -30) || (x > 90 && x < 176 && z > -34 && z < 82) || (x > 232 && x < 292 && z > -72 && z < -50) || (x > 296 && x < 322 && z > -116 && z < -98) || W.onRoute(x, z).d < 1.8) continue; // the photographs show no tall trees in Obradoiro, Inmaculada and Cervantes, nor in front of the Capela de Ánimas
       this.trees.push([x, W.ground(x, z) - .1, z, Math.max(4, h) / KINDS[k][1], a, k, r ? Math.max(.75, Math.min(1.5, r * 1.15 / (.42 * Math.max(4, h)))) : .9 + s * .25]); W.disc(x, z, .4); }
-    this.grass(S);
+    this.grass(S); this.wild = new Wild(scene, W);
   }
   grass(S) {
     const N = this.blades = 60000, R = 30, geo = new THREE.BufferGeometry(), P = [], U = [], I = []; for (let c = 0; c < 7; c++) { const a = c * 2.4, x = Math.cos(a), z = Math.sin(a), o = P.length / 3, w = .005, ox = Math.cos(c * 1.9) * .024 * c, oz = Math.sin(c * 1.9) * .024 * c, tl = .6 + .4 * Math.abs(Math.sin(c * 5.1)); for (const [s, y, b] of [[-1, 0, 0], [1, 0, 0], [-.7, .5, .02], [.7, .5, .02], [0, 1, .07]]) { P.push(ox + x * w * s + z * b, y * tl, oz + z * w * s - x * b); U.push(s, y); } I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 2, o + 3, o + 4); }
@@ -43,8 +44,10 @@ export class Plants {
   }
   // (vx, vz) is the direction of the view.
   update(x, z, green, force, vx = 0, vz = 0) {
-    const v = Math.hypot(vx, vz) || 1; vx /= v; vz /= v; if (green) this.sow(x, z, green); if (!force && Math.hypot(x - this.at[0], z - this.at[1]) < 9 && vx * this.at[2] + vz * this.at[3] > .985) return; this.at = [x, z, vx, vz]; const n = KINDS.map(() => [0, 0, 0, 0, 0]);
-    for (const [X, Y, Z, s, a, k, w] of this.trees) { const d = Math.hypot(X - x, Z - z); let l = LOD.findIndex(r => d < r); if (l < 0) continue; const seen = l === 0 || !(vx || vz) || (X - x) * vx + (Z - z) * vz > d * WIDTH; if (!seen && l > 1) continue; while (l < 3 && n[k][l] >= CAP[l]) l++; if (n[k][l] >= CAP[l]) continue; for (const L of l === 1 ? (seen ? [1, 4] : [4]) : [l]) { if (L === 4 && n[k][4] >= CAP[1]) continue; const c = Math.cos(a) * s * w, e = Math.sin(a) * s * w, o = n[k][L]++ * 16; for (const m of this.kinds[k].sets[L]) { const A = m.instanceMatrix.array; A[o] = c; A[o + 1] = 0; A[o + 2] = -e; A[o + 3] = 0; A[o + 4] = 0; A[o + 5] = s; A[o + 6] = 0; A[o + 7] = 0; A[o + 8] = e; A[o + 9] = 0; A[o + 10] = c; A[o + 11] = 0; A[o + 12] = X; A[o + 13] = Y; A[o + 14] = Z; A[o + 15] = 1; } } }
+    const v = Math.hypot(vx, vz) || 1; vx /= v; vz /= v; if (green) { this.sow(x, z, green); this.wild.update(x, z); } if (!force && Math.hypot(x - this.at[0], z - this.at[1]) < 9 && vx * this.at[2] + vz * this.at[3] > .985) return; this.at = [x, z, vx, vz]; const n = KINDS.map(() => [0, 0, 0, 0, 0]), close = KINDS.map(() => []);
+    // In a wood with more trees than the set of detailed models holds, the nearest ones get them
+    for (const [X, , Z, , , k] of this.trees) { const d = Math.hypot(X - x, Z - z); if (d < LOD[0]) close[k].push(d); } const reach = close.map((c, k) => c.length > CAP[0] ? c.sort((a, b) => a - b)[CAP[0] - 1] : LOD[0]);
+    for (const [X, Y, Z, s, a, k, w] of this.trees) { const d = Math.hypot(X - x, Z - z); let l = LOD.findIndex(r => d < r); if (l < 0) continue; if (!l && d > reach[k]) l = 1; const seen = l === 0 || !(vx || vz) || (X - x) * vx + (Z - z) * vz > d * WIDTH; if (!seen && l > 1) continue; while (l < 3 && n[k][l] >= CAP[l]) l++; if (n[k][l] >= CAP[l]) continue; for (const L of l === 1 ? (seen ? [1, 4] : [4]) : [l]) { if (L === 4 && n[k][4] >= CAP[1]) continue; const c = Math.cos(a) * s * w, e = Math.sin(a) * s * w, o = n[k][L]++ * 16; for (const m of this.kinds[k].sets[L]) { const A = m.instanceMatrix.array; A[o] = c; A[o + 1] = 0; A[o + 2] = -e; A[o + 3] = 0; A[o + 4] = 0; A[o + 5] = s; A[o + 6] = 0; A[o + 7] = 0; A[o + 8] = e; A[o + 9] = 0; A[o + 10] = c; A[o + 11] = 0; A[o + 12] = X; A[o + 13] = Y; A[o + 14] = Z; A[o + 15] = 1; } } }
     this.kinds.forEach((K, k) => K.sets.forEach((s, l) => { for (const m of s) { m.count = n[k][l]; m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; } }));
   }
 }

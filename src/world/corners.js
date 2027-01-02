@@ -36,9 +36,8 @@ const T = {
     side(-199.5, -244.8, 49.6, 'S.07:2.6#c9cfce D.2:1.6#26292b S.35:3#c9cfce S.5:3#c9cfce D.65:1.6#26292b S.8:3#c9cfce S.93:2.6#c9cfce'),
     side(-188, -241.6, 47.3, 'S.07:2.6#c9cfce D.2:1.6#26292b S.35:3#c9cfce S.5:3#c9cfce D.65:1.6#26292b S.8:3#c9cfce S.93:2.6#c9cfce'),
     side(-201.1, -284.8, 41.3, 'S.1:3#c9cfce S.3:3#c9cfce D.5:1.6#26292b S.7:3#c9cfce S.9:3#c9cfce')],
-  // Rúa da Ensinanza: white side of the narrow house with cream frames, and the slab-faced house beside it
-  193108503: [329.9, 254.5, 9.2, '#d9dbd9', { g: 4.5, G: 'D.2:1#c9ab7f W.62:1#ebebe6', U: ['r2:.95'], at: [[.22, .62]], t: OCHRE, f: GAL, p: [.5, '#a9927a', 'plaster'], a: [[.95, 1, 0, 9.2, OCHRE], [0, 1, 4.3, 4.5, OCHRE], [0, 1, 8.9, 9.2, OCHRE]] }],
-  193108507: [337.1, 248.8, 9.2, '#8d8a82', { g: 4.3, m: 'fine', G: 'D.16:1.1#4a3a2c W.42:1#26292b D.68:1.1#26292b W.9:.9#26292b', U: ['r3:1'], t: 's', f: GAL, y: [[.55, .97, 0, 0, GAL, .6]] }]
+  // Rúa da Ensinanza: white side of the narrow house with cream frames
+  193108503: [329.9, 254.5, 9.2, '#d9dbd9', { g: 4.5, G: 'D.2:1#c9ab7f W.62:1#ebebe6', U: ['r2:.95'], at: [[.22, .62]], t: OCHRE, f: GAL, p: [.5, '#a9927a', 'plaster'], a: [[.95, 1, 0, 9.2, OCHRE], [0, 1, 4.3, 4.5, OCHRE], [0, 1, 8.9, 9.2, OCHRE]] }]
 };
 // Rúa de Ramón del Valle-Inclán: stone below; above, brown stone in line with the windows and white strips between them
 const strips = n => Array.from({ length: n + 1 }, (_, i) => [Math.max(0, (i - .22) / n), Math.min(1, (i + .22) / n), 3.7, 12, '#c3c5c4']), GREY = '#948b7c', bay = (x, z, n, G) => [x, z, 0, '#80735f', { g: 3.6, m: 'fine', gc: GREY, gm: 'ashlar', G, U: [`w${n}:1.1`, `w${n}:1.1`], t: 's', f: GAL, p: [.8, '#857d70', 'fine'], a: strips(n) }];
@@ -80,4 +79,4 @@ function small(B, K, W, c) {
 }
 const some = ids => Object.fromEntries(ids.map(i => [i, T[i]])), group = (ids, more) => { const t = some(ids); return (B, K, W, c) => { terrace(B, K, W, c, t); more?.(B, K, W, c); }; };
 // The parts by place: each is built around its own point and hidden far away from it
-export const cornerParts = [[group([192526806, 192526803], cafe), 128, 398, STONE], [group([193108503, 193108507], narrow), 334, 252, STONE], [group([1189761930]), 206, -345, STONE], [group([186886755]), -210, -245, SLAB], [group([], small), 267, 338, '#968c7a'], [group([192511337, 192511338, 192511360]), 462, -240, GREY], [group([1190015477, 1557635760]), 436, -470, STONE]];
+export const cornerParts = [[group([192526806, 192526803], cafe), 128, 398, STONE], [group([193108503], narrow), 334, 252, STONE], [group([1189761930]), 206, -345, STONE], [group([186886755]), -210, -245, SLAB], [group([], small), 267, 338, '#968c7a'], [group([192511337, 192511338, 192511360]), 462, -240, GREY], [group([1190015477, 1557635760]), 436, -470, STONE]];

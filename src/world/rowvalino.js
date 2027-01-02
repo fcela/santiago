@@ -4,13 +4,16 @@ import * as THREE from 'three/webgpu';
 import { Frame } from '../engine/geometry.js';
 import { drawGroundFloors, groundFloors } from './groundfloor.js';
 import { random } from './houses.js';
+import { text } from './lettering.js';
 import { planTerrace } from './terrace.js';
 const lin = (h, a = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, a]; }, WHITE = '#e4e3de', BEIGE = '#b6a888', PALE = '#bdb5a3', CREAM = '#d8d6c8', BLACK = '#26282a', BROWN = '#a68f70', GREY = '#747a80', MAROON = '#6b2430', BOTTLE = '#25382f';
 // The long block repeats two kinds of bay: plain ones with four windows, and wide ones with a glazed bay at each end and the entrance between them. Lengths in metres from its east end.
 const PLAIN = [[0, 6.7], [19.3, 25.7], [25.7, 32], [44.6, 51], [51, 57.4], [70, 76.4]], WIDE = [6.7, 32, 57.4], LONG = 76.4, s = u => +(u / LONG).toFixed(4), dot = u => String(s(u)).replace(/^0/, '');
 const block = () => { const w = []; for (const [a, b] of PLAIN) for (const k of a === 0 ? [.42, .56, .74, .88] : [.17, .34, .62, .79]) w.push(s(a + (b - a) * k)); for (const a of WIDE) w.push(s(a + 5.6), s(a + 6.9)); w.sort((a, b) => a - b); const y = WIDE.flatMap(a => [[s(a + .1), s(a + 2.8), 0, 1, WHITE], [s(a + 9.8), s(a + 12.5), 0, 1, WHITE]]);
   const G = [`F${dot(2.6)}:3.6${BLACK}`, `M${dot(5.6)}:1.3#c9c9c4`, `F${dot(9.6)}:2#d6d5cf`, `F${dot(12.4)}:2#d6d5cf`, `D${dot(14.9)}:1.5#4a241c`, `M${dot(17.4)}:1.4#c9c9c4`, `F${dot(21)}:2.1#e2e2de`, `F${dot(24)}:2.1#e2e2de`, `F${dot(27.6)}:3.4#e2e2de`, `O${dot(30.7)}:1.1`, `D${dot(35.6)}:1.4#4a241c`, `D${dot(37.4)}:1.4#4a241c`, `R${dot(40.4)}:2.6#2a2c2e`, `M${dot(43)}:1.2#c9c9c4`, `F${dot(46.3)}:2.3#e2e2de`, `F${dot(49.3)}:2.3#e2e2de`, `F${dot(53.4)}:2.3#e2e2de`, `d${dot(56)}:1.6#e2e2de`, `D${dot(60.3)}:1.5#4a241c`, `D${dot(63.4)}:1.1${BOTTLE}`, `W${dot(67.2)}:2.6${BOTTLE}`, `D${dot(70.7)}:1${BOTTLE}`, `R${dot(72.9)}:2.2#1f5a40`, `W${dot(75.2)}:1.7${BOTTLE}`].join(' ');
-  return { m: 'ashlar', g: 3.15, f: WHITE, G, U: [`w${w.length}:.95`, `w${w.length}:.95`], at: [w, w], y, a: PLAIN.slice(1).map(([a]) => [s(a - .05), s(a + .05), 0, 9.7, '#6f6759']), n: [[s(.9), s(5.9), 2.7, 3.05, '#4a453c'], [s(51.6), s(56.9), 2.65, 3.05, '#dfe5e6']] }; };
+  return { m: 'fine', g: 3.15, f: WHITE, G, U: [`w${w.length}:.95`, `w${w.length}:.95`], at: [w, w], y, a: PLAIN.slice(1).map(([a]) => [s(a - .05), s(a + .05), 0, 9.7, '#6f6759']), n: [[s(.9), s(5.9), 2.7, 3.05, '#4a453c'], [s(51.6), s(56.9), 2.65, 3.05, '#dfe5e6']] }; };
+// Side of the block on the lane: two glazed bays by the corner, small green windows under them. Metres from the corner; beyond 14 m the rhythm of the street front is repeated (estimated).
+const TAN = '#9a8872', lane = () => { const q = d => +(1 - d / 37.3).toFixed(4), w = [9.3, 10.3, 12, 13, 20.5, 21.5, 24, 25, 28, 29].map(q).sort((a, b) => a - b); return { m: 'fine', g: 3.15, f: WHITE, G: [1.8, 4.4, 7, 9.3, 12, 18, 22, 26].map(d => `W${String(q(d)).replace(/^0/, '')}:1${BOTTLE}`).reverse().join(' '), U: [`w${w.length}:.85`, `w${w.length}:.85`], at: [w, w], y: [[.8, 3.7], [4.9, 7.8], [14.8, 17.6]].map(([a, b]) => [q(b), q(a), 0, 1, WHITE]) }; };
 const F = groundFloors([], BEIGE, WHITE);
 Object.assign(F.T, {
   1227463060: [[1827.2, -765.7, 9.9, '#b69a88', { g: 3.6, f: MAROON, gm: 'plaster', gc: WHITE, G: `W.12:.8${CREAM} D.33:.95#2e2d2c G.62:2.7${WHITE} W.87:.7${CREAM}`, U: ['q2:1.5', 'q2:1.5'], at: [[.32, .69], [.32, .69]], y: [[.06, .24, 0, 1, MAROON], [.41, .6, 0, 1, MAROON], [.77, .95, 0, 1, MAROON]], a: [[.97, 1, 0, 3.6, '#a08a70', 'ashlar']] }], [1822.6, -774.2, 0, '#b69a88', { g: 3.4, f: MAROON, G: `G.3:2.6${WHITE} W.7:1.4${MAROON}`, U: ['0', '0'], y: [[.08, .42, 0, 1, MAROON], [.56, .92, 0, 1, MAROON]] }]],
@@ -23,8 +26,8 @@ Object.assign(F.T, {
   1227463065: [1906, -742.2, 5, '#dbd9d0', { g: 2.6, t: '#93805f', f: WHITE, G: 'B.32:1.1 D.8:1#2c2a27', U: ['w2:.95'], at: [[.32, .8]], a: [[.2, .44, 2.3, 3.4, '#93805f'], [.68, .92, 2.5, 3.4, '#93805f']] }],
   520133042: [1911.4, -740.4, 5, '#cfc3a0', { g: 2.6, t: '#94866a', f: WHITE, G: 'd.24:1#d9d8d2 W.72:1.1', U: ['w2:.95'], at: [[.24, .72]], a: [[.12, .36, 2.4, 3.4, '#94866a'], [.6, .84, 2.4, 3.4, '#94866a']] }],
   1227463067: [[1917.5, -738, 9.3, PALE, { m: 'ashlar', g: 3.1, gm: 'plaster', gc: '#5b7ba6', f: WHITE, G: 'F.17:1.7#2f5148 F.63:3.8#7fd0bd', U: ['w1:1.3', 'w1:1.3'], at: [[.17], [.17]], y: [[.38, .82, 0, 1, WHITE]], n: [[.03, .32, 2.6, 3, '#dfe2e4'], [.38, .93, 2.55, 3.02, '#dfe2e4']] }], [1922.7, -741.8, 0, PALE, { m: 'ashlar', g: 3.1, gm: 'plaster', gc: '#a9a698', f: WHITE, G: 'F.25:3.9#5b6a78 d.62:1.1#dcdbd6 W.85:1.4', U: ['0', '0'], y: [[.08, .42, 0, 1, WHITE], [.52, .9, 0, 1, WHITE]] }]],
-  1753284: [1845, -729.6, 9.7, BROWN, block()],
-  420895814: [1892.6, -724.6, 6.2, WHITE, { g: 3, t: GREY, f: '#cdb98d', G: `D.16:1.25#b9a98a W.52:1.5 W.84:1.1`, U: ['r3:1.15'], at: [[.17, .5, .83]], a: [[0, 1, 2.75, 3, GREY]], p: [.45, GREY] }],
+  1753284: [[1845, -729.6, 9.7, TAN, block()], [1882, -707.6, 0, TAN, lane()]],
+  420895814: [[1887.5, -721.4, 0, '#7d4636', { g: 3, G: '', U: [] }], [1892.6, -724.6, 6.2, WHITE, { g: 3, t: GREY, f: '#cdb98d', G: `D.16:1.25#b9a98a W.52:1.5 W.84:1.1`, U: ['r3:1.15'], at: [[.17, .5, .83]], a: [[0, 1, 2.75, 3, GREY]], p: [.45, GREY] }]],
   1177326854: [1901.2, -722.8, 6.2, WHITE, { g: 3, t: GREY, f: WHITE, G: `W.17:1.2 W.5:1.2 D.85:1.25#b9a98a`, U: ['w3:1.2'], at: [[.17, .5, .83]], a: [[0, 1, 2.75, 3, GREY], [0, .04, 0, 6.2, GREY]], p: [.45, GREY] }],
   1177326855: [1909.2, -720.9, 6.2, '#cfcdc4', { g: 3, t: '#b9b3a3', f: '#33463f', G: 'D.2:1.15#1b4a30 L.53:.95 L.82:.95', U: ['r3:.95'], at: [[.2, .52, .82]], a: [[0, 1, 2.8, 3, '#a59c8a'], [0, .03, 0, 6.2, '#b9b3a3'], [0, 1, 5.75, 6.2, '#bdb7a8']], p: [.35, '#8d897e'] }],
   1177326856: [1916.6, -719.1, 3.6, WHITE, { g: 3.5, G: 'G.45:2.6#8f9698', U: [], p: [.3, '#8d897e'] }],
@@ -44,7 +47,8 @@ export function planValino(W) {
   for (let i = 1; i < LINE.length; i++) { const p = LINE[i - 1], q = LINE[i], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / .4); for (let k = 0; k <= n; k++) W.disc(mix(p[0], q[0], k / n), mix(p[1], q[1], k / n), .35); }
 }
 export function valino(B, K, W, c) {
-  drawGroundFloors(B, K, W, c, F); const R = random(2026), at = (x, z) => W.ground(x, z);
+  drawGroundFloors(B, K, W, c, F); { const a = [1883, -726.2], b = [1807, -733.1], f = Frame.wall(B, ...a, ...b, W.ground(...a)); text(K, f.shift(0, 0, .03), 'CLINICA DE FISIOTERAPIA', .9, 3.25, .26, { w: .028, r: .02, c: lin('#d9d7cf') }); f.box('paint', .35, 2.75, .05, .5, 3.35, 1.25, lin('#dfe3e0'), ''); }
+  const R = random(2026), at = (x, z) => W.ground(x, z);
   // Concrete wall cast against boards, in lengths of about six metres with an open joint; its top slopes with the street
   for (let i = 1; i < LINE.length; i++) { const p = LINE[i - 1], q = LINE[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.round(L / 6), t = [(q[0] - p[0]) / L, 0, (q[1] - p[1]) / L], N = [-t[2], 0, t[0]];
     for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n - .025 / L, shade = 0.8 + R() * .3, C = lin('#4c483f').map((v, j) => j < 3 ? v * shade : .6), top = u => mix(p[2], q[2], u) + .62 - (i > 5 ? mix(p[0], q[0], u) - 1883 : 0) / 35 * .4, foot = u => mix(p[3], q[3], u) - .5, P = (u, y, w) => [mix(p[0], q[0], u) + N[0] * w, y, mix(p[1], q[1], u) + N[2] * w], l = (b - a) * L;
